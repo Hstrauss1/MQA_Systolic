@@ -1,0 +1,8 @@
+{
+  "name": "paired2",
+  "top": "cached_many",
+  "sha256": "07426071bb60f737cd7c9988b67472dc6a57ce2cc2b953328276beef80027f44",
+  "macros": 26,
+  "ungated_sha256": "07426071bb60f737cd7c9988b67472dc6a57ce2cc2b953328276beef80027f44",
+  "area_before_gating": 155393.78
+}

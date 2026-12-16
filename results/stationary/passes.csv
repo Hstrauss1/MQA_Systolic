@@ -1,0 +1,9 @@
+source,pass_id,col0,col1,queries,restored,finished,saved,live_state_bytes,load_cycles,compute_cycles,cycles
+baseline,1,0,1,8,0,2,6,3120,64,1035,1099
+baseline,2,2,3,6,6,2,4,2080,64,805,869
+baseline,3,4,5,4,4,2,2,1040,64,575,639
+baseline,4,6,7,2,2,2,0,0,64,345,409
+reuse,1,0,1,8,0,2,6,3120,64,1035,1099
+reuse,2,2,3,6,6,2,4,2080,64,805,869
+reuse,3,4,5,4,4,2,2,1040,64,575,639
+reuse,4,6,7,2,2,2,0,0,64,345,409

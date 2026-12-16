@@ -1,0 +1,8 @@
+{
+  "name": "carry2",
+  "top": "carry_loop",
+  "sha256": "ace036b23309cf0c861139b21f9d47c942c40702f41c2100c7f061b8d1a08ce2",
+  "macros": 26,
+  "ungated_sha256": "ace036b23309cf0c861139b21f9d47c942c40702f41c2100c7f061b8d1a08ce2",
+  "area_before_gating": 158669.57
+}

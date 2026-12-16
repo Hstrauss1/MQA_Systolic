@@ -4,7 +4,7 @@ import re
 import sys
 from collections import Counter
 
-from native_inputs import OUT, CASES
+from native_inputs import OUT, CASES, FEEDBACK
 
 
 def strip_dead_aliases(text):
@@ -40,7 +40,7 @@ def strip_dead_aliases(text):
 
 if __name__ == '__main__':
     for name in sys.argv[1:]:
-        assert name in CASES
+        assert name in CASES+FEEDBACK
         data = (OUT/(name+'.v')).read_text()
         clean, count = strip_dead_aliases(data)
         dest = OUT/(name+'-physical.v')

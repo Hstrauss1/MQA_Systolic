@@ -2,7 +2,7 @@
 set here experimental/asic
 set base results/asic
 set platform $base/platform
-set cases [dict create linked linked_array cached cached_array banked banked_array \
+set cases [dict create linked linked_array cached cached_array banked banked_array carry0 carry_loop carry2 carry_loop \
            rolling cached_roll paired cached_pair rolling2 cached_many_roll paired2 cached_many direct cached_direct \
            gated_rolling cached_roll gated_direct cached_direct \
            fused cached_cluster_fused dual_fused dual_fused gated_fused cached_cluster_fused gated_dual_fused dual_fused \
@@ -155,7 +155,15 @@ estimate_parasitics -placement
 early_power cts_before_repair
 # The very small probe has more I/O than cells and hits the resizer's
 # buffer limit on hold repair. Still report both setup and hold in that run.
-if {$design eq "probe"} {repair_timing -setup} else {repair_timing -hold_margin 0.045 -setup_margin 0.08}
+if {$design eq "probe"} {
+    repair_timing -setup
+} elseif {$design in {carry0 carry2 paired2}} {
+    # Apply the same extra repair reserve to all three feedback comparisons.
+    # The 6 ns clock, uncertainties and port delays remain unchanged.
+    repair_timing -hold_margin 0.15 -setup_margin 0.08
+} else {
+    repair_timing -hold_margin 0.045 -setup_margin 0.08
+}
 detailed_placement
 check_placement
 global_connect

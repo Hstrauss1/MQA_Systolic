@@ -12,6 +12,7 @@ ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'results/asic'
 HERE=Path(__file__).resolve().parent
 DEST=HERE/'netlists'
+FEEDBACK=('carry0','carry2','paired2')
 CASES=('linked','cached','banked','gated_direct','gated_rolling','gated_cluster','gated_dual','gated_overlap','gated_fused','gated_dual_fused','gated_compact','gated_dual16','gated_compact_swap','gated_compact_direct','gated_h4_direct','gated_h4_dual')
 
 
@@ -45,7 +46,7 @@ def unpack(name):
     assert meta['name']==name
     data=gzip.decompress((DEST/(name+'.v.gz')).read_bytes())
     assert hashlib.sha256(data).hexdigest()==meta['sha256']
-    assert (b'module '+meta['top'].encode()+b' ') in data
+    assert re.findall(rb'^module\s+(\S+?)\s*\(',data,re.M)==[meta['top'].encode()]
     OUT.mkdir(exist_ok=True,parents=True)
     target=OUT/(name+'.v')
     if target.exists():
@@ -58,7 +59,7 @@ def unpack(name):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('mode',choices=['pack','unpack'])
-    p.add_argument('names',choices=CASES,nargs='+')
+    p.add_argument('names',choices=CASES+FEEDBACK,nargs='+')
     args=p.parse_args()
     for name in args.names:
         (pack if args.mode=='pack' else unpack)(name)

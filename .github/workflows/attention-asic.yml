@@ -23,9 +23,9 @@ jobs:
           python3 - <<'PY'
           import json, os, pathlib, sys
           sys.path.insert(0,'experimental/asic')
-          from native_inputs import CASES
+          from native_inputs import CASES, FEEDBACK
           items=json.loads(pathlib.Path('experimental/asic/native-batch.json').read_text())
-          assert items and len(items)==len(set(items)) and set(items)<=set(CASES)
+          assert items and len(items)==len(set(items)) and set(items)<=set(CASES+FEEDBACK)
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               print('names='+json.dumps(items),file=f)
           PY
