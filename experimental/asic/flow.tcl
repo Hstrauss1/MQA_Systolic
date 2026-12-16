@@ -6,7 +6,7 @@ set cases [dict create linked linked_array cached cached_array banked banked_arr
            rolling cached_roll paired cached_pair rolling2 cached_many_roll paired2 cached_many direct cached_direct \
            gated_rolling cached_roll gated_direct cached_direct \
            fused cached_cluster_fused dual_fused dual_fused gated_fused cached_cluster_fused gated_dual_fused dual_fused \
-           compact cached_compact dual16 compact_dual16 compact_swap cached_compact_swap gated_compact_swap cached_compact_swap gated_compact cached_compact gated_dual16 compact_dual16 \
+           compact cached_compact dual16 compact_dual16 compact_direct cached_compact_direct gated_compact_direct cached_compact_direct compact_swap cached_compact_swap gated_compact_swap cached_compact_swap gated_compact cached_compact gated_dual16 compact_dual16 \
            cluster cached_cluster dual cached_dual overlap cached_cluster_overlap \
            gated_cluster cached_cluster gated_dual cached_dual gated_overlap cached_cluster_overlap \
            linked_smoke linked_array cached_smoke cached_array probe flow_probe]

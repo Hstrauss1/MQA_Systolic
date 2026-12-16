@@ -277,8 +277,8 @@ if __name__=='__main__':
                 assert r['output_sha256']==ref['output_sha256']
                 ref.update(r)
     large={}
-    if {'compact','dual16','compact_swap'}.intersection(args.names):
-        for top in ('compact','dual16','compact_swap'):
+    if {'compact','dual16','compact_swap','compact_direct'}.intersection(args.names):
+        for top in ('compact','dual16','compact_swap','compact_direct'):
             with (OUT.parent/'cluster'/(top+'.csv')).open() as f:
                 for r in csv.DictReader(f):
                     assert r['tokens']=='16' and r['window_start']=='2032'
@@ -286,7 +286,7 @@ if __name__=='__main__':
                     assert ref['output_sha256']==r['output_sha256']
                     ref.update(r)
     for name in args.names:
-        expected=large if name in ('compact','dual16','compact_swap') else reference
+        expected=large if name in ('compact','dual16','compact_swap','compact_direct') else reference
         model=Simulator(name.removesuffix('_serial'))
         rows=[]
         for label in ('baseline','reuse'):

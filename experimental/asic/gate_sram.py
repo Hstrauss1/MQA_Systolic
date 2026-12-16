@@ -132,7 +132,7 @@ def control(name,source,model):
     src={'banked':'linked','direct':'paired','cluster':'paired'}.get(name,name)
     active=False
     req=[]
-    folder=BASE.parent/'cluster' if src in ('compact','dual16','compact_swap') else BASE
+    folder=BASE.parent/'cluster' if src in ('compact','dual16','compact_swap','compact_direct') else BASE
     for values in vcd(folder/f'{src}_{source}.vcd'):
         for p,x in values.items():
             if p!='clk':

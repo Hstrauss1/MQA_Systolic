@@ -13,7 +13,7 @@ from platform_files import DEST, FILES, LOCK, ROOT, stage
 HERE=Path(__file__).resolve().parent
 OUT=DEST.parent
 EXPECTED={'linked':3,'cached':22,'linked_smoke':3,'cached_smoke':22,'probe':1,'banked':7}
-EXTRA={'rolling':28,'paired':34,'rolling2':22,'paired2':26,'direct':28,'cluster':34,'dual':28,'overlap':34,'fused':34,'dual_fused':28,'compact':50,'dual16':44,'compact_swap':50}
+EXTRA={'rolling':28,'paired':34,'rolling2':22,'paired2':26,'direct':28,'cluster':34,'dual':28,'overlap':34,'fused':34,'dual_fused':28,'compact':50,'dual16':44,'compact_swap':50,'compact_direct':44}
 EXPECTED.update(EXTRA)
 DEFAULT=[name for name in EXPECTED if name in ('linked','cached','probe') or
          (OUT/(name+('.json' if name.endswith('_smoke') else '_map.json'))).exists()]
