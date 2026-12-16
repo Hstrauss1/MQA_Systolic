@@ -1,4 +1,4 @@
-module tb_wave_array #(parameter N=8,H=2,L=4,W=4,BARRIER=0,QSTREAM=0);
+module tb_wave_array #(parameter N=8,H=2,L=4,W=4,BARRIER=0,QSTREAM=0,STRIPE=0);
     localparam B=128/W;
     reg clk=0,reset=1,start_valid=0,kv_valid=0,q_valid=0,out_ready=0;
     reg [63:0] k_in,v_in;
@@ -10,7 +10,7 @@ module tb_wave_array #(parameter N=8,H=2,L=4,W=4,BARRIER=0,QSTREAM=0);
     wire [192*H+17:0] packet={out_index,out_meta,out_last,out_m,out_l,out_u};
     reg [192*H+17:0] held;
     reg locked;
-    wave_array #(.N(N),.H(H),.L(L),.W(W),.BARRIER(BARRIER),.QSTREAM(QSTREAM)) dut(.*);
+    wave_array #(.N(N),.H(H),.L(L),.W(W),.BARRIER(BARRIER),.QSTREAM(QSTREAM),.STRIPE(STRIPE)) dut(.*);
     always #3 clk=!clk;
     integer fd,o,i,j,t=0,ik,iq,io,stall,origin,trial,d,seed;
     integer qr,kr,vr,ur,uw,waits,overlap_lost;
@@ -82,6 +82,8 @@ module tb_wave_array #(parameter N=8,H=2,L=4,W=4,BARRIER=0,QSTREAM=0);
                 q_in=q_valid ? queries[iq] : 'x;
                 @(posedge clk);
                 if(dut.launch && trial) $fwrite(o,"Q %0d %0d %0d\n",t-origin,dut.pos,dut.base);
+                if(STRIPE && $countones(dut.kread)!=2*$countones(dut.fetch))
+                    $fatal(1,"overlapping key bank requests");
                 for(j=0;j<N;j=j+1) begin qr=qr+dut.qread[j]*H; kr=kr+dut.kread[j]; end
                 vr=vr+(dut.get0[0]+dut.get1[0])*(W/4);
                 ur=ur+(dut.row[0].restore || dut.extract)*(W/2)*H;

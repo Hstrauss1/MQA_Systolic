@@ -24,9 +24,9 @@ def audit(case,native=None):
     if native is None:
         log=(BASE/(case+suffix)).read_text(encoding='utf8',errors='replace')
     src=BASE/f'{case}.v'
-    if case=='score4' and native is not None:
-        src=BASE/'score4-pins.v'
-        with (BASE.parent/'stationary/score4_graph.csv').open() as f:
+    if case in ('score4','stripe4') and native is not None:
+        src=BASE/f'{case}-pins.v'
+        with (BASE.parent/f'stationary/{case}_graph.csv').open() as f:
             [mapped]=csv.DictReader(f)
         need(mapped['mapped_graph']==mapped['reimported_graph'],'physical wiring mismatch')
         native['netlist']=mapped['physical_sha256']

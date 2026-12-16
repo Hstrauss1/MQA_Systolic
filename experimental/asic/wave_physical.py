@@ -37,7 +37,6 @@ def design_id(module):
 def emit(d,path):
     ports=d['ports']
     names={}
-    assert len(d['cells'])==149341
     with path.open('w',newline='\n') as f:
         print('module wave_array('+', '.join(ports)+');',file=f)
         for p,obj in ports.items():
@@ -66,25 +65,31 @@ def emit(d,path):
         print('endmodule',file=f)
 
 
-def run(portable):
-    p=OUT/'score4-pins.v'
-    d=graph(OUT/'score4_gates.json')
+def run(portable,name='score4'):
+    p=OUT/f'{name}-pins.v'
+    d=graph(OUT/f'{name}_gates.json')
     key=design_id(d)
-    meta=json.loads((OUT/'score4_map.json').read_text())
-    assert digest(OUT/'score4.v')==meta['netlist']
+    meta=json.loads((OUT/f'{name}_map.json').read_text())
+    part='qstream' if name=='score4' else name
+    with (OUT.parent/f'stationary/resources_{part}.csv').open() as f:
+        [mapped]=csv.DictReader(f)
+    count=int(mapped['cells'])
+    assert digest(OUT/f'{name}.v')==meta['netlist']==mapped['netlist_sha256']
+    assert len(d['cells'])==count+40
+    assert sum(cell['type']=='fakeram45_32x64' for cell in d['cells'].values())==40
     emit(d,p)
     del d
     print('Original connectivity',key,flush=True)
     tool=['node','experimental/rtl/portable_tool.cjs',str(portable.resolve()),'yosys'] if portable else ['yosys']
     script=('read_liberty -lib -ignore_miss_func results/asic/platform/lib/NangateOpenCellLibrary_typical.lib; '
-            'read_verilog experimental/rtl/sram_blackbox.v results/asic/score4-pins.v; '
-            'hierarchy -check -top wave_array; check -assert; write_json results/asic/score4-pins.json')
+            f'read_verilog experimental/rtl/sram_blackbox.v results/asic/{name}-pins.v; '
+            f'hierarchy -check -top wave_array; check -assert; write_json results/asic/{name}-pins.json')
     subprocess.run(tool+['-q','-p',script],cwd=ROOT,check=True)
-    result=design_id(graph(OUT/'score4-pins.json'))
+    result=design_id(graph(OUT/f'{name}-pins.json'))
     assert result==key,(key,result)
-    record=dict(design='score4',mapped_sha256=meta['netlist'],physical_sha256=digest(p),
-                mapped_graph=key,reimported_graph=result,cells=149301,macros=40)
-    with (OUT.parent/'stationary/score4_graph.csv').open('w',newline='') as f:
+    record=dict(design=name,mapped_sha256=meta['netlist'],physical_sha256=digest(p),
+                mapped_graph=key,reimported_graph=result,cells=count,macros=40)
+    with (OUT.parent/f'stationary/{name}_graph.csv').open('w',newline='') as f:
         w=csv.DictWriter(f,fieldnames=list(record),lineterminator='\n')
         w.writeheader()
         w.writerow(record)
@@ -94,4 +99,6 @@ def run(portable):
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--portable',type=Path)
-    run(parser.parse_args().portable)
+    parser.add_argument('--stripe',action='store_true')
+    args=parser.parse_args()
+    run(args.portable,'stripe4' if args.stripe else 'score4')

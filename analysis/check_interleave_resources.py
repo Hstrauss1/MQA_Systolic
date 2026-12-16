@@ -96,7 +96,7 @@ def main():
         assert math.isclose(float(r['density']),float(r['ref_cycles'])*float(r['ref_um2'])/
                             (int(r['clocks'])*float(r['area_um2'])))
     assert tested==96
-    for part in ('wave','qstream'):
+    for part in ('wave','qstream','stripe4'):
         if not (OUT/f'resources_{part}.csv').exists():
             continue
         a, = read(part)
@@ -104,17 +104,30 @@ def main():
                  'fp32_exp_pipe.v fast_vpu.v wave_banks.v sram_blackbox.v').split()
         if part=='wave' and a['rtl_sha256']=='56a5bad131b761fe3ee0f3d712c7b8e055b97a96e5564bf43f19d0e907808508':
             print('L2W4 is the frozen pre-QSTREAM measurement, source digest differs by design.')
+        elif part=='qstream' and a['rtl_sha256']=='843bbd04c4c1fc01bbb05b4bfce125463f0899fa67ecc12f5752e9ca871c1fc7':
+            # The paired physical jobs use the pre-STRIPE top at a054992.
+            # Check its immutable connectivity audit and compressed route input.
+            import gzip
+            import hashlib
+            with (OUT/'score4_graph.csv').open() as f:
+                graph,=csv.DictReader(f)
+            assert graph['mapped_sha256']==a['netlist_sha256']
+            assert graph['mapped_graph']==graph['reimported_graph']
+            physical=gzip.decompress((RTL.parent/'asic/netlists/score4.v.gz').read_bytes())
+            assert hashlib.sha256(physical).hexdigest()==graph['physical_sha256']
+            print('L4W4 circulating K is the frozen a054992 measurement.')
         else:
             assert digest([RTL/s for s in names])==a['rtl_sha256']
         assert int(a['macros'])==40 and math.isclose(float(a['area_um2']),float(a['logic_um2'])+40*2285.32)
-        if part=='qstream':
+        if part in ('qstream','stripe4'):
             # One Q token per 32 clocks, matching 128/4. Seven later
             # tokens are installed while earlier rows traverse the mesh.
             assert int(configs[8,1,4,4]['clocks'])-7*32==1408
-            net = OUT.parent/'asic/score4.v'
+            stem='score4' if part=='qstream' else part
+            net = OUT.parent/f'asic/{stem}.v'
             if net.exists():
                 assert digest([net])==a['netlist_sha256']
-            trace = OUT.parent/'asic/score4_reference.csv'
+            trace = OUT.parent/f'asic/{stem}_reference.csv'
             if trace.exists():
                 with trace.open(newline='') as f:
                     refs = list(csv.DictReader(f))
@@ -122,7 +135,8 @@ def main():
                 x = traffic[8,1,4,4]
                 for r in refs:
                     assert int(r['cycles'])==1408 and int(r['compute'])==856
-                    for p in ('k','q','v'):
+                    assert int(r['k_reads'])==(1280 if part=='stripe4' else 256)
+                    for p in ('q','v'):
                         assert int(r[p+'_reads'])==int(x[p+'_rd64'])
                     assert int(r['u_reads'])==int(x['u_restore_rd64'])+int(x['u_results_rd64'])
                     assert int(r['u_writes'])==int(x['u_wr64'])

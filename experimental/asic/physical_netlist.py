@@ -42,12 +42,12 @@ if __name__ == '__main__':
     for name in sys.argv[1:]:
         assert name in CASES+FEEDBACK
         src = OUT/(name+'.v')
-        if name=='score4':
+        if name in ('score4','stripe4'):
             import json
             from native_inputs import DEST
-            meta=json.loads((DEST/'score4.json').read_text())
-            if (OUT/'score4-pins.v').exists():
-                src=OUT/'score4-pins.v'
+            meta=json.loads((DEST/f'{name}.json').read_text())
+            if (OUT/f'{name}-pins.v').exists():
+                src=OUT/f'{name}-pins.v'
             assert hashlib.sha256(src.read_bytes()).hexdigest()==meta['sha256']
         data=src.read_text()
         clean, count = strip_dead_aliases(data)

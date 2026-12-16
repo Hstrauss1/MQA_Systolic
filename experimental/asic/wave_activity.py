@@ -33,53 +33,54 @@ def read(path):
 
 def capture(lib):
     results=[]
+    stripe=int(NAME=='stripe4')
     with tempfile.TemporaryDirectory() as tmp:
         work=Path(tmp)
         top=work/'top.sv'
         top.write_text('''module top;
-            tb_wave_array #(.H(1),.N(8),.W(4),.L(4),.QSTREAM(1)) t();
+            tb_wave_array #(.H(1),.N(8),.W(4),.L(4),.QSTREAM(1),.STRIPE(K_MODE)) t();
             initial begin
                 $dumpfile("inputs.vcd");
                 $dumpvars(0,t.dut.clk,t.dut.reset,t.dut.start_valid,t.dut.kv_valid,
                     t.dut.k_in,t.dut.v_in,t.dut.q_valid,t.dut.q_in,t.dut.out_ready);
             end
         endmodule
-        ''')
+        '''.replace('K_MODE',str(stripe)))
         sim=build(work,lib,'top',RTL+[str(top)])
         for label in SOURCES:
             tensors,lines=simulate(work,sim,8,1,label,0)
-            r=verify(tensors,lines,8,1,4,4,0,1,label,0)
+            r=verify(tensors,lines,8,1,4,4,0,1,label,0,stripe=stripe)
             path=OUT/f'{NAME}_{label}.vcd'
             shutil.copyfile(work/'inputs.vcd',path)
             signals=list(replay_net.vcd(path))
             assert len(signals)-next(i for i,d in enumerate(signals) if d['kv_valid'])==r['cycles']
             print(label,r['cycles'],r['output_sha256'],flush=True)
-            results.append(dict(r,score4_cycles=r['cycles']))
-    save(OUT/'score4_reference.csv',results)
+            results.append({**r,NAME+'_cycles':r['cycles']})
+    save(OUT/f'{NAME}_reference.csv',results)
 
 
 def replay(portable,lib):
     activity_net.translate(NAME,portable)
     gate_sram.CASES=(NAME,)
-    gate_sram.run(lib,'score4_gated')
+    gate_sram.run(lib,NAME+'_gated')
     sim=replay_net.Simulator(NAME)
     activity=[]
-    for r in read(OUT/'score4_reference.csv'):
+    for r in read(OUT/f'{NAME}_reference.csv'):
         x=sim.replay(r['source'],r)
         assert x['ram_reads']==sum(int(r[k]) for k in ['k_reads','q_reads','v_reads','u_reads'])
         assert x['ram_writes']==8*32*3+int(r['u_writes'])
         print(x,flush=True)
         activity.append(x)
-    save(STATIONARY/'score4_activity.csv',activity)
-    banks=read(OUT/'score4_gated_banks.csv')
-    meta=json.loads((OUT/'score4_map.json').read_text())
+    save(STATIONARY/f'{NAME}_activity.csv',activity)
+    banks=read(OUT/f'{NAME}_gated_banks.csv')
+    meta=json.loads((OUT/f'{NAME}_map.json').read_text())
     gated=[project(r,[a for a in banks if a['source']==r['source']],meta,cell)
            for r in activity for cell in characterize()]
-    save(STATIONARY/'score4_power.csv',gated)
+    save(STATIONARY/f'{NAME}_power.csv',gated)
 
 
 def compare():
-    rows=read(STATIONARY/'score4_power.csv')+read(OUT/'gated_power.csv')
+    rows=read(STATIONARY/f'{NAME}_power.csv')+read(OUT/'gated_power.csv')
     x={name:[r for r in rows if r['design']==name and float(r['slew_ps'])==30
              and float(r['incremental_wire_ff'])==0] for name in [NAME,'cached','paired2']}
     ctrl=read(STATIONARY/'wave_control.csv')
@@ -104,7 +105,7 @@ def compare():
                 aa,ab=area_a,area_b
             else:
                 la,lb=[float(read(path)[0]['leakage_w']) for path in
-                       (OUT/(name+'_activity.csv'),STATIONARY/'score4_activity.csv')]
+                       (OUT/(name+'_activity.csv'),STATIONARY/f'{NAME}_activity.csv')]
                 aa,ab=[float(t['original_area_um2']) for t in (a,b)]
             cap=min(p,q)
             fa=(cap-la)/(p-la)
@@ -117,7 +118,7 @@ def compare():
                             reference_nj=6000*p*int(a['cycles'])/1000,
                             candidate_nj=6000*q*int(b['cycles'])/1000,
                             break_even_mw=(lb+rate*(cap-lb)/fa)*1000))
-    save(STATIONARY/'score4_comparison.csv',out)
+    save(STATIONARY/f'{NAME}_comparison.csv',out)
     for r in out:
         print(r)
 
@@ -127,7 +128,11 @@ if __name__=='__main__':
     cli.add_argument('action',choices=['capture','replay','compare'])
     cli.add_argument('--windows-library',type=Path)
     cli.add_argument('--portable',type=Path)
+    cli.add_argument('--stripe',action='store_true',help='use direct segmented K banks')
     args=cli.parse_args()
+    if args.stripe:
+        NAME='stripe4'
+        TOPS[NAME]=('wave_array','','')
     if args.action=='capture':
         capture(args.windows_library)
     elif args.action=='replay':

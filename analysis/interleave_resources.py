@@ -54,12 +54,14 @@ def mapped(part,portable,retain=False):
     if part=='mac':
         units += ['systolic_scores.v']
         params = ''
-    elif part in ('wave','qstream'):
+    elif part in ('wave','qstream','stripe4'):
         top = 'wave_array'
         units = ('wave_array.v interleaved_scores.v systolic_scores.v fp32_math.v '
                  'fp32_exp_pipe.v fast_vpu.v wave_banks.v sram_blackbox.v').split()
-        contexts = 4 if part=='qstream' else 2
-        mode = '-set QSTREAM 1 ' if part=='qstream' else ''
+        contexts = 2 if part=='wave' else 4
+        mode = '-set QSTREAM 1 ' if contexts==4 else ''
+        if part=='stripe4':
+            mode += '-set STRIPE 1 '
         params = f'chparam -set N 8 -set H 1 -set L {contexts} -set W 4 -set BARRIER 0 {mode}wave_array; '
     else:
         units += ['fp32_exp_pipe.v','fast_vpu.v']
@@ -99,7 +101,7 @@ def mapped(part,portable,retain=False):
                        memory_um2=banks*RAM_UM2,area_um2=area+banks*RAM_UM2)
             if retain:
                 # Convert only OpenSTA/Verilog syntax following map_arrays.py.
-                stem = ROOT/'results/asic'/('score4' if part=='qstream' else 'score2')
+                stem = ROOT/'results/asic'/dict(qstream='score4',wave='score2',stripe4='stripe4')[part]
                 name, = re.findall(r'^module\s+(\S+?)\s*\(',net,re.M)
                 if name!=top:
                     assert name.startswith('$paramod') or name.startswith(chr(92)+'$paramod')
@@ -269,7 +271,7 @@ def project():
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--map',nargs='+',choices=PARTS+('wave','qstream'))
+    p.add_argument('--map',nargs='+',choices=PARTS+('wave','qstream','stripe4'))
     p.add_argument('--portable',type=Path,help='directory containing synth/yowasp_yosys')
     p.add_argument('--retain',action='store_true',help='save complete score2/score4 map for STA')
     a = p.parse_args()
@@ -277,7 +279,7 @@ def main():
     if a.map:
         rows = {r['part']:r for r in read('components')} if (OUT/'resources_components.csv').exists() else {}
         for part in a.map:
-            if part in ('wave','qstream'):
+            if part in ('wave','qstream','stripe4'):
                 write(part,[mapped(part,a.portable,a.retain)])
                 continue
             rows[part] = mapped(part,a.portable)

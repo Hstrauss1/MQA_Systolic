@@ -9,7 +9,7 @@ set cases [dict create linked linked_array cached cached_array banked banked_arr
            compact cached_compact dual16 compact_dual16 compact_direct cached_compact_direct gated_compact_direct cached_compact_direct compact_swap cached_compact_swap gated_compact_swap cached_compact_swap gated_compact cached_compact gated_dual16 compact_dual16 \
            cluster cached_cluster dual cached_dual overlap cached_cluster_overlap \
            gated_cluster cached_cluster gated_dual cached_dual gated_overlap cached_cluster_overlap \
-           score4 wave_array linked_smoke linked_array cached_smoke cached_array probe flow_probe]
+           score4 wave_array stripe4 wave_array linked_smoke linked_array cached_smoke cached_array probe flow_probe]
 if {![info exists ::env(ASIC_CASE)]} {error "Set ASIC_CASE to one of [dict keys $cases]"}
 set design $::env(ASIC_CASE)
 set top [dict get $cases $design]
@@ -157,7 +157,7 @@ early_power cts_before_repair
 # buffer limit on hold repair. Still report both setup and hold in that run.
 if {$design eq "probe"} {
     repair_timing -setup
-} elseif {$design in {carry0 carry2 paired2 score4 cached}} {
+} elseif {$design in {carry0 carry2 paired2 score4 stripe4 cached}} {
     # Apply the same extra repair reserve to both comparison batches.
     # The 6 ns clock, uncertainties and port delays remain unchanged.
     repair_timing -hold_margin 0.15 -setup_margin 0.08

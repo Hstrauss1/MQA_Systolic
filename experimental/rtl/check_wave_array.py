@@ -15,10 +15,10 @@ RTL=['sram_model.sv','fp32_math.v','fp32_exp_pipe.v','systolic_scores.v',
      'interleaved_scores.v','fast_vpu.v','wave_banks.v','wave_array.v','tb_wave_array.sv']
 
 
-def prepare(work,lib,n,h,l,w,barrier,stream=0):
+def prepare(work,lib,n,h,l,w,barrier,stream=0,stripe=0):
     top=work/'top.sv'
     top.write_text(f'module top; tb_wave_array #(.N({n}),.H({h}),.L({l}),.W({w}),'
-                   f'.BARRIER({barrier}),.QSTREAM({stream})) t(); endmodule\n')
+                   f'.BARRIER({barrier}),.QSTREAM({stream}),.STRIPE({stripe})) t(); endmodule\n')
     return build(work,lib,'top',RTL+[str(top)])
 
 
@@ -47,7 +47,7 @@ def simulate(work,sim,n,h,source,stalls):
     return (q,k,v),lines
 
 
-def verify(data,rows,n,h,l,w,barrier,stream,source,stalls):
+def verify(data,rows,n,h,l,w,barrier,stream,source,stalls,stripe=0):
     q,k,v=data
     ref={(a,i):software(q[i,a],k[:i+1+(i%2==0)],v[:i+1+(i%2==0)],1)[0]
          for a in range(h) for i in range(n)}
@@ -111,7 +111,7 @@ def verify(data,rows,n,h,l,w,barrier,stream,source,stalls):
     digest=hashlib.sha256(result.astype('<f4').tobytes()).hexdigest()
     clocks,gaps,kr,qr,vr,ur,uw,misses=map(int,rows[-1][1:])
     assert skipped==misses
-    assert (kr,qr,vr,ur,uw)==(32*n,32*slots*h,32*n*(n+1)//2,64*slots*h,64*slots*h)
+    assert (kr,qr,vr,ur,uw)==(64*slots if stripe else 32*n,32*slots*h,32*n*(n+1)//2,64*slots*h,64*slots*h)
     bubble=sum((tail-s if barrier else max(0,128-r*s)) for r in range(n-2,0,-2))
     compute=(slots-1)*s+tail+bubble
     io=97*n-(32*(n-1) if stream else 0)
@@ -126,7 +126,7 @@ def verify(data,rows,n,h,l,w,barrier,stream,source,stalls):
     return rec
 
 
-def group(config,lib,quick):
+def group(config,lib,quick,stripe=0):
     n,h,l,w,barrier,stream=config
     real=(OUT.parent/'activations/source/baseline.npz').is_file()
     labels=['baseline','reuse'] if real else ['random']
@@ -137,12 +137,12 @@ def group(config,lib,quick):
     results=[]
     with tempfile.TemporaryDirectory() as tmp:
         work=Path(tmp)
-        sim=prepare(work,lib,*config)
+        sim=prepare(work,lib,*config,stripe=stripe)
         for source in labels:
             stress=source==labels[0] and not quick and not barrier
             for stalls in range(1+int(stress)):
                 data,rows=simulate(work,sim,n,h,source,stalls)
-                r=verify(data,rows,*config,source,stalls)
+                r=verify(data,rows,*config,source,stalls,stripe=stripe)
                 results.append(r)
         print('PASS',config,'cycles',results[0]['cycles'],'trials',len(results),flush=True)
     return results
@@ -200,15 +200,47 @@ def long_window(lib,jobs):
         writer.writerows(rows)
 
 
+def check_stripe(lib,jobs):
+    # Repeat all stored L4 W4 rows, including reset, stalls, and the long pass.
+    configs=[(n,h,4,4,b,s) for n,h in [(32,2),(8,1),(8,2),(16,1),(16,2)]
+             for b,s in [(0,1),(0,0),(1,0)] if (n!=32 or s) and (not b or h==2)]
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        rows=[r for result in pool.map(lambda c:group(c,lib,c[0]==32,1),configs) for r in result]
+    keys=('tokens','heads','barrier','stream','source','stalls')
+    def key(r):
+        return tuple(str(r[k]) for k in keys)
+    real=(OUT.parent/'activations/source/baseline.npz').exists()
+    suffix='' if real else '_synthetic'
+    if real:
+        old={}
+        for stem in ('wave_array','wave_qstream','wave_long'):
+            with (OUT/(stem+'.csv')).open() as f:
+                old.update({key(r):r for r in csv.DictReader(f) if r['contexts']==r['lanes']=='4'})
+        assert len(old)==len(rows) and set(old)=={key(r) for r in rows}
+        for row in rows:
+            prior=old[key(row)]
+            for k,v in row.items():
+                if k!='k_reads':
+                    assert str(v)==prior[k],(key(row),k,v,prior[k])
+    with (OUT/('wave_stripe4'+suffix+'.csv')).open('w',newline='') as f:
+        w=csv.DictWriter(f,fieldnames=rows[0],lineterminator='\n')
+        w.writeheader()
+        w.writerows(rows)
+    print('PASS',len(rows),'striped commands')
+
+
 if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--windows-library',type=Path)
     cli.add_argument('--quick',action='store_true')
     cli.add_argument('--stream',action='store_true')
+    cli.add_argument('--stripe',action='store_true')
     cli.add_argument('--long',action='store_true')
     cli.add_argument('--jobs',type=int,default=2)
     args=cli.parse_args()
-    if args.long:
+    if args.stripe:
+        check_stripe(args.windows_library,args.jobs)
+    elif args.long:
         long_window(args.windows_library,args.jobs)
     else:
         run_all(args.windows_library,args.quick,args.jobs,args.stream)

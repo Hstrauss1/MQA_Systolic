@@ -1,7 +1,7 @@
 // A fixed-length causal command. K and V install once, then the same two
 // columns visit successively shorter query suffixes. All external words
 // contain four elements per stream, independent of the arithmetic width.
-module wave_array #(parameter N=8,H=2,L=4,W=4,BARRIER=0,QSTREAM=0) (
+module wave_array #(parameter N=8,H=2,L=4,W=4,BARRIER=0,QSTREAM=0,STRIPE=0) (
     input wire clk,reset,start_valid,output wire start_ready,
     input wire kv_valid,output wire kv_ready,input wire [63:0] k_in,v_in,
     input wire q_valid,output wire q_ready,input wire [64*H-1:0] q_in,
@@ -51,7 +51,7 @@ module wave_array #(parameter N=8,H=2,L=4,W=4,BARRIER=0,QSTREAM=0) (
             QUERY,ISSUE: begin
                 // Each Q bank becomes eligible as soon as its last word
                 // commits. A missing row consumes a slot without launching
-                // work. K still circulates, preserving phase across gaps.
+                // work. The circulating design keeps K moving during gaps.
                 if(put_q) begin
                     word_index<=word_index+1'b1;
                     if(&word_index) begin
@@ -80,8 +80,8 @@ module wave_array #(parameter N=8,H=2,L=4,W=4,BARRIER=0,QSTREAM=0) (
     end
 
     // Each context consumes 128 consecutive elements. Read each SRAM
-    // once per four elements. The first query in each pass installs K in
-    // a circulating delay line. Later contexts take K from their neighbor.
+    // once per four elements. By default the first query installs K in a
+    // circulating delay line. STRIPE reads K directly from the same SRAMs.
     wire [L-1:0] busy,cold,fetch;
     wire [15:0] qid[0:L-1],bid[0:L-1];
     wire [6:0] offset[0:L-1];
@@ -96,6 +96,7 @@ module wave_array #(parameter N=8,H=2,L=4,W=4,BARRIER=0,QSTREAM=0) (
     generate
     if(N<4 || (N&(N-1))!=0 || L>W || L<1 || 128%L || (W!=4 && W!=8 && W!=16))
         unsupported_wave_array bad();
+    if(STRIPE && (L!=4 || N<8)) unsupported_key_striping bad_stripe();
     for(i=0;i<L;i=i+1) begin : context_lane
         localparam PREV=(i+L-1)%L;
         reg [6:0] index;
@@ -112,13 +113,21 @@ module wave_array #(parameter N=8,H=2,L=4,W=4,BARRIER=0,QSTREAM=0) (
         reg [127:0] kbuf;
         reg new_key;
         wire [64*H-1:0] qw=chunk==0 ? qrow[q_tag[A-1:0]] : qbuf;
-        wire [127:0] kw=chunk==0 ? {krow[k_tag[A-1:0]+1'b1],krow[k_tag[A-1:0]]} : kbuf;
-        wire [31:0] delayed;
+        reg [A-1:0] read_pair;
+        wire [A-1:0] pair_bank=STRIPE ? read_pair : k_tag[A-1:0];
+        wire [127:0] kw=chunk==0 ? {krow[pair_bank+1'b1],krow[pair_bank]} : kbuf;
         wire [31:0] kvect={kw[64+16*chunk+:16],kw[16*chunk+:16]};
-        // L hops of S cycles contain exactly 128 halfwords per column.
-        score_boundary_delay #(.WIDTH(32),.DELAY(S)) relay(
-            clk,reset,kstream[32*PREV+:32],delayed);
-        assign kstream[32*i+:32]=new_key && stream_valid[i] ? kvect : delayed;
+        if(STRIPE) begin : direct
+            // Save the selected bank with its synchronous read response.
+            always @(posedge clk) if(fetch[i])
+                read_pair <= (bid[i] & 16'hfff8) | {index[6:5],1'b0};
+            assign kstream[32*i+:32]=kvect;
+        end else begin : circulating
+            wire [31:0] delayed;
+            score_boundary_delay #(.WIDTH(32),.DELAY(S)) relay(
+                clk,reset,kstream[32*PREV+:32],delayed);
+            assign kstream[32*i+:32]=new_key && stream_valid[i] ? kvect : delayed;
+        end
         assign tq[16*i+:16]=q_tag;
         assign tk[16*i+:16]=k_tag;
         for(h=0;h<H;h=h+1) begin : heads
@@ -133,7 +142,7 @@ module wave_array #(parameter N=8,H=2,L=4,W=4,BARRIER=0,QSTREAM=0) (
                     q_tag<=qid[i]; k_tag<=bid[i]; chunk<=index[1:0]; new_key<=cold[i];
                     if(new_wave) begin q_hold<=pos; k_hold<=base; end
                 end
-                if(stream_valid[i] && chunk==0) begin qbuf<=qw; if(new_key) kbuf<=kw; end
+                if(stream_valid[i] && chunk==0) begin qbuf<=qw; if(STRIPE || new_key) kbuf<=kw; end
             end
         end
 `ifdef SRAM_CHECK
@@ -145,15 +154,22 @@ module wave_array #(parameter N=8,H=2,L=4,W=4,BARRIER=0,QSTREAM=0) (
         reg qr,kr;
         integer a;
         always @* begin
-            qa=word_index; ka=word_index; qr=0; kr=0;
+            // A group of eight banks holds four key pairs. Exchange the
+            // pair number with the 32-element segment number. Queries start
+            // at least 32 cycles apart, so active reads use distinct segments.
+            qa=word_index; ka=STRIPE ? {pos[2:1],word_index[2:0]} : word_index; qr=0; kr=0;
             for(a=0;a<L;a=a+1) begin
                 if(fetch[a] && qid[a]==j) begin qa=offset[a][6:2]; qr=1; end
-                if(fetch[a] && cold[a] && bid[a]==(j/2)*2) begin ka=offset[a][6:2]; kr=1; end
+                if(STRIPE) begin
+                    if(fetch[a] && (bid[a]>>3)==(j/8) && offset[a][6:5]==((j/2)%4)) begin
+                        ka={bid[a][2:1],offset[a][4:2]}; kr=1;
+                    end
+                end else if(fetch[a] && cold[a] && bid[a]==(j/2)*2) begin ka=offset[a][6:2]; kr=1; end
             end
         end
         assign qread[j]=qr;
         assign kread[j]=kr;
-        wire wk=put_kv && pos==j;
+        wire wk=put_kv && (STRIPE ? ((pos>>3)==(j/8) && {word_index[4:3],pos[0]}==(j%8)) : pos==j);
         wire wq=put_q && filled==j;
         fakeram45_32x64 keys(clk,!reset && (kr || wk),wk,ka,k_in,64'hffffffffffffffff,krow[j]);
         for(h=0;h<H;h=h+1) begin : qbanks

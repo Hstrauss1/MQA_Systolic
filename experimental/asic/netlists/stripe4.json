@@ -1,0 +1,8 @@
+{
+  "name": "stripe4",
+  "top": "wave_array",
+  "sha256": "710055a8f626b45ebdb9c8ba4bd1898b2635132134c3f5406cf848afc4a869b1",
+  "macros": 40,
+  "ungated_sha256": "68b59755710e5ecbb611b0b1edfe9356505e913ae5ec690eb03fbd693eaef3d6",
+  "area_before_gating": 277298.122
+}
