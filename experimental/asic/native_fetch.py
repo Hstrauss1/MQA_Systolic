@@ -22,7 +22,7 @@ def report(run):
     jobs=get(base+'/jobs?per_page=60')['jobs']
     by_name={}
     for job in jobs:
-        if job['name']=='cases':
+        if not job['name'].startswith('OpenROAD '):
             continue
         name=job['name'].split(' ')[-1]
         assert re.fullmatch('[a-z0-9_]+',name)
@@ -32,32 +32,46 @@ def report(run):
         print(name,job['conclusion'] or job['status'],marker or current or '')
         by_name[name]=job
     artifacts=get(base+'/artifacts?per_page=60')['artifacts']
-    rows=[]
+    groups={'native':[], 'energy':[]}
     for item in artifacts:
         ident=item['name']
-        if not ident.startswith('pnr-'):
+        if not ident.startswith(('pnr-','energy-')):
             continue
-        _,name,values=ident.split('-',2)
+        prefix,name,values=ident.split('-',2)
         if name not in by_name:
             continue
         data=values.split('_')
         keys=('stage','complete','area_um2','routed','drvs','setup_ns','hold_ns',
               'internal_w','switching_w','leakage_w','total_w','unconstrained')
+        if prefix=='energy':
+            keys=('netlist','area_um2','cycles','gates','reads','writes','leakage_w',
+                  'baseline_w','reuse_w','ungated_baseline_w','ungated_reuse_w')
         if len(data)!=len(keys):
             raise ValueError(ident)
         row=dict(zip(keys,data))
         job=by_name[name]
         row.update(design=name,commit=job['head_sha'],run=run,job_url=job['html_url'],
                    artifact=item['id'],conclusion=job['conclusion'] or job['status'])
-        print(ident)
-        if row['complete']=='1':
+        if prefix=='energy':
+            assert re.fullmatch('[0-9a-f]{64}',row['netlist'])
+            for key in keys:
+                if key.endswith('_w'):
+                    row[key]=int(row[key])/1e9
+            assert 0 < row['leakage_w'] < min(row['baseline_w'], row['reuse_w'])
+            print(name,row['area_um2'],row['cycles'],row['baseline_w'],row['reuse_w'])
+        else:
+            print(ident)
+        if row.get('complete')=='1':
             assert row['stage']=='power' and row['routed']=='1' and row['drvs']=='0'
             assert abs(sum(float(row[f+'_w']) for f in ('internal','switching','leakage'))-
                        float(row['total_w']))<float(row['total_w'])*0.0001
-        rows.append(row)
-    if rows:
+        groups['energy' if prefix=='energy' else 'native'].append(row)
+    for prefix,rows in groups.items():
+        if not rows:
+            continue
+        assert len(set(r['design'] for r in rows))==len(rows)
         OUT.mkdir(exist_ok=True,parents=True)
-        path=OUT/f'native_{run}.csv'
+        path=OUT/f'{prefix}_{run}.csv'
         with path.open('w',newline='') as f:
             w=csv.DictWriter(f,fieldnames=list(rows[0]))
             w.writeheader()

@@ -22,7 +22,7 @@ GROUP=re.compile(r'^(Sequential|Combinational|Clock|Macro|Pad)'+
 
 def parse(text,name):
     identity='probe flow_probe 168' if name=='probe' else f'{name} {name}_array 840'
-    if name.removeprefix('gated_') in ('rolling','paired','rolling2','paired2','direct','cluster','dual','overlap','fused','dual_fused'):
+    if name.removeprefix('gated_') in ('rolling','paired','rolling2','paired2','direct','cluster','dual','overlap','fused','dual_fused','compact','dual16'):
         from map_arrays import TOPS
         identity=f"{name} {TOPS[name.removeprefix('gated_')][0]} 840"
     if not re.search(r'^ASIC_START '+identity+r' \w+',text,re.M):

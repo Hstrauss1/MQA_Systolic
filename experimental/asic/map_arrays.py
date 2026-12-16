@@ -15,6 +15,8 @@ TOPS={'linked':('linked_array','payload_sram linked_pe linked_array','-set SRAM 
       'rolling':('cached_roll','cached_store cached_pe cached_roll','-set N 8 -set F 4'),
       'paired':('cached_pair','cached_store cached_pe cached_pair','-set N 8 -set F 4 -set RELAY_SRAM 1'),
       'direct':('cached_direct','cached_store cached_pe cached_direct','-set N 8 -set F 4'),
+      'compact':('cached_compact','cluster_fused_pe cached_pair cached_compact','-set N 16 -set F 4'),
+      'dual16':('compact_dual16','cluster_fused_pe compact_dual16','-set N 16 -set F 4 -set K 2'),
       'cluster':('cached_cluster','cached_store cached_pe cached_pair cached_cluster','-set N 8 -set F 4 -set K 2'),
       'overlap':('cached_cluster_overlap','cached_store cached_pe cached_pair cached_cluster cached_cluster_overlap','-set N 8 -set F 4 -set K 2'),
       'fused':('cached_cluster_fused','cached_store cached_pe cached_pair cached_cluster cached_cluster_overlap cluster_fused_pe cached_cluster_fused','-set N 8 -set F 4 -set K 2'),
@@ -32,7 +34,7 @@ def run(case,prefix,finish=False):
     if case=='banked':
         from banked import generate
         files.append(generate().relative_to(ROOT).as_posix())
-    columns=4 if case in ('paired','rolling','direct','cluster','dual','overlap','fused','dual_fused') else 2
+    columns=4 if case in ('paired','rolling','direct','cluster','dual','overlap','fused','dual_fused','compact','dual16') else 2
     lib='results/asic/platform/lib/NangateOpenCellLibrary_typical.lib'
     sig={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in files+[lib,'experimental/rtl/map.constr']}
     target='results/asic/'+case
@@ -71,7 +73,7 @@ def run(case,prefix,finish=False):
     log=(OUT/(case+'.log')).read_text()
     area=float(re.findall(r'Chip area for module .*?:\s*([0-9.]+)',log)[-1])
     count=len(re.findall(r'^\s*fakeram45_32x64\s+',data,re.M))
-    assert count==dict(linked=3,cached=22,banked=7,rolling=28,paired=34,rolling2=22,paired2=26,direct=28,cluster=34,dual=28,overlap=34,fused=34,dual_fused=28)[case],count
+    assert count==dict(linked=3,cached=22,banked=7,rolling=28,paired=34,rolling2=22,paired2=26,direct=28,cluster=34,dual=28,overlap=34,fused=34,dual_fused=28,compact=50,dual16=44)[case],count
     manifest=dict(top=top,script=script,inputs=sig,logic_um2=area,macros=count,
                   area_um2=area+count*36.86*62,
                   netlist=hashlib.sha256((OUT/(case+'.v')).read_bytes()).hexdigest())

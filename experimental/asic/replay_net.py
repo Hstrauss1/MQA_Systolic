@@ -145,7 +145,9 @@ class Simulator:
     def replay(self,label,expected,variant=None):
         name=self.name
         trace=variant or {'banked':'linked','direct':'paired','cluster':'paired'}.get(name,name)
-        path=OUT/f'{trace}_{label}.vcd'
+        tokens=int(expected['tokens'])
+        folder=OUT.parent/'cluster' if tokens==16 else OUT
+        path=folder/f'{trace}_{label}.vcd'
         cells=[dict() for r in self.rom]
         n=bytearray(self.length)
         for k,v in self.ties.items():n[k]=v
@@ -228,9 +230,9 @@ class Simulator:
                     j+=1
             out=[final[i] for i in range(8)]
         else:
-            assert sorted(ids)==list(range(8)) and len(out)==8
+            assert sorted(ids)==list(range(tokens)) and len(out)==tokens
             out=[x for _,x in sorted(zip(ids,out))]
-        assert len(out)==8,len(out)
+        assert len(out)==tokens,len(out)
         digest=hashlib.sha256(np.array(out,dtype='<u4').tobytes()).hexdigest()
         assert digest==expected['output_sha256'],(digest,expected['output_sha256'])
         cycles=int(expected[trace+'_cycles'])
@@ -274,11 +276,21 @@ if __name__=='__main__':
                 ref=reference[r['source']]
                 assert r['output_sha256']==ref['output_sha256']
                 ref.update(r)
+    large={}
+    if {'compact','dual16'}.intersection(args.names):
+        for top in ('compact','dual16'):
+            with (OUT.parent/'cluster'/(top+'.csv')).open() as f:
+                for r in csv.DictReader(f):
+                    assert r['tokens']=='16' and r['window_start']=='2032'
+                    ref=large.setdefault(r['source'],r)
+                    assert ref['output_sha256']==r['output_sha256']
+                    ref.update(r)
     for name in args.names:
+        expected=large if name in ('compact','dual16') else reference
         model=Simulator(name.removesuffix('_serial'))
         rows=[]
         for label in ('baseline','reuse'):
-            row=model.replay(label,reference[label],name if name.endswith('_serial') else None)
+            row=model.replay(label,expected[label],name if name.endswith('_serial') else None)
             print(name,label,row['total_w'],row['output_sha256'],flush=True)
             rows.append(row)
             with (OUT/(name+'_activity.csv')).open('w',newline='') as f:

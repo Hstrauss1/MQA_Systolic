@@ -52,13 +52,16 @@ jobs:
           if test -f "experimental/asic/netlists/$ASIC_CASE.v.gz"; then
             python3 -B experimental/asic/native_inputs.py unpack "$ASIC_CASE"
           else
-            sudo apt-get -qq update
+            sudo apt-get -o Acquire::Retries=4 -qq update
             sudo apt-get -qq install -y iverilog
             python3 -m pip install --quiet numpy
             curl -fsSL --retry 4 -o "$RUNNER_TEMP/yosys.zip" https://files.pythonhosted.org/packages/71/f5/a2e03271457aa2a824bf3d2af681f82e46896b6fc001702afc4710b3fa5f/yowasp_yosys-0.71.0.0.post1285-py3-none-any.whl
             echo "29cbdacef195850d80b06293a390584060d07a396b08b92061aedb3221c089ba  $RUNNER_TEMP/yosys.zip" | sha256sum -c -
             unzip -qo "$RUNNER_TEMP/yosys.zip" -d "$RUNNER_TEMP/synth"
-            python3 -B experimental/asic/native_study.py map "${ASIC_CASE#gated_}" --portable "$RUNNER_TEMP"
+            python3 -B experimental/asic/native_study.py map "${ASIC_CASE#gated_}" --portable "$RUNNER_TEMP" || {
+              echo "::warning title=Map::$(tail -8 "results/asic/${ASIC_CASE#gated_}.stdout" | tr '\n' ' ' | cut -c 1-900)"
+              exit 1
+            }
             echo "REPLAY=1" >> "$GITHUB_ENV"
           fi
           curl -fsSL --retry 4 -o results/asic/openroad.deb https://github.com/Precision-Innovations/OpenROAD/releases/download/2024-12-14/openroad_2.0-17598-ga008522d8_amd64-ubuntu-22.04.deb
@@ -96,7 +99,10 @@ jobs:
             -e ASIC_CASE -e ASIC_STOP=power -e ASIC_SKIP_EARLY_POWER=1 -e ASIC_PHYSICAL_INPUT=1 \
             -e OMP_NUM_THREADS=3 -e OPENBLAS_NUM_THREADS=1 -e DEBIAN_FRONTEND=noninteractive \
             ubuntu:22.04 bash -eu -c '
-              apt-get -qq update
+              apt-get -o Acquire::Retries=4 -qq update || {
+                sed -i "s|http://|https://|g" /etc/apt/sources.list
+                apt-get -o Acquire::Retries=4 -qq update
+              }
               apt-get -qq install -y --no-install-recommends ./results/asic/openroad.deb
               export LD_LIBRARY_PATH=/opt/or-tools/lib
               openroad -version

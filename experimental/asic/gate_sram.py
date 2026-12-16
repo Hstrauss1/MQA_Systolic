@@ -132,7 +132,8 @@ def control(name,source,model):
     src={'banked':'linked','direct':'paired','cluster':'paired'}.get(name,name)
     active=False
     req=[]
-    for values in vcd(BASE/f'{src}_{source}.vcd'):
+    folder=BASE.parent/'cluster' if src in ('compact','dual16') else BASE
+    for values in vcd(folder/f'{src}_{source}.vcd'):
         for p,x in values.items():
             if p!='clk':
                 for i,b in enumerate(inputs[p]):
@@ -165,6 +166,9 @@ def run_hdl(library,lines,stem='gated'):
             vvp,env='vvp',None
         result=subprocess.check_output([vvp,target],env=env,cwd=work,text=True)
         check(f'PASS {len(lines)} cycles' in result,'missing simulation completion')
+        expected=sum(ce.bit_count() for ce,we in lines)
+        check(f'PASS {len(lines)} cycles {expected} pulses' in result and
+              'PASS final readback' in result,'clock pulse mismatch')
         (BASE/(stem+'_icarus.log')).write_text(result)
         print(result,flush=True)
 
@@ -197,6 +201,7 @@ def run(library,stem='gated'):
                     orig_sha256=meta['netlist'],gated_sha256=digest))
             print(source,len(req),'cycles',sum(r['reads'] for r in count),'reads',
                   sum(r['writes'] for r in count),'writes',flush=True)
+            assert len(banks)<=50
             traces.extend(req)
     save(BASE/(stem+'_banks.csv'),rows)
     run_hdl(library,traces,stem)
