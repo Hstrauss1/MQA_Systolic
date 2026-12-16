@@ -197,7 +197,7 @@ class TestWaveEvidence(unittest.TestCase):
             expected=dict(pairs[key(row)],k_reads=64*row['visits'])
             self.assertEqual(row,expected)
 
-    def test_energy_and_registers(self):
+    def test_energy_and_accesses(self):
         for name in ('score4','stripe4'):
             with (ROOT/(name+'_comparison.csv')).open() as f:
                 cases=list(csv.DictReader(f))
@@ -221,6 +221,28 @@ class TestWaveEvidence(unittest.TestCase):
                 self.assertAlmostEqual(p*1408*.006,float(r['candidate_nj']))
                 self.assertAlmostEqual(p/(ref*ratio),float(r['energy_ratio']))
                 self.assertAlmostEqual(ratio*(ref-leakage)/(p-leakage),float(r['cap_rate']))
+
+    def test_tile_budgets(self):
+        from stripe_budget import sweep
+        with (ROOT/'stripe_budget.csv').open() as f:
+            saved=list(csv.DictReader(f))
+        rows=list(sweep())
+        self.assertEqual(len(rows),252)
+        self.assertEqual(len(rows),len(saved))
+        for r,old in zip(rows,saved):
+            for k,v in r.items():
+                if isinstance(v,str):
+                    self.assertEqual(v,old[k])
+                else:
+                    self.assertAlmostEqual(v,float(old[k]))
+            self.assertLessEqual(r['cached_area_um2'],r['area_limit_um2'])
+            self.assertLessEqual(r['striped_area_um2'],r['area_limit_um2'])
+            self.assertLessEqual(r['rate_vs_best'],r['relative_rate'])
+            if r['setting']=='pair' and r['cached_copies']==2:
+                self.assertEqual(r['best_control'],'two_cached')
+                self.assertAlmostEqual(r['relative_energy']*r['relative_rate'],1.)
+            if r['setting']=='single':
+                self.assertEqual(r['best_control'],'cached')
 
     def test_fingerprints_and_recorded_errors(self):
         references = {}

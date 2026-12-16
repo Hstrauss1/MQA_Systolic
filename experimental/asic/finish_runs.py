@@ -1,4 +1,4 @@
-"""Collect just the six submitted runs. Read text only from the three unlabelled logs."""
+"""Collect the eight submitted runs. Read text only from the three unlabelled logs."""
 import csv
 import json
 import os
@@ -16,8 +16,13 @@ sys.path.insert(0,str(ROOT/'analysis'))
 from cluster_comparison import collect, read, write, main as compare
 from native_report import render
 
-RUNS=(49860101503,49861139111,49861816407,49862441673,49864837987,49872836831)
+FEEDBACK_RUN=49872836831
+SPLIT_RUN=49886009719
+STRIPE_RUN=49888354889
+RUNS=(49860101503,49861139111,49861816407,49862441673,49864837987,FEEDBACK_RUN,SPLIT_RUN,STRIPE_RUN)
 FEEDBACK_SHA='bdae57b3f21e63d95b57a290f1c929e3c7241c34'
+SPLIT_SHA='a054992d5467e6ff4258f18451f0ae0918885fe7'
+STRIPE_SHA='3dbe6f61c4786c921bf495d6b0be194299630a18'
 
 
 def command(path):
@@ -44,7 +49,7 @@ def extract(archive,name):
 
 
 def recover(run,job,item,name):
-    assert run==RUNS[-1] and name in FEEDBACK
+    assert run==FEEDBACK_RUN and name in FEEDBACK
     assert job['head_sha']==FEEDBACK_SHA and item['name']==f'pnr-{name}-'
     assert 0 < item['size_in_bytes'] < 512*1024*1024
     with tempfile.TemporaryDirectory() as tmp:
@@ -81,6 +86,12 @@ if __name__=='__main__':
         assert info['head_repository']['full_name']==REPO
         assert info['head_branch']=='research/clustered-attention' and info['event']=='push'
         assert info['path']=='.github/workflows/attention-asic.yml'
+        if run==SPLIT_RUN:
+            assert info['head_sha']==SPLIT_SHA
+        if run==FEEDBACK_RUN:
+            assert info['head_sha']==FEEDBACK_SHA
+        if run==STRIPE_RUN:
+            assert info['head_sha']==STRIPE_SHA
         complete &= info['status']=='completed'
         report(run,fetch,recover)
     refresh()

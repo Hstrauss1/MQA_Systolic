@@ -2,7 +2,9 @@
 
 [Research report](../CLUSTERED_ATTENTION.md) · [RTL results](compact.md) · [Numerical comparison](../results/cluster/matched_tiles.csv) · [Implementation workflow](../.github/workflows/attention-asic.yml)
 
-No complete extracted report for the split MAC and VPU array is available yet.
+**Split L4, circulating K** has no complete extracted report in this snapshot.
+
+**Split L4, striped K** has no complete extracted report in this snapshot.
 
 The [interleaved MAC and VPU mesh](../INTERLEAVED_ATTENTION.md) uses four serial dot product contexts per column. Its summation order differs from the four-lane cached controls. Each has an independent numerical reference. The earlier feedback comparison below uses one head and shares arithmetic between dot products and value updates.
 
@@ -53,7 +55,7 @@ All counts in this table include resident state as well as KV access. The [rolli
 
 OpenROAD 2.0-17598-ga008522d8 targets the same [pinned Nangate45 platform](asic/platform.sha256) with synthetic 32 × 64 single-port memories and [6 ns constraints](asic/constraints.sdc). The [Tcl flow](asic/flow.tcl) builds the power grid, places cells and memories, synthesizes clocks, repairs setup and hold, routes and extracts parasitics. The public summaries require a routed flag, zero detailed-router violations and completed SPEF extraction before admitting a power row. The vectorless comparison assumes 10% activity and 50% duty on inputs with reset inactive. Clock gates receive propagated activity, not workload-specific CE traces.
 
-This snapshot contains **7 complete extracted implementations** out of 18 one-head cases. **0** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
+This snapshot contains **7 complete extracted implementations** out of 19 one-head cases. **0** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
 
 | Design | Stage | Area µm² | Router DRVs | Setup ns | Hold ns | Unconstrained | Total mW |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -74,7 +76,8 @@ This snapshot contains **7 complete extracted implementations** out of 18 one-he
 | Serial feedback | No complete report | — | — | — | — | — | — |
 | Staggered feedback | No complete report | — | — | — | — | — | — |
 | Paired cached tile | No complete report | — | — | — | — | — | — |
-| Split MAC and VPU L4 | No complete report | — | — | — | — | — | — |
+| Split L4, circulating K | No complete report | — | — | — | — | — | — |
+| Split L4, striped K | No complete report | — | — | — | — | — | — |
 
 The [endpoint audit](../results/cluster/native_endpoints.csv) reconciles the number of constant ties with the initial warning count for each available implementation. The cached tile's 1,419 warnings match 1,408 high mask bits and 11 zero upper index bits. The audit inspects the mapped connectivity directly, including clock sources and one consumer per tied mask bit. Count agreement is supporting evidence. A timing tool's per-endpoint path listing is still needed for full coverage.
 
@@ -91,6 +94,8 @@ The inferred 25.953 mW for rolling and 532.155 mW for direct N8 differ by more t
 Treat a capped rate as a sensitivity estimate wherever either setup or hold slack is negative or endpoint coverage is unresolved. Reducing frequency cannot repair a hold failure. Area is the OpenROAD design-area report after repair. Earlier mapped areas count standard cells and macros before physical buffering.
 
 ## Audit trail
+
+The [circulating array and cached control](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49886009719) and [striped array](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49888354889) use a 6 ns period and 150 ps hold repair margin. All three physical inputs use ungated memories. The matched area comparison above requires a completed cached route from the circulating array run. The physical table retains earlier completed results when a new attempt fails.
 
 The [feedback comparison](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49872836831) requests a 150 ps hold repair margin for all three cases. Its original summary script omitted those case names. For this batch only, the [recovery script](asic/finish_runs.py) can read the archived OpenROAD text logs. The job conclusion retains the original reporting failure. Admission still requires the physical completion checks above.
 

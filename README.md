@@ -1,8 +1,10 @@
 # KV-Stationary MQA Accelerator
 
-**[Interleaved MACs below streaming attention VPUs](INTERLEAVED_ATTENTION.md)** · [RTL](experimental/rtl/wave_array.v) · [32-token results](results/stationary/wave_long.csv) · [Power](results/stationary/score4_comparison.csv) · [28,185 prompt lengths](experimental/wave-scale.md)
+**[Interleaved MACs below streaming attention VPUs](INTERLEAVED_ATTENTION.md)** · [RTL](experimental/rtl/wave_array.v) · [32-token results](results/stationary/wave_long.csv) · [Power](results/stationary/stripe4_comparison.csv) · [Matched area](results/stationary/stripe_budget.csv) · [28,185 prompt lengths](experimental/wave-scale.md)
 
-The two-head, 16-context prototype takes 5,633 clocks for 32 isolated causal tokens versus 34,400 for cached W4 at the same clock. This 6.11× ratio uses more arithmetic. On the smaller eight-token, one-head design with four contexts, throughput per mapped area rises only 1.05%. Gate replay estimates 23% more energy per job and 0.49× throughput under the cached control's power cap.
+The two-head, 16-context prototype takes 5,633 clocks for 32 isolated causal tokens versus 34,400 for cached W4 at the same clock. This 6.11× ratio uses more arithmetic. Overlapping passes and streaming queries save 29.27% of clocks at fixed arithmetic on the four-context, 16-token design.
+
+On the smaller eight-token, one-head tile, striping keys across existing SRAMs reduces estimated energy from 341.03 to 268.27 nJ. One striped array fits within the mapped area of two cached W4 tiles. Its projected aggregate rate is **1.017×** those two tiles at their combined 30.04 mW cap. At the 15.02 mW single-tile limit it delivers **0.698×** one cached tile. These estimates use gate replay and frequency scaling. [Physical results](experimental/native-results.md) are reported separately.
 
 ## First split MAC and VPU prototype
 

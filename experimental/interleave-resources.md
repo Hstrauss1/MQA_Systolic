@@ -1,5 +1,7 @@
 # How much does a faster KV-stationary wave cost?
 
+The following maps use the circulating K path. The [striped SRAM experiment](../INTERLEAVED_ATTENTION.md#can-the-same-srams-replace-the-circulating-key-registers) removes the key delay line and checks the change in energy and throughput.
+
 This study separates the lower score mesh from the upper vector units. The array has two KV columns, H concurrent heads and d = 128. Each cell has L independent [serial score MACs](rtl/systolic_scores.v) and one [W-lane value unit](rtl/fast_vpu.v). Each MAC keeps its own query in flight for 128 clocks. There are **2HL** MACs, so doubling the interleave factor doubles the score hardware. The [combiner](rtl/interleaved_scores.v) chooses the one completion per cell for the upper unit. Each query retains the serial dot-product order.
 
 ## Complete one-head maps
@@ -73,4 +75,4 @@ python -B analysis/check_interleave_resources.py
 
 With the Nangate45 standard-cell Liberty in results/asic/platform/lib, use `python -B analysis/interleave_resources.py --map mac v4 v8 v16` for the components and `python -B analysis/interleave_resources.py --map qstream --retain` for the integrated W4 map and its replay netlist. Append `--portable ../mqa-systolic-review` to either command to use the local Node WASI Yosys toolchain. Each map runs sequentially with private temporary files. Run the two projection and checking commands again after mapping.
 
-The initial two-context measurement predates the optional QSTREAM parameter. Its concatenated source SHA-256 is `56a5bad131b761fe3ee0f3d712c7b8e055b97a96e5564bf43f19d0e907808508`. Running `--map wave` uses the current nonstreaming default, which can map differently. The separate four-context QSTREAM measurement uses the current RTL.
+The initial two-context measurement predates the optional QSTREAM parameter. Its concatenated source SHA-256 is `56a5bad131b761fe3ee0f3d712c7b8e055b97a96e5564bf43f19d0e907808508`. Running `--map wave` uses the current nonstreaming default, which can map differently. The circulating four-context QSTREAM measurement uses revision `a054992`. Use `--map stripe4 --retain` to map the striped four-context variant at revision `3dbe6f6`.

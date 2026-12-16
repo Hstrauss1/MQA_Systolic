@@ -1,6 +1,6 @@
 # Can a systolic MAC array keep its attention VPUs busy?
 
-**Yes, with enough independent queries. The first implementation buys lower latency with extra registers and arithmetic.** A two-head, two-column array sustained one new query per eight clocks during long passes. On a 32-token SantaCoder window it needed **5,633 clocks** against **34,400** on a four-lane cached engine. That 6.11× ratio compares clock counts with substantially different hardware. In the smaller one-head experiment that we could map and replay, the array consumed **23% more estimated energy** than the cached control.
+**Yes, with enough independent queries.** A two-head, two-column array sustained one new query per eight clocks during long passes. On a 32-token SantaCoder window it needed **5,633 clocks** against **34,400** on a four-lane cached engine. That 6.11× ratio compares clock counts with substantially different hardware. In the smaller one-head experiment, changing how the MACs get their keys moved the array from **22.87% more** estimated energy per job than cached W4 to **3.34% less** at the same frequency. Under a shared area and power limit the lead is small and depends on the operating point.
 
 [Original report](report/report.pdf) · [Integrated RTL](experimental/rtl/wave_array.v) · [Checks](experimental/rtl/check_wave_array.py) · [Area](experimental/interleave-resources.md) · [Power](results/stationary/score4_comparison.csv) · [Physical runs](experimental/native-results.md)
 
@@ -41,7 +41,7 @@ The checker verifies every Q and K component at each context input, every score,
 
 ## The cost of a shorter transaction
 
-Only the **eight-token, one-head, L4 W4, QSTREAM** implementation below has a complete new gate replay. It has 40 single-port 32 × 64-bit SRAM macros, 13,145 flip-flops and 149,301 logic cells including those flip-flops. Its 1,408-clock transaction splits into 552 exposed I/O clocks and 856 compute clocks. The stored weights here are K and V activations. Projection, model weights, MLPs, decode and user-visible latency are outside the experiment.
+The **eight-token, one-head, L4 W4, QSTREAM** implementation with circulating K has 40 single-port 32 × 64-bit SRAM macros, 13,145 flip-flops and 149,301 logic cells including those flip-flops. Its 1,408-clock transaction splits into 552 exposed I/O clocks and 856 compute clocks. K and V are activations. Projection, model weights, MLPs, decode and user-visible latency are outside the experiment.
 
 | One head, eight tokens | Clocks | Mapped area before gating, µm² | Estimated gated mW | Estimated nJ | Relative rate at control's power limit |
 |---|---:|---:|---:|---:|---:|
@@ -56,7 +56,37 @@ At a common clock the split design has **1.05% more throughput per mapped area**
 
 The gate simulation replays both real input windows through mapped Nangate45 cells and verifies every external result against its RTL digest. The power model uses the higher window-average power at 1.1 V, a 6 ns reference period, 30 ps slew and zero incremental interconnect capacitance. It counts settled transitions and clock costs with Liberty data. SRAM clock-gate enable traces reproduced 3,328 reads and 2,048 writes per command. The Icarus gate test verified 10,752 pulses across both traces and checked memory readback. The calculation omits glitches, clock-tree distribution and routed wires. Frequency scaling holds voltage and leakage constant. Holding the cached limit of 15.02 mW brings the split clock down to 37.64 MHz. The split array needs to reduce its nominal power to about **23.80 mW** to tie that control at the same cap. Even ideal gating of flip-flop clocks throughout its 552 exposed I/O clocks would leave about 281 nJ per job.
 
-The [physical input](experimental/asic/netlists/score4.json) retains the exact cells, ordered pin bits and top-level ports. A [connectivity audit](results/stationary/score4_graph.csv) checked the graph after removing debug-only aliases by re-emitting and re-importing structural Verilog. [Physical evidence](experimental/native-results.md) is separate. The two new route targets use the same 840 µm square core, 6 ns constraint and 150 ps hold repair margin. A successful map or replay does not demonstrate timing closure.
+The [physical input](experimental/asic/netlists/score4.json) retains the exact cells, ordered pin bits and top-level ports. A [connectivity audit](results/stationary/score4_graph.csv) checked the graph after removing debug-only aliases by re-emitting and re-importing structural Verilog. The [matched OpenROAD run](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49886009719) uses the same 840 µm square core, 6 ns constraint and 150 ps hold repair margin for circulating K and cached W4. Both have ungated memory clocks for routing. See the [physical report](experimental/native-results.md) for extraction and slack. A successful map or replay does not demonstrate timing closure.
+
+## Can the same SRAMs replace the circulating key registers?
+
+The four-context implementation starts one query every 32 clocks. Each serial MAC reads 128 elements, so at any instant four active contexts occupy four distinct 32-element segments. This gives a way to eliminate the 4,096-bit key delay line. Within each group of eight key banks, put the segment number in the bank selector and the key-pair number in the address. Keep the low bit of the bank selector for the two columns. One port per bank suffices even when old and new KV blocks overlap. The [STRIPE option](experimental/rtl/wave_array.v) retains Q motion, downward sharing across heads, the upward scalar score connection, both VPUs and the feedback schedule. Only local key delivery changes.
+
+All [41 additional RTL commands](results/stationary/wave_stripe4.csv) matched the circulating implementation in clocks and FP32 results, including stalled commands and the 32-token test. The lower mesh still reads one shared key pair for all heads. Local 64-bit K reads rise from 256 to 1,280 for eight tokens and from 1,024 to 17,408 for 32 tokens. This costs **no additional external traffic** for these resident windows. The energy tradeoff may change as the active window grows.
+
+| Eight tokens, H1, 166.67 MHz | Clocks | Flip-flops | SRAMs | Mapped µm² before gating | Gated mW | nJ per job |
+|---|---:|---:|---:|---:|---:|---:|
+| Cached W4 | 3,080 | 2,942 | 22 | 139,386 | 15.02 | 277.55 |
+| Circulating K | 1,408 | 13,145 | 40 | 301,740 | 40.37 | 341.03 |
+| Striped K | 1,408 | 9,116 | 40 | 277,298 | 31.76 | 268.27 |
+
+The [striped map](results/stationary/resources_stripe4.csv) eliminated 4,029 flip-flops and 8.10% of the mapped area. On the higher-power input window, [flip-flop clock energy](results/stationary/stripe4_activity.csv) fell from 108.63 to 74.91 pJ per clock. The extra SRAM clock pulses cost about 2.20 pJ per clock in lost gating savings. All 12,800 enabled memory clocks across both traces passed the Icarus pulse and readback checks. At a common frequency, [estimated energy per job](results/stationary/stripe4_comparison.csv) fell 21.33% from the circulating design. The striped array leads cached W4 by 9.96% in throughput per mapped area at this frequency.
+
+### What fits at the same area and power?
+
+One striped array takes 277,436 µm² including SRAM clock gates. Two cached W4 tiles take 278,924 µm², a difference of 0.53%. Use the larger area as the budget. Allow either one or two cached copies, or one paired cached engine. Give each copy an independent stream and enough bandwidth. Allow unused copies to power off for free. Cap each active tile at 166.67 MHz, scale dynamic power with frequency and keep leakage fixed. The [budget sweep](results/stationary/stripe_budget.csv) chooses the fastest control at each cap. The table uses the higher-power real window at 30 ps and zero extra clock-gate load.
+
+| Shared limit | Fastest control | Control jobs/µs | Striped jobs/µs | Relative rate |
+|---:|---|---:|---:|---:|
+| 15.02 mW | One cached W4 | 0.05411 | 0.03776 | 0.698× |
+| 20 mW | Two cached W4 | 0.06032 | 0.06175 | 1.024× |
+| 25 mW | Two cached W4 | 0.08418 | 0.08583 | 1.020× |
+| 30.04 mW | Two cached W4 | 0.10823 | 0.11010 | 1.017× |
+| 31.76 mW | Two cached W4 | 0.10823 | 0.11837 | 1.094× |
+
+At **30.04 mW** the striped tile runs at a modeled 155.02 MHz and spends 272.83 nJ per job. Both cached tiles run at 166.67 MHz and spend 277.55 nJ per job. Just **25 extra clocks** or **0.426 mW** of extra nominal striped power would erase its 1.73% advantage. Across two windows and nine clock-gate slew and load settings, the lead ranges from 1.73% to 1.89% at each corresponding two-tile nominal cap. These settings vary only the SRAM gate model. Routing, realistic voltage scaling and host traffic could easily reverse the result. At 15.02 mW, leakage leaves just 53.17 MHz for the striped design. One full-speed cached tile is then substantially faster.
+
+The [striped OpenROAD run](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49888354889) uses the same Nangate45 platform, timing targets and floorplan as the other two one-head designs. The [connectivity audit](results/stationary/stripe4_graph.csv) covers 138,481 logic cells and 40 memories. The two-copy control above is a replication model. The physical jobs route individual tiles with ungated memories. They do not establish a placed two-copy throughput advantage.
 
 ## Beyond the small tile
 
@@ -74,7 +104,7 @@ Extra local storage costs silicon. These figures cannot be combined with the eig
 
 ## Research judgment
 
-The demonstrated result is a working multi-pass array whose lower and upper pipelines overlap across KV block boundaries. The 32-token run shows that 16-way stagger can reach the intended issue interval in a full datapath. The small mapped comparison also shows why an eight-clock issue interval alone is a weak predictor of energy efficiency. For a low-power design, the next comparison should measure a narrower four-context implementation with reduced register clocking, local K storage in place of long shifting paths, and the same optimized transfer policy on the cached control. Measure energy per useful update on longer prompts. Keep both the same-arithmetic ablation and the matched implementation control.
+The demonstrated result is a working multi-pass array whose lower and upper pipelines overlap across KV block boundaries. The strongest evidence for the schedule is the 29.27% reduction at fixed arithmetic. The striped implementation turns that schedule into a concrete single-port memory layout. Its small estimated advantage at matched area and power warrants testing on longer prompts. The decisive follow-up is to route two cached engines together with shared input service, give both designs equally aggressive I/O overlap and clock gating, and measure energy per useful update with post-route activity. At 32 tokens, check the cost of the 17-fold increase in local K reads before extrapolating the small-tile energy result.
 
 [Prior work and limitations](experimental/stationary-context.md) cover precedents for the loop order and recurrence. This experiment establishes feasibility and a bounded scheduling improvement. It does not establish priority or a phone-level performance gain.
 
@@ -90,6 +120,7 @@ python -B experimental/rtl/check_wave_control.py --long
 python -B experimental/rtl/check_wave_array.py
 python -B experimental/rtl/check_wave_array.py --stream
 python -B experimental/rtl/check_wave_array.py --long
+python -B experimental/rtl/check_wave_array.py --stripe
 python -B analysis/wave_scale.py
 python -B analysis/check_wave_scale.py
 python -B analysis/wave_bandwidth.py
@@ -100,4 +131,12 @@ python -B experimental/asic/wave_activity.py capture
 python -B experimental/asic/wave_activity.py replay
 python -B experimental/asic/wave_physical.py
 python -B analysis/wave_clock_budget.py
+python -B analysis/interleave_resources.py --map stripe4 --retain
+python -B experimental/asic/wave_activity.py capture --stripe
+python -B experimental/asic/wave_activity.py replay --stripe
+python -B experimental/asic/wave_physical.py --stripe
+python -B analysis/stripe_budget.py
+python -B analysis/check_wave_evidence.py
 ~~~
+
+For byte-level comparisons use the [circulating source at a054992](https://github.com/Hstrauss1/MQA_Systolic/tree/a054992d5467e6ff4258f18451f0ae0918885fe7) for the score4 map and [striped source at 3dbe6f6](https://github.com/Hstrauss1/MQA_Systolic/tree/3dbe6f61c4786c921bf495d6b0be194299630a18) for stripe4. The default remains circulating K. Synthesis can change cell naming and optimization after adding the optional parameter.

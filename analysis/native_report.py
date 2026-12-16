@@ -8,7 +8,7 @@ NAMES={'linked':'Stationary, registers','cached':'Cached tile','banked':'Station
        'gated_compact_swap':'Swapped wave N16','gated_compact_direct':'Direct wave N16',
        'gated_h4_dual':'Dual N16 H4','gated_h4_direct':'Direct N16 H4',
        'carry0':'Serial feedback','carry2':'Staggered feedback','paired2':'Paired cached tile',
-       'score4':'Split MAC and VPU L4'}
+       'score4':'Split L4, circulating K','stripe4':'Split L4, striped K'}
 
 
 def table(method,records):
@@ -54,6 +54,27 @@ def energies(records):
     return '\n'.join(lines)
 
 
+def split_report(phys):
+    lines=[]
+    for design in ('score4','stripe4'):
+        if design not in phys:
+            lines.append(f'**{NAMES[design]}** has no complete extracted report in this snapshot.')
+            continue
+        r=phys[design]
+        split=(f"**{NAMES[design]}** reached extraction at {r['area_um2']} µm². "
+               f"Setup slack is {r['setup_ns']} ns and hold slack is {r['hold_ns']} ns.")
+        a=phys.get('cached')
+        if not a or str(a['run'])!='49886009719':
+            split+=' A complete cached result with the same hold margin is unavailable.'
+        else:
+            ratio=int(a['cycles'])/int(r['cycles'])*float(a['area_um2'])/float(r['area_um2'])
+            split+=f" At a common clock its throughput per reported cell area is {ratio:.3f}× cached W4."
+            if min(float(row[k]) for row in (a,r) for k in ('setup_ns','hold_ns'))<0:
+                split+=' At least one design violates timing at 6 ns.'
+        lines.append(split)
+    return '\n\n'.join(lines)
+
+
 def render():
     eg,phys=collect()
     eligible=[r for r in phys.values() if min(float(r[k]) for k in ('setup_ns','hold_ns'))>=0]
@@ -68,17 +89,7 @@ def render():
                   f"respectively. The ratio at the lower vectorless power is {pair['capped_rate']:.4f}×. "
                   f"Timing status on the modeled paths is **{pair['timing_at_6ns'].replace('_',' ')}**. "
                   "A workload-specific routed activity comparison remains open.")
-    split='No complete extracted report for the split MAC and VPU array is available yet.'
-    if 'score4' in phys:
-        r=phys['score4']
-        split=(f"The split array reached extraction at {r['area_um2']} µm². "
-               f"Setup slack is {r['setup_ns']} ns and hold slack is {r['hold_ns']} ns.")
-        for name in ('cached','paired2'):
-            if name not in phys:
-                continue
-            a=phys[name]
-            ratio=int(a['cycles'])/int(r['cycles'])*float(a['area_um2'])/float(r['area_um2'])
-            split+=f" At a common clock its throughput per reported cell area is {ratio:.3f}× {NAMES[name]}."
+    split=split_report(phys)
     return f"""# ASIC evidence for the matched tiles
 
 [Research report](../CLUSTERED_ATTENTION.md) · [RTL results](compact.md) · [Numerical comparison](../results/cluster/matched_tiles.csv) · [Implementation workflow](../.github/workflows/attention-asic.yml)
@@ -113,7 +124,7 @@ All counts in this table include resident state as well as KV access. The [rolli
 
 OpenROAD 2.0-17598-ga008522d8 targets the same [pinned Nangate45 platform](asic/platform.sha256) with synthetic 32 × 64 single-port memories and [6 ns constraints](asic/constraints.sdc). The [Tcl flow](asic/flow.tcl) builds the power grid, places cells and memories, synthesizes clocks, repairs setup and hold, routes and extracts parasitics. The public summaries require a routed flag, zero detailed-router violations and completed SPEF extraction before admitting a power row. The vectorless comparison assumes 10% activity and 50% duty on inputs with reset inactive. Clock gates receive propagated activity, not workload-specific CE traces.
 
-This snapshot contains **{len(phys)} complete extracted implementations** out of 18 one-head cases. **{len(eligible)}** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
+This snapshot contains **{len(phys)} complete extracted implementations** out of {sum(not n.startswith('gated_h4_') for n in NAMES)} one-head cases. **{len(eligible)}** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
 
 {physical_table(phys)}
 
@@ -128,6 +139,8 @@ The inferred 25.953 mW for rolling and 532.155 mW for direct N8 differ by more t
 Treat a capped rate as a sensitivity estimate wherever either setup or hold slack is negative or endpoint coverage is unresolved. Reducing frequency cannot repair a hold failure. Area is the OpenROAD design-area report after repair. Earlier mapped areas count standard cells and macros before physical buffering.
 
 ## Audit trail
+
+The [circulating array and cached control](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49886009719) and [striped array](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49888354889) use a 6 ns period and 150 ps hold repair margin. All three physical inputs use ungated memories. The matched area comparison above requires a completed cached route from the circulating array run. The physical table retains earlier completed results when a new attempt fails.
 
 The [feedback comparison](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49872836831) requests a 150 ps hold repair margin for all three cases. Its original summary script omitted those case names. For this batch only, the [recovery script](asic/finish_runs.py) can read the archived OpenROAD text logs. The job conclusion retains the original reporting failure. Admission still requires the physical completion checks above.
 
