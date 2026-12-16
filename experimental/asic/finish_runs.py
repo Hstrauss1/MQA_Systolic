@@ -1,4 +1,4 @@
-"""Collect the eight submitted runs. Read text only from the three unlabelled logs."""
+"""Collect the nine submitted runs. Read text only from the three unlabelled logs."""
 import csv
 import json
 import os
@@ -19,10 +19,13 @@ from native_report import render
 FEEDBACK_RUN=49872836831
 SPLIT_RUN=49886009719
 STRIPE_RUN=49888354889
-RUNS=(49860101503,49861139111,49861816407,49862441673,49864837987,FEEDBACK_RUN,SPLIT_RUN,STRIPE_RUN)
+REPAIR_RUN=49889536474
+RUNS=(49860101503,49861139111,49861816407,49862441673,49864837987,
+      FEEDBACK_RUN,SPLIT_RUN,STRIPE_RUN,REPAIR_RUN)
 FEEDBACK_SHA='bdae57b3f21e63d95b57a290f1c929e3c7241c34'
 SPLIT_SHA='a054992d5467e6ff4258f18451f0ae0918885fe7'
 STRIPE_SHA='3dbe6f61c4786c921bf495d6b0be194299630a18'
+REPAIR_SHA='d34bf5aa405cfe35879effdcd13c3fb1c4ef8170'
 
 
 def command(path):
@@ -92,6 +95,8 @@ if __name__=='__main__':
             assert info['head_sha']==FEEDBACK_SHA
         if run==STRIPE_RUN:
             assert info['head_sha']==STRIPE_SHA
+        if run==REPAIR_RUN:
+            assert info['head_sha']==REPAIR_SHA
         complete &= info['status']=='completed'
         report(run,fetch,recover)
     refresh()

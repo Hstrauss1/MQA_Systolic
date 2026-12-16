@@ -88,6 +88,8 @@ At **30.04 mW** the striped tile runs at a modeled 155.02 MHz and spends 272.83 
 
 The [striped OpenROAD run](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49888354889) uses the same Nangate45 platform, timing targets and floorplan as the other two one-head designs. The [connectivity audit](results/stationary/stripe4_graph.csv) covers 138,481 logic cells and 40 memories. The two-copy control above is a replication model. The physical jobs route individual tiles with ungated memories. They do not establish a placed two-copy throughput advantage.
 
+The [initial circulating design](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49886009719/job/153734205591) exhausted its hold repair allowance after 31,418 inserted buffers. A [retry of both split designs](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49889536474) raises only the hold buffer limit from 20% to 45%. The original cached control has the 20% limit. Count the repaired area and verify extracted timing before using any physical comparison. The 1.73% estimate above excludes those buffers.
+
 ## Beyond the small tile
 
 The [28,185-request projection](experimental/wave-scale.md) uses Azure prompt lengths, with 8,819 code and 19,366 conversation requests. The longer schedules and paging are analytical. Only the short lengths above ran as integrated RTL. The finite array revisits KV prefixes once per query group. At 16 resident rows the modeled KV traffic is 94.05× the input KV payload. At 64 rows it falls to 23.89× and at 256 rows to 6.36×.
