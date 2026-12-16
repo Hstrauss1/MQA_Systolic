@@ -18,6 +18,7 @@ if {$stop ni {load floorplan place cts global route power}} {error "Unknown ASIC
 set out $base/runs/$design
 file mkdir $out
 set netlist $base/$design.v
+if {[info exists ::env(ASIC_PHYSICAL_INPUT)]} {set netlist $base/$design-physical.v}
 set side 840
 if {[string match *_smoke $design]} {set side 490}
 if {$design eq "probe"} {set netlist $here/probe.v; set side 168}
@@ -153,7 +154,7 @@ estimate_parasitics -placement
 early_power cts_before_repair
 # The very small probe has more I/O than cells and hits the resizer's
 # buffer limit on hold repair. Still report both setup and hold in that run.
-if {$design eq "probe"} {repair_timing -setup} else {repair_timing}
+if {$design eq "probe"} {repair_timing -setup} else {repair_timing -hold_margin 0.045 -setup_margin 0.08}
 detailed_placement
 check_placement
 global_connect

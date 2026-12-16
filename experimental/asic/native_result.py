@@ -62,6 +62,9 @@ if __name__=='__main__':
         w.writerow(row)
     print(json.dumps(row,indent=2))
     if os.environ.get('GITHUB_OUTPUT'):
+        if not row['complete'] and path.exists():
+            tail=' '.join(path.read_text(errors='replace').strip().splitlines()[-6:])
+            print('::warning title='+name+'::'+row['error']+' '+tail[:850])
         with open(os.environ['GITHUB_OUTPUT'],'a') as f:
             print('tag='+slug(row),file=f)
             print('ok='+str(row['complete']),file=f)

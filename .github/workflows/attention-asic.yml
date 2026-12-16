@@ -30,26 +30,6 @@ jobs:
               print('names='+json.dumps(items),file=f)
           PY
 
-  previous-diagnostics:
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-      contents: read
-    steps:
-      - name: Display the preceding router failures
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh run download 49857347180 --repo "$GITHUB_REPOSITORY" --pattern 'pnr-*' --dir previous
-          python3 - <<'PY'
-          from pathlib import Path
-          for log in Path('previous').rglob('*-native.log'):
-              lines=log.read_text(errors='replace').strip().splitlines()
-              print(log.name,'\n','\n'.join(lines[-12:]))
-              if not any('ASIC_DONE ' in x for x in lines):
-                  print('::warning title='+log.name+'::'+' '.join(lines[-5:])[:850])
-          PY
-
   physical:
     needs: cases
     name: OpenROAD ${{ matrix.design }}
@@ -87,7 +67,13 @@ jobs:
         if: env.REPLAY == '1'
         id: activity
         continue-on-error: true
-        run: python3 -B experimental/asic/native_study.py replay "${ASIC_CASE#gated_}" --portable "$RUNNER_TEMP"
+        run: |
+          python3 -B experimental/asic/native_study.py replay "${ASIC_CASE#gated_}" --portable "$RUNNER_TEMP" > "$RUNNER_TEMP/replay.log" 2>&1 || {
+            tail -40 "$RUNNER_TEMP/replay.log"
+            echo "::warning title=Replay::$(tail -12 "$RUNNER_TEMP/replay.log" | tr '\n' ' ' | cut -c 1-950)"
+            exit 1
+          }
+          tail -3 "$RUNNER_TEMP/replay.log"
       - name: Save gate evidence
         if: steps.activity.outputs.energy != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -101,13 +87,13 @@ jobs:
             results/asic/*_gated_banks.csv
             results/asic/*_map.json
       - name: Place, synthesize clocks, route and extract
-        if: env.REPLAY != '1'
         run: |
+          python3 -B experimental/asic/physical_netlist.py "$ASIC_CASE"
           mkdir -p results/asic/runs
           docker run --rm --ulimit stack=67108864:67108864 \
             -v "$PWD/experimental/asic:/work/experimental/asic:ro" \
             -v "$PWD/results/asic:/work/results/asic" -w /work \
-            -e ASIC_CASE -e ASIC_STOP=power -e ASIC_SKIP_EARLY_POWER=1 \
+            -e ASIC_CASE -e ASIC_STOP=power -e ASIC_SKIP_EARLY_POWER=1 -e ASIC_PHYSICAL_INPUT=1 \
             -e OMP_NUM_THREADS=3 -e OPENBLAS_NUM_THREADS=1 -e DEBIAN_FRONTEND=noninteractive \
             ubuntu:22.04 bash -eu -c '
               apt-get -qq update
@@ -117,10 +103,10 @@ jobs:
               openroad -threads 3 -no_init -no_splash -exit experimental/asic/flow.tcl
             ' 2>&1 | tee "results/asic/$ASIC_CASE-native.log"
       - id: status
-        if: always() && env.REPLAY != '1'
+        if: always()
         run: python3 -B experimental/asic/native_result.py "$ASIC_CASE"
       - name: Retain timing, power, placement and detailed routing evidence
-        if: always() && env.REPLAY != '1'
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: pnr-${{ matrix.design }}-${{ steps.status.outputs.tag }}
@@ -135,5 +121,5 @@ jobs:
       - name: Check completion
         if: always()
         run: |
-          if test "$REPLAY" != 1; then test "${{ steps.status.outputs.ok }}" = 1; fi
+          test "${{ steps.status.outputs.ok }}" = 1
           if test "$REPLAY" = 1; then test "${{ steps.activity.outcome }}" = success; fi
