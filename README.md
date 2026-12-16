@@ -1,5 +1,13 @@
 # KV-Stationary MQA Accelerator
 
+**[Original systolic design and RTL results](STATIONARY_ATTENTION.md)** · [June report](report/report.pdf) · [MAC and VPU drawing](documentation/resources/mqa-designs/FinalOutVector.png) · [Cycle trace](results/stationary/score_events.csv)
+
+Q travels right, K and V stream down through the heads, and each MAC sends a scalar score up to its own VPU. The VPUs pass online attention state right. On the next KV block each unfinished query re-enters the first column with its saved state.
+
+The two-head, two-column RTL ran four passes over eight tokens in **3,114 clocks**, down from **3,960** with serialized handoffs. The 21.36% cycle reduction compares schedules on this small array. It does not establish an advantage against tiled attention at matched area and power.
+
+## Separate query-stationary experiment
+
 **[Research report — Filling the causal triangle with alternating key streams](CLUSTERED_ATTENTION.md)**
 
 [Mobile inference and prior work](experimental/mobile-inference.md) · [RTL](experimental/compact.md) · [28,185 requests](experimental/cluster-pipeline.md) · [Power](experimental/power-frontier.md) · [ASIC results](experimental/native-results.md)

@@ -5,11 +5,11 @@ import os
 import re
 import sys
 from pathlib import Path
-from native_inputs import CASES,OUT,HERE
+from native_inputs import CASES,FEEDBACK,OUT,HERE
 from equal_power import parse,SLACK
 
 def summarize(name,path):
-    assert name in CASES
+    assert name in CASES+FEEDBACK
     log=path.read_text(errors='replace') if path.exists() else ''
     stages=re.findall(r'(?m)^ASIC_STAGE '+name+r' (\w+)',log)
     route=re.findall(r'ASIC_ROUTE (\d+) DRVS (\d+)',log)

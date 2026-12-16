@@ -12,9 +12,9 @@ PAIRS = (('linked','cached'), ('banked','cached'), ('gated_rolling','gated_direc
          ('gated_dual','gated_cluster'), ('gated_dual','gated_overlap'),
          ('gated_dual_fused','gated_fused'), ('gated_dual16','gated_compact'),
          ('gated_dual16','gated_compact_swap'), ('gated_dual16','gated_compact_direct'),
-         ('gated_h4_dual','gated_h4_direct'))
+         ('gated_h4_dual','gated_h4_direct'), ('carry0','carry2'), ('paired2','carry2'))
 REFERENCE = dict(cluster='pair',direct='pair',rolling='pair',overlap='overlap',
-                 fused='fused',dual='dual',dual_fused='dual_fused')
+                 fused='fused',dual='dual',dual_fused='dual_fused',paired2='many')
 
 
 def read(path):
@@ -31,6 +31,14 @@ def write(name, rows):
 
 
 def reference(name):
+    if name in ('carry0','carry2'):
+        mode='serial' if name=='carry0' else 'stagger'
+        rows=read(ROOT/'results/stationary/refill.csv')
+        traces={r['source']:r for r in rows if r['mode']==mode and r['source'] in ('baseline','reuse')
+                and r['n']=='8' and r['stall']=='0' and r['kv_gap']=='1'}
+        assert set(traces)=={'baseline','reuse'}
+        assert len({r['clocks'] for r in traces.values()})==1
+        return int(traces['baseline']['clocks']), {s:r['output_sha256'] for s,r in traces.items()}
     base=name.removeprefix('gated_')
     if base in ('compact','dual16','compact_swap','compact_direct','h4_direct','h4_dual'):
         path=OUT/(base+'.csv')

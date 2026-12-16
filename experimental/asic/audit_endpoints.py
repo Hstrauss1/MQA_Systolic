@@ -57,6 +57,8 @@ def audit(case,native=None):
     need(len(ties)==len(high)+len(low),'non-unique driver')
     need(len(high)==64*banks,'tie-high count')
     expected_low={f'out_index[{i}]' for i in range(5,16)} if case=='cached' else set()
+    if case in ('carry0','carry2'):
+        expected_low={f'out_index[{i}]' for i in range(4,16)}
     if gated:
         first=4 if case in ('gated_dual16','gated_compact','gated_compact_swap','gated_compact_direct') else 3
         ports=('out_index',) if case=='gated_fused' else ('out_index','q_index')
@@ -113,13 +115,13 @@ def audit(case,native=None):
 
 
 def native_table():
-    from native_inputs import CASES
+    from native_inputs import CASES,FEEDBACK
     import sys
     sys.path.insert(0,str(HERE.parents[1]/'analysis'))
     from cluster_comparison import collect
     energy,physical=collect()
     rows=[]
-    for name in CASES:
+    for name in CASES+FEEDBACK:
         if name.startswith('gated_h4_'):
             continue
         netlist=energy.get(name,{}).get('netlist')

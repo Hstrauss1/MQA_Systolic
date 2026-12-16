@@ -2,6 +2,10 @@
 
 [Research report](../CLUSTERED_ATTENTION.md) · [RTL results](compact.md) · [Numerical comparison](../results/cluster/matched_tiles.csv) · [Implementation workflow](../.github/workflows/attention-asic.yml)
 
+The [two-stage MAC and VPU mesh](../STATIONARY_ATTENTION.md) has no physical result in this table. The feedback comparison uses one head and shares arithmetic between dot products and value updates.
+
+The three feedback comparison jobs have no complete matched set in this snapshot.
+
 The one-head direct wave needs 3.05% fewer clocks than aligned dual broadcast on 16 tokens. At a shared **34.476 mW gate-replay cap** it instead delivers **1.93% less throughput**. The direct design draws 35.873 mW in its higher-power activation window. It would need to stay below 35.008 mW at the reference frequency to win under this cap and leakage model. Cutting bank writes helps the relay implementation, but leaves it behind the direct version.
 
 With four heads the direct wave leads by **0.38%** under a shared **120.992 mW** gate-replay cap. At 166.67 MHz an extra 0.389 mW on direct alone would erase this lead. Each column now shares a KV read among four processing elements. Mapped areas differ by less than 0.02%. Neither four-head design has a routed timing or power result here.
@@ -47,24 +51,27 @@ All counts in this table include resident state as well as KV access. The [rolli
 
 OpenROAD 2.0-17598-ga008522d8 targets the same [pinned Nangate45 platform](asic/platform.sha256) with synthetic 32 × 64 single-port memories and [6 ns constraints](asic/constraints.sdc). The [Tcl flow](asic/flow.tcl) builds the power grid, places cells and memories, synthesizes clocks, repairs setup and hold, routes and extracts parasitics. The public summaries require a routed flag, zero detailed-router violations and completed SPEF extraction before admitting a power row. The vectorless comparison assumes 10% activity and 50% duty on inputs with reset inactive. Clock gates receive propagated activity, not workload-specific CE traces.
 
-This snapshot contains **3 complete extracted implementations** out of 14 one-head cases. **0** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
+This snapshot contains **6 complete extracted implementations** out of 17 one-head cases. **0** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
 
 | Design | Stage | Area µm² | Router DRVs | Setup ns | Hold ns | Unconstrained | Total mW |
 |---|---|---:|---:|---:|---:|---:|---:|
 | [Stationary, registers](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49860101503/job/153642388659) | SPEF | 207058 | 0 | 1.0675 | -0.0209 | 192 | 544.266 |
 | [Cached tile](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49860101503/job/153642388607) | SPEF | 176560 | 0 | 1.1565 | -0.0235 | 1419 | 353.082 |
 | [Stationary, SRAM](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49861139111/job/153646032465) | SPEF | 142646 | 0 | 1.1783 | -0.028 | 448 | 347.037 |
-| Direct N8 | No complete report | — | — | — | — | — | — |
-| Rolling N8 | No complete report | — | — | — | — | — | — |
+| [Direct N8](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49860101503/job/153642388683) | SPEF | 305448 | 0 | 0.9292 | -0.0268 | 1818 | 532.155 |
+| [Rolling N8](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49861139111/job/153646032496) | SPEF | 301920 | 0 | 1.0612 | -0.0678 | 1818 | 25.953 |
 | Cluster N8 | No complete report | — | — | — | — | — | — |
 | Dual N8 | No complete report | — | — | — | — | — | — |
 | Overlap N8 | No complete report | — | — | — | — | — | — |
-| Fused cluster N8 | No complete report | — | — | — | — | — | — |
+| [Fused cluster N8](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49860101503/job/153642388718) | SPEF | 325827 | 0 | 1.002 | -0.0713 | 2189 | 500.697 |
 | Fused dual N8 | No complete report | — | — | — | — | — | — |
 | Dual N16 | No complete report | — | — | — | — | — | — |
 | Wave N16 | No complete report | — | — | — | — | — | — |
 | Swapped wave N16 | No complete report | — | — | — | — | — | — |
 | Direct wave N16 | No complete report | — | — | — | — | — | — |
+| Serial feedback | No complete report | — | — | — | — | — | — |
+| Staggered feedback | No complete report | — | — | — | — | — | — |
+| Paired cached tile | No complete report | — | — | — | — | — | — |
 
 The [endpoint audit](../results/cluster/native_endpoints.csv) reconciles the number of constant ties with the initial warning count for each available implementation. The cached tile's 1,419 warnings match 1,408 high mask bits and 11 zero upper index bits. The audit inspects the mapped connectivity directly, including clock sources and one consumer per tied mask bit. Count agreement is supporting evidence. A timing tool's per-endpoint path listing is still needed for full coverage.
 
@@ -74,10 +81,15 @@ The [endpoint audit](../results/cluster/native_endpoints.csv) reconciles the num
 |---|---|---:|---:|---:|---:|---:|---:|
 | Stationary, registers | Cached tile | 3016 / 3080 | 544.266 / 353.082 | 353.082 | 107.56 / 166.67 | 0.9792× | 1.5174× |
 | Stationary, SRAM | Cached tile | 3016 / 3080 | 347.037 / 353.082 | 347.037 | 166.67 / 163.77 | 0.9792× | 0.9622× |
+| Rolling N8 | Direct N8 | 1863 / 1667 | 25.953 / 532.155 | 25.953 | 166.67 / 5.55 | 1.1176× | 0.0372× |
+
+The inferred 25.953 mW for rolling and 532.155 mW for direct N8 differ by more than 20×, despite similar gate replay estimates. Exclude this vectorless ranking from performance conclusions until workload activity and clock propagation are reconciled.
 
 Treat a capped rate as a sensitivity estimate wherever either setup or hold slack is negative or endpoint coverage is unresolved. Reducing frequency cannot repair a hold failure. Area is the OpenROAD design-area report after repair. Earlier mapped areas count standard cells and macros before physical buffering.
 
 ## Audit trail
+
+The [feedback comparison](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49872836831) requests a 150 ps hold repair margin for all three cases. Its original summary script omitted those case names. For this batch only, the [recovery script](asic/finish_runs.py) can read the archived OpenROAD text logs. The job conclusion retains the original reporting failure. Admission still requires the physical completion checks above.
 
 The [first native run](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49857347180) reached clock-tree synthesis. OpenSTA's handling of unused unknown-valued aliases created a ground net that TritonRoute refused at pin access. The [physical input check](asic/physical_netlist.py) deletes only alias assignments with proven absence of readers, preserving the original functional map for power replay. The corrected flow also reserves 45 ps of hold margin and 80 ps of setup margin. Earlier [local emulator logs](../results/asic/physical-status.md) are historical. Two local jobs timed out and the remaining obsolete local runs were retired.
 

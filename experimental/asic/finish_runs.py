@@ -1,0 +1,89 @@
+"""Collect just the six submitted runs. Read text only from the three unlabelled logs."""
+import csv
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+from zipfile import ZipFile
+
+from native_fetch import REPO, ROOT, OUT, report
+from native_inputs import FEEDBACK
+from native_result import slug, summarize
+
+sys.path.insert(0,str(ROOT/'analysis'))
+from cluster_comparison import collect, read, write, main as compare
+from native_report import render
+
+RUNS=(49860101503,49861139111,49861816407,49862441673,49864837987,49872836831)
+FEEDBACK_SHA='bdae57b3f21e63d95b57a290f1c929e3c7241c34'
+
+
+def command(path):
+    return ['gh','api',f'repos/{REPO}/actions/{path}']
+
+
+def fetch(path):
+    return json.loads(subprocess.check_output(command(path),timeout=60))
+
+
+def extract(archive,name):
+    """Never unpack files to paths supplied by the archive."""
+    assert name in FEEDBACK
+    with ZipFile(archive) as z:
+        log=name+'-native.log'
+        files=[f for f in z.infolist() if f.filename.split('/')[-1]==log]
+        if not files:
+            return slug(summarize(name,Path(archive).with_suffix('.missing')))
+        assert len(files)==1 and files[0].file_size<256*1024*1024
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/log
+            path.write_bytes(z.read(files[0]))
+            return slug(summarize(name,path))
+
+
+def recover(run,job,item,name):
+    assert run==RUNS[-1] and name in FEEDBACK
+    assert job['head_sha']==FEEDBACK_SHA and item['name']==f'pnr-{name}-'
+    assert 0 < item['size_in_bytes'] < 512*1024*1024
+    with tempfile.TemporaryDirectory() as tmp:
+        archive=Path(tmp)/'route.zip'
+        with archive.open('wb') as f:
+            subprocess.run(command('artifacts/'+str(int(item['id']))+'/zip'),stdout=f,check=True,timeout=240)
+        tag=extract(archive,name)
+        print('Recovered',name,tag)
+        return tag
+
+
+def refresh():
+    compare()
+    _,physical=collect()
+    rows=read(OUT/'native_endpoints.csv')
+    with (ROOT/'results/stationary/loop_area.csv').open() as f:
+        hashes={r['case']:r['netlist_sha256'] for r in csv.DictReader(f)}
+    for r in rows:
+        name=r['design']
+        if name in FEEDBACK:
+            assert r['netlist_sha256']==hashes[name]
+        if name in physical:
+            n=int(physical[name]['unconstrained'])
+            r['reported_unconstrained']=n
+            r['unexplained']=n-int(r['mask_bit_ties'])-int(r['output_ties'])
+    write('native_endpoints.csv',rows)
+    (ROOT/'experimental/native-results.md').write_text(render(),encoding='utf8',newline='\n')
+
+
+if __name__=='__main__':
+    complete=True
+    for run in RUNS:
+        info=fetch(f'runs/{run}')
+        assert info['head_repository']['full_name']==REPO
+        assert info['head_branch']=='research/clustered-attention' and info['event']=='push'
+        assert info['path']=='.github/workflows/attention-asic.yml'
+        complete &= info['status']=='completed'
+        report(run,fetch,recover)
+    refresh()
+    if os.environ.get('GITHUB_OUTPUT'):
+        with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+            print('ready='+str(complete).lower(),file=f)

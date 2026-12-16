@@ -19,9 +19,9 @@ def get(api):
         return json.load(f)
 
 
-def report(run):
+def report(run,fetch=get,recover=None):
     base='runs/'+str(run)
-    jobs=get(base+'/jobs?per_page=60')['jobs']
+    jobs=fetch(base+'/jobs?per_page=60')['jobs']
     by_name={}
     for job in jobs:
         if not job['name'].startswith('OpenROAD '):
@@ -33,7 +33,7 @@ def report(run):
         current=next((s['name'] for s in steps if s['status']=='in_progress'),None)
         print(name,job['conclusion'] or job['status'],marker or current or '')
         by_name[name]=job
-    artifacts=get(base+'/artifacts?per_page=60')['artifacts']
+    artifacts=fetch(base+'/artifacts?per_page=60')['artifacts']
     groups={'native':[], 'energy':[]}
     for item in artifacts:
         ident=item['name']
@@ -41,6 +41,11 @@ def report(run):
             continue
         prefix,name,values=ident.split('-',2)
         if name not in by_name:
+            continue
+        if not values and recover and prefix=='pnr':
+            values=recover(run,by_name[name],item,name)
+        if not values:
+            print('Missing summary for',ident,'- retain raw log for recovery')
             continue
         data=values.split('_')
         keys=('stage','complete','area_um2','routed','drvs','setup_ns','hold_ns',
@@ -81,7 +86,7 @@ def report(run):
                 print('Ignoring a partial reply for',path.name)
                 continue
         with path.open('w',newline='') as f:
-            w=csv.DictWriter(f,fieldnames=list(rows[0]))
+            w=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n')
             w.writeheader()
             w.writerows(sorted(rows,key=lambda r:r['design']))
 

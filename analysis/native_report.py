@@ -6,7 +6,8 @@ NAMES={'linked':'Stationary, registers','cached':'Cached tile','banked':'Station
        'gated_dual':'Dual N8','gated_overlap':'Overlap N8','gated_fused':'Fused cluster N8',
        'gated_dual_fused':'Fused dual N8','gated_dual16':'Dual N16','gated_compact':'Wave N16',
        'gated_compact_swap':'Swapped wave N16','gated_compact_direct':'Direct wave N16',
-       'gated_h4_dual':'Dual N16 H4','gated_h4_direct':'Direct N16 H4'}
+       'gated_h4_dual':'Dual N16 H4','gated_h4_direct':'Direct N16 H4',
+       'carry0':'Serial feedback','carry2':'Staggered feedback','paired2':'Paired cached tile'}
 
 
 def table(method,records):
@@ -57,9 +58,22 @@ def render():
     eligible=[r for r in phys.values() if min(float(r[k]) for k in ('setup_ns','hold_ns'))>=0]
     files=list(sorted(OUT.glob('native_[0-9]*.csv')))+list(sorted(OUT.glob('energy_[0-9]*.csv')))
     links=' · '.join(f'[{f.stem}](../results/cluster/{f.name})' for f in files)
+    feedback='The three feedback comparison jobs have no complete matched set in this snapshot.'
+    if all(n in phys for n in ('carry0','carry2','paired2')):
+        a,b=phys['paired2'],phys['carry2']
+        pair=compare(a,b,'spef')
+        feedback=(f"The staggered controller uses {pair['cycles_saved_pct']:.2f}% fewer clocks than the "
+                  f"paired cached tile. Their reported areas are {b['area_um2']} and {a['area_um2']} µm² "
+                  f"respectively. The ratio at the lower vectorless power is {pair['capped_rate']:.4f}×. "
+                  f"Timing status on the modeled paths is **{pair['timing_at_6ns'].replace('_',' ')}**. "
+                  "A workload-specific routed activity comparison remains open.")
     return f"""# ASIC evidence for the matched tiles
 
 [Research report](../CLUSTERED_ATTENTION.md) · [RTL results](compact.md) · [Numerical comparison](../results/cluster/matched_tiles.csv) · [Implementation workflow](../.github/workflows/attention-asic.yml)
+
+The [two-stage MAC and VPU mesh](../STATIONARY_ATTENTION.md) has no physical result in this table. The feedback comparison uses one head and shares arithmetic between dot products and value updates.
+
+{feedback}
 
 The one-head direct wave needs 3.05% fewer clocks than aligned dual broadcast on 16 tokens. At a shared **34.476 mW gate-replay cap** it instead delivers **1.93% less throughput**. The direct design draws 35.873 mW in its higher-power activation window. It would need to stay below 35.008 mW at the reference frequency to win under this cap and leakage model. Cutting bank writes helps the relay implementation, but leaves it behind the direct version.
 
@@ -85,7 +99,7 @@ All counts in this table include resident state as well as KV access. The [rolli
 
 OpenROAD 2.0-17598-ga008522d8 targets the same [pinned Nangate45 platform](asic/platform.sha256) with synthetic 32 × 64 single-port memories and [6 ns constraints](asic/constraints.sdc). The [Tcl flow](asic/flow.tcl) builds the power grid, places cells and memories, synthesizes clocks, repairs setup and hold, routes and extracts parasitics. The public summaries require a routed flag, zero detailed-router violations and completed SPEF extraction before admitting a power row. The vectorless comparison assumes 10% activity and 50% duty on inputs with reset inactive. Clock gates receive propagated activity, not workload-specific CE traces.
 
-This snapshot contains **{len(phys)} complete extracted implementations** out of 14 one-head cases. **{len(eligible)}** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
+This snapshot contains **{len(phys)} complete extracted implementations** out of 17 one-head cases. **{len(eligible)}** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
 
 {physical_table(phys)}
 
@@ -95,9 +109,13 @@ The [endpoint audit](../results/cluster/native_endpoints.csv) reconciles the num
 
 {table('spef',phys)}
 
+The inferred 25.953 mW for rolling and 532.155 mW for direct N8 differ by more than 20×, despite similar gate replay estimates. Exclude this vectorless ranking from performance conclusions until workload activity and clock propagation are reconciled.
+
 Treat a capped rate as a sensitivity estimate wherever either setup or hold slack is negative or endpoint coverage is unresolved. Reducing frequency cannot repair a hold failure. Area is the OpenROAD design-area report after repair. Earlier mapped areas count standard cells and macros before physical buffering.
 
 ## Audit trail
+
+The [feedback comparison](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49872836831) requests a 150 ps hold repair margin for all three cases. Its original summary script omitted those case names. For this batch only, the [recovery script](asic/finish_runs.py) can read the archived OpenROAD text logs. The job conclusion retains the original reporting failure. Admission still requires the physical completion checks above.
 
 The [first native run](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49857347180) reached clock-tree synthesis. OpenSTA's handling of unused unknown-valued aliases created a ground net that TritonRoute refused at pin access. The [physical input check](asic/physical_netlist.py) deletes only alias assignments with proven absence of readers, preserving the original functional map for power replay. The corrected flow also reserves 45 ps of hold margin and 80 ps of setup margin. Earlier [local emulator logs](../results/asic/physical-status.md) are historical. Two local jobs timed out and the remaining obsolete local runs were retired.
 
