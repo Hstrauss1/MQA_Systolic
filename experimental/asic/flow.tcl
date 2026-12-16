@@ -157,7 +157,12 @@ early_power cts_before_repair
 # buffer limit on hold repair. Still report both setup and hold in that run.
 if {$design eq "probe"} {
     repair_timing -setup
-} elseif {$design in {carry0 carry2 paired2 score4 stripe4 cached}} {
+} elseif {$design in {score4 stripe4 cached}} {
+    # The circulating implementation exhausted the 20 percent hold-buffer
+    # limit (RSZ-0060). Keep all inserted cells in the final area report.
+    # Only the resizer's stopping condition changes, never the clock or SDC.
+    repair_timing -hold_margin 0.15 -setup_margin 0.08 -max_buffer_percent 45
+} elseif {$design in {carry0 carry2 paired2}} {
     # Apply the same extra repair reserve to both comparison batches.
     # The 6 ns clock, uncertainties and port delays remain unchanged.
     repair_timing -hold_margin 0.15 -setup_margin 0.08
