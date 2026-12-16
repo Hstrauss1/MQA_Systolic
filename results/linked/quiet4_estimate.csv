@@ -1,0 +1,2 @@
+design,raw_area_um2,buffers,cells,registers,area_um2,raw_ns,period_ns,reciprocal_mhz,logic_depth,over_cap,path_clips,lookup_clips,register_to_register,register_to_output,input_to_register,input_to_output
+quiet4,96165.65,5,58145,7674,96170.97,4.366497448286785,4.366497448286785,229.01650850439736,79,0,0,0,4.366497448286785,1.267475871381228,3.6333866751716255,0.14330645209869847

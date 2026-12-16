@@ -1,0 +1,4 @@
+design,source,core_side_um,mapped_um2,placed_um2,reported_utilization_pct,area_growth_pct,overflow,buffers,resized,legalized_hpwl_um,setup_slack_ns,hold_slack_ns,input_10pct_w
+linked,linked-power.log,840,168075.368,204842.0,29,21.875086419563882,0.099664,490,31477,2105937.2,1.1558,0.0326,
+cached,cached-power.log,840,139385.71,173979.0,25,24.818390637031595,0.099191,863,26478,1893576.7,1.1927,0.0288,0.3463949
+banked,banked-power-direct.log,840,110848.584,140775.0,20,26.997562729353408,0.099067,644,25636,1546047.2,1.1989,0.0279,

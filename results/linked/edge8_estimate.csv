@@ -1,0 +1,2 @@
+design,raw_area_um2,buffers,cells,registers,area_um2,raw_ns,period_ns,reciprocal_mhz,logic_depth,over_cap,path_clips,lookup_clips,register_to_register,register_to_output,input_to_register,input_to_output
+edge8,74957.204,11,58706,2278,74968.908,4.221416470453446,4.221416470453446,236.88731187723454,87,0,0,0,4.221416470453446,0.5446771357021194,3.767219403882426,0.8093739993545596

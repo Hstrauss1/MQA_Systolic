@@ -1,0 +1,306 @@
+EDA_BOOT
+v2.0-17598-ga008522d8 
+ASIC_START gated_rolling cached_roll 840 power
+[INFO ODB-0227] LEF file: results/asic/platform/lef/NangateOpenCellLibrary.tech.lef, created 22 layers, 27 vias
+[INFO ODB-0227] LEF file: results/asic/platform/lef/NangateOpenCellLibrary.macro.mod.lef, created 135 library cells
+[INFO ODB-0227] LEF file: results/asic/platform/lef/fakeram45_32x64.lef, created 1 library cells
+ASIC_INSTANCES 138018 BANKS 28
+EDA_ALIVE 73.92 MemAvailable: 2579860 kB
+EDA_ALIVE 134.20 MemAvailable: 2545264 kB
+EDA_ALIVE 194.48 MemAvailable: 2512496 kB
+Warning: There are 1818 unconstrained endpoints.
+ASIC_EARLY_TIMING unplaced_no_wire
+worst slack 1.5749
+EDA_ALIVE 254.85 MemAvailable: 2492636 kB
+worst slack 0.0020
+ASIC_STAGE gated_rolling load
+[WARNING IFP-0028] Core area lower left (10.000, 10.000) snapped to (10.070, 11.200).
+[INFO IFP-0001] Added 599 rows of 4420 site FreePDK45_38x28_10R_NP_162NW_34O.
+ASIC_BANK 0 50.0 39.0 MY broadcast.keys.depth\[0\].stripe\[0\].mem
+[INFO MPL-0035] Macro broadcast.keys.depth\[0\].stripe\[0\].mem placed. Bounding box (50.000um, 38.955um), (86.860um, 100.955um). Orientation MY
+ASIC_BANK 1 772.0 39.0 R0 broadcast.keys.depth\[1\].stripe\[0\].mem
+[INFO MPL-0035] Macro broadcast.keys.depth\[1\].stripe\[0\].mem placed. Bounding box (772.000um, 38.955um), (808.860um, 100.955um). Orientation R0
+ASIC_BANK 2 158.0 39.0 MY broadcast.keys.depth\[2\].stripe\[0\].mem
+[INFO MPL-0035] Macro broadcast.keys.depth\[2\].stripe\[0\].mem placed. Bounding box (158.000um, 38.955um), (194.860um, 100.955um). Orientation MY
+ASIC_BANK 3 664.0 39.0 R0 broadcast.keys.depth\[3\].stripe\[0\].mem
+[INFO MPL-0035] Macro broadcast.keys.depth\[3\].stripe\[0\].mem placed. Bounding box (664.000um, 38.955um), (700.860um, 100.955um). Orientation R0
+ASIC_BANK 4 50.0 159.0 MY broadcast.keys.depth\[4\].stripe\[0\].mem
+[INFO MPL-0035] Macro broadcast.keys.depth\[4\].stripe\[0\].mem placed. Bounding box (50.000um, 158.935um), (86.860um, 220.935um). Orientation MY
+ASIC_BANK 5 772.0 159.0 R0 broadcast.keys.depth\[5\].stripe\[0\].mem
+[INFO MPL-0035] Macro broadcast.keys.depth\[5\].stripe\[0\].mem placed. Bounding box (772.000um, 158.935um), (808.860um, 220.935um). Orientation R0
+ASIC_BANK 6 158.0 159.0 MY broadcast.keys.depth\[6\].stripe\[0\].mem
+[INFO MPL-0035] Macro broadcast.keys.depth\[6\].stripe\[0\].mem placed. Bounding box (158.000um, 158.935um), (194.860um, 220.935um). Orientation MY
+ASIC_BANK 7 664.0 159.0 R0 broadcast.keys.depth\[7\].stripe\[0\].mem
+[INFO MPL-0035] Macro broadcast.keys.depth\[7\].stripe\[0\].mem placed. Bounding box (664.000um, 158.935um), (700.860um, 220.935um). Orientation R0
+ASIC_BANK 8 50.0 279.0 MY broadcast.values.depth\[0\].stripe\[0\].mem
+[INFO MPL-0035] Macro broadcast.values.depth\[0\].stripe\[0\].mem placed. Bounding box (50.000um, 278.915um), (86.860um, 340.915um). Orientation MY
+ASIC_BANK 9 772.0 279.0 R0 broadcast.values.depth\[1\].stripe\[0\].mem
+[INFO MPL-0035] Macro broadcast.values.depth\[1\].stripe\[0\].mem placed. Bounding box (772.000um, 278.915um), (808.860um, 340.915um). Orientation R0
+ASIC_BANK 10 158.0 279.0 MY broadcast.values.depth\[2\].stripe\[0\].mem
+[INFO MPL-0035] Macro broadcast.values.depth\[2\].stripe\[0\].mem placed. Bounding box (158.000um, 278.915um), (194.860um, 340.915um). Orientation MY
+ASIC_BANK 11 664.0 279.0 R0 broadcast.values.depth\[3\].stripe\[0\].mem
+[INFO MPL-0035] Macro broadcast.values.depth\[3\].stripe\[0\].mem placed. Bounding box (664.000um, 278.915um), (700.860um, 340.915um). Orientation R0
+ASIC_BANK 12 50.0 399.0 MY broadcast.values.depth\[4\].stripe\[0\].mem
+[INFO MPL-0035] Macro broadcast.values.depth\[4\].stripe\[0\].mem placed. Bounding box (50.000um, 399.035um), (86.860um, 461.035um). Orientation MY
+ASIC_BANK 13 772.0 399.0 R0 broadcast.values.depth\[5\].stripe\[0\].mem
+[INFO MPL-0035] Macro broadcast.values.depth\[5\].stripe\[0\].mem placed. Bounding box (772.000um, 399.035um), (808.860um, 461.035um). Orientation R0
+ASIC_BANK 14 158.0 399.0 MY broadcast.values.depth\[6\].stripe\[0\].mem
+[INFO MPL-0035] Macro broadcast.values.depth\[6\].stripe\[0\].mem placed. Bounding box (158.000um, 399.035um), (194.860um, 461.035um). Orientation MY
+ASIC_BANK 15 664.0 399.0 R0 broadcast.values.depth\[7\].stripe\[0\].mem
+[INFO MPL-0035] Macro broadcast.values.depth\[7\].stripe\[0\].mem placed. Bounding box (664.000um, 399.035um), (700.860um, 461.035um). Orientation R0
+ASIC_BANK 16 50.0 519.0 MY column\[0\].head\[0\].pe.state_bank\[0\].mem
+[INFO MPL-0035] Macro column\[0\].head\[0\].pe.state_bank\[0\].mem placed. Bounding box (50.000um, 519.015um), (86.860um, 581.015um). Orientation MY
+ASIC_BANK 17 772.0 519.0 R0 column\[0\].head\[0\].pe.state_bank\[1\].mem
+[INFO MPL-0035] Macro column\[0\].head\[0\].pe.state_bank\[1\].mem placed. Bounding box (772.000um, 519.015um), (808.860um, 581.015um). Orientation R0
+ASIC_BANK 18 158.0 519.0 MY column\[0\].head\[0\].pe.state_bank\[2\].mem
+[INFO MPL-0035] Macro column\[0\].head\[0\].pe.state_bank\[2\].mem placed. Bounding box (158.000um, 519.015um), (194.860um, 581.015um). Orientation MY
+ASIC_BANK 19 664.0 519.0 R0 column\[1\].head\[0\].pe.state_bank\[0\].mem
+[INFO MPL-0035] Macro column\[1\].head\[0\].pe.state_bank\[0\].mem placed. Bounding box (664.000um, 519.015um), (700.860um, 581.015um). Orientation R0
+ASIC_BANK 20 50.0 639.0 MY column\[1\].head\[0\].pe.state_bank\[1\].mem
+[INFO MPL-0035] Macro column\[1\].head\[0\].pe.state_bank\[1\].mem placed. Bounding box (50.000um, 638.995um), (86.860um, 700.995um). Orientation MY
+ASIC_BANK 21 772.0 639.0 R0 column\[1\].head\[0\].pe.state_bank\[2\].mem
+[INFO MPL-0035] Macro column\[1\].head\[0\].pe.state_bank\[2\].mem placed. Bounding box (772.000um, 638.995um), (808.860um, 700.995um). Orientation R0
+ASIC_BANK 22 158.0 639.0 MY column\[2\].head\[0\].pe.state_bank\[0\].mem
+[INFO MPL-0035] Macro column\[2\].head\[0\].pe.state_bank\[0\].mem placed. Bounding box (158.000um, 638.995um), (194.860um, 700.995um). Orientation MY
+ASIC_BANK 23 664.0 639.0 R0 column\[2\].head\[0\].pe.state_bank\[1\].mem
+[INFO MPL-0035] Macro column\[2\].head\[0\].pe.state_bank\[1\].mem placed. Bounding box (664.000um, 638.995um), (700.860um, 700.995um). Orientation R0
+ASIC_BANK 24 50.0 759.0 MY column\[2\].head\[0\].pe.state_bank\[2\].mem
+[INFO MPL-0035] Macro column\[2\].head\[0\].pe.state_bank\[2\].mem placed. Bounding box (50.000um, 758.975um), (86.860um, 820.975um). Orientation MY
+ASIC_BANK 25 772.0 759.0 R0 column\[3\].head\[0\].pe.state_bank\[0\].mem
+[INFO MPL-0035] Macro column\[3\].head\[0\].pe.state_bank\[0\].mem placed. Bounding box (772.000um, 758.975um), (808.860um, 820.975um). Orientation R0
+ASIC_BANK 26 158.0 759.0 MY column\[3\].head\[0\].pe.state_bank\[1\].mem
+[INFO MPL-0035] Macro column\[3\].head\[0\].pe.state_bank\[1\].mem placed. Bounding box (158.000um, 758.975um), (194.860um, 820.975um). Orientation MY
+ASIC_BANK 27 664.0 759.0 R0 column\[3\].head\[0\].pe.state_bank\[2\].mem
+[INFO MPL-0035] Macro column\[3\].head\[0\].pe.state_bank\[2\].mem placed. Bounding box (664.000um, 758.975um), (700.860um, 820.975um). Orientation R0
+[INFO ODB-0303] The initial 599 rows (2647580 sites) were cut with 28 shapes for a total of 1947 rows (2356412 sites).
+[INFO TAP-0004] Inserted 1198 endcaps.
+[INFO TAP-0005] Inserted 1356 tapcells.
+[INFO PDN-0001] Inserting grid: grid
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - broadcast.keys.depth\[0\].stripe\[0\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - broadcast.keys.depth\[1\].stripe\[0\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - broadcast.keys.depth\[2\].stripe\[0\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - broadcast.keys.depth\[3\].stripe\[0\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - broadcast.keys.depth\[4\].stripe\[0\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - broadcast.keys.depth\[5\].stripe\[0\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - broadcast.keys.depth\[6\].stripe\[0\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - broadcast.keys.depth\[7\].stripe\[0\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - broadcast.values.depth\[0\].stripe\[0\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - broadcast.values.depth\[1\].stripe\[0\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - broadcast.values.depth\[2\].stripe\[0\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - broadcast.values.depth\[3\].stripe\[0\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - broadcast.values.depth\[4\].stripe\[0\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - broadcast.values.depth\[5\].stripe\[0\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - broadcast.values.depth\[6\].stripe\[0\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - broadcast.values.depth\[7\].stripe\[0\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - column\[0\].head\[0\].pe.state_bank\[0\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - column\[0\].head\[0\].pe.state_bank\[1\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - column\[0\].head\[0\].pe.state_bank\[2\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - column\[1\].head\[0\].pe.state_bank\[0\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - column\[1\].head\[0\].pe.state_bank\[1\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - column\[1\].head\[0\].pe.state_bank\[2\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - column\[2\].head\[0\].pe.state_bank\[0\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - column\[2\].head\[0\].pe.state_bank\[1\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - column\[2\].head\[0\].pe.state_bank\[2\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - column\[3\].head\[0\].pe.state_bank\[0\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - column\[3\].head\[0\].pe.state_bank\[1\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - column\[3\].head\[0\].pe.state_bank\[2\].mem
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (67.8300, 103.2250) - (68.3100, 103.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (67.8300, 223.2050) - (68.3100, 223.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (67.8300, 343.1850) - (68.3100, 343.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (67.8300, 463.3050) - (68.3100, 463.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (67.8300, 583.2850) - (68.3100, 583.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (67.8300, 703.2650) - (68.3100, 703.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (67.8300, 823.1150) - (68.3100, 823.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (179.8300, 103.2250) - (180.3100, 103.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (179.8300, 223.2050) - (180.3100, 223.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (179.8300, 343.1850) - (180.3100, 343.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (179.8300, 463.3050) - (180.3100, 463.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (179.8300, 583.2850) - (180.3100, 583.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (179.8300, 703.2650) - (180.3100, 703.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (179.8300, 823.1150) - (180.3100, 823.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (683.8300, 103.2250) - (684.3100, 103.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (683.8300, 223.2050) - (684.3100, 223.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (683.8300, 343.1850) - (684.3100, 343.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (683.8300, 463.3050) - (684.3100, 463.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (683.8300, 583.2850) - (684.3100, 583.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (683.8300, 703.2650) - (684.3100, 703.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (683.8300, 823.1150) - (684.3100, 823.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (795.8300, 103.2250) - (796.3100, 103.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (795.8300, 223.2050) - (796.3100, 223.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (795.8300, 343.1850) - (796.3100, 343.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (795.8300, 463.3050) - (796.3100, 463.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (795.8300, 583.2850) - (796.3100, 583.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (795.8300, 703.2650) - (796.3100, 703.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (795.8300, 823.1150) - (796.3100, 823.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (830.0550, 102.5000) - (830.5350, 103.6850) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (830.0550, 822.5000) - (830.5350, 823.2850) on VSS
+ASIC_STAGE gated_rolling floorplan
+Found 28 macro blocks.
+Using 2 tracks default min distance between IO pins.
+[INFO PPL-0007] Random pin placement.
+[INFO GPL-0002] DBU: 2000
+[INFO GPL-0003] SiteSize: (  0.190  1.400 ) um
+[INFO GPL-0004] CoreBBox: ( 10.070 11.200 ) ( 849.870 849.800 ) um
+[INFO GPL-0006] NumInstances:            145884
+[INFO GPL-0007] NumPlaceInstances:       137990
+[INFO GPL-0008] NumFixedInstances:         5278
+[INFO GPL-0009] NumDummyInstances:         2616
+[INFO GPL-0010] NumNets:                 145871
+[INFO GPL-0011] NumPins:                 472847
+[INFO GPL-0012] DieBBox:  (  0.000  0.000 ) ( 860.000 860.000 ) um
+[INFO GPL-0013] CoreBBox: ( 10.070 11.200 ) ( 849.870 849.800 ) um
+[INFO GPL-0016] CoreArea:            704256.280 um^2
+[INFO GPL-0017] NonPlaceInstsArea:    78847.188 um^2
+[INFO GPL-0018] PlaceInstsArea:      175361.032 um^2
+[INFO GPL-0019] Util:                    28.039 %
+[INFO GPL-0020] StdInstsArea:        175361.032 um^2
+[INFO GPL-0021] MacroInstsArea:           0.000 um^2
+EDA_ALIVE 315.12 MemAvailable: 2457136 kB
+[InitialPlace]  Iter: 1 CG residual: 0.00058964 HPWL: 10140875030
+[InitialPlace]  Iter: 2 CG residual: 0.00014207 HPWL: 4932578274
+EDA_ALIVE 375.28 MemAvailable: 2367404 kB
+[InitialPlace]  Iter: 3 CG residual: 0.00011375 HPWL: 4779829388
+[InitialPlace]  Iter: 4 CG residual: 0.00011649 HPWL: 4621716245
+[InitialPlace]  Iter: 5 CG residual: 0.00013886 HPWL: 4477456524
+EDA_ALIVE 435.48 MemAvailable: 2392892 kB
+[InitialPlace]  Iter: 6 CG residual: 0.00005689 HPWL: 4403809830
+[InitialPlace]  Iter: 7 CG residual: 0.00004458 HPWL: 4373601036
+EDA_ALIVE 495.82 MemAvailable: 2344568 kB
+[InitialPlace]  Iter: 8 CG residual: 0.00003361 HPWL: 4342310576
+[InitialPlace]  Iter: 9 CG residual: 0.00002839 HPWL: 4309124412
+EDA_ALIVE 556.14 MemAvailable: 2341924 kB
+[InitialPlace]  Iter: 10 CG residual: 0.00003037 HPWL: 4282364164
+[InitialPlace]  Iter: 11 CG residual: 0.00002179 HPWL: 4260878826
+EDA_ALIVE 616.36 MemAvailable: 2340068 kB
+[InitialPlace]  Iter: 12 CG residual: 0.00003122 HPWL: 4247316349
+[InitialPlace]  Iter: 13 CG residual: 0.00003632 HPWL: 4233593015
+EDA_ALIVE 676.63 MemAvailable: 2397952 kB
+[InitialPlace]  Iter: 14 CG residual: 0.00003973 HPWL: 4224985966
+[InitialPlace]  Iter: 15 CG residual: 0.00003587 HPWL: 4215105957
+[InitialPlace]  Iter: 16 CG residual: 0.00002481 HPWL: 4209155640
+EDA_ALIVE 736.78 MemAvailable: 2362728 kB
+[InitialPlace]  Iter: 17 CG residual: 0.00003446 HPWL: 4198936959
+[InitialPlace]  Iter: 18 CG residual: 0.00002892 HPWL: 4193710134
+EDA_ALIVE 797.04 MemAvailable: 2364120 kB
+[InitialPlace]  Iter: 19 CG residual: 0.00002692 HPWL: 4185636968
+[InitialPlace]  Iter: 20 CG residual: 0.00002092 HPWL: 4188522011
+[INFO GPL-0031] FillerInit:NumGCells:    290128
+[INFO GPL-0032] FillerInit:NumGNets:     145871
+[INFO GPL-0033] FillerInit:NumGPins:     472847
+[INFO GPL-0023] TargetDensity:            0.560
+[INFO GPL-0024] AvrgPlaceInstArea:        1.271 um^2
+[INFO GPL-0025] IdealBinArea:             2.269 um^2
+[INFO GPL-0026] IdealBinCnt:             310336
+[INFO GPL-0027] TotalBinArea:        704256.280 um^2
+[INFO GPL-0028] BinCnt:       512    512
+[INFO GPL-0029] BinSize: (  1.641  1.638 )
+[INFO GPL-0030] NumBins: 262144
+EDA_ALIVE 857.20 MemAvailable: 2237560 kB
+[NesterovSolve] Iter:    1 overflow: 0.985 HPWL: 3172297212
+EDA_ALIVE 917.37 MemAvailable: 2216824 kB
+[NesterovSolve] Iter:   10 overflow: 0.948 HPWL: 3361761101
+EDA_ALIVE 977.54 MemAvailable: 2192248 kB
+[NesterovSolve] Iter:   20 overflow: 0.936 HPWL: 3467338623
+EDA_ALIVE 1038.01 MemAvailable: 2182612 kB
+[NesterovSolve] Iter:   30 overflow: 0.931 HPWL: 3528485082
+EDA_ALIVE 1098.43 MemAvailable: 2179472 kB
+[NesterovSolve] Iter:   40 overflow: 0.929 HPWL: 3544392225
+[NesterovSolve] Iter:   50 overflow: 0.927 HPWL: 3549497907
+EDA_ALIVE 1158.58 MemAvailable: 2180172 kB
+[NesterovSolve] Iter:   60 overflow: 0.926 HPWL: 3556663919
+EDA_ALIVE 1218.84 MemAvailable: 2179512 kB
+[NesterovSolve] Iter:   70 overflow: 0.924 HPWL: 3568746311
+[NesterovSolve] Iter:   80 overflow: 0.923 HPWL: 3583149541
+EDA_ALIVE 1278.99 MemAvailable: 2182844 kB
+[NesterovSolve] Iter:   90 overflow: 0.922 HPWL: 3593784629
+EDA_ALIVE 1339.17 MemAvailable: 2177204 kB
+[NesterovSolve] Iter:  100 overflow: 0.921 HPWL: 3597229412
+[NesterovSolve] Iter:  110 overflow: 0.921 HPWL: 3592140884
+EDA_ALIVE 1399.35 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  120 overflow: 0.920 HPWL: 3582937184
+EDA_ALIVE 1459.44 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  130 overflow: 0.920 HPWL: 3575701536
+EDA_ALIVE 1519.51 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  140 overflow: 0.920 HPWL: 3571414789
+EDA_ALIVE 1579.66 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  150 overflow: 0.919 HPWL: 3569834896
+EDA_ALIVE 1639.82 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  160 overflow: 0.919 HPWL: 3571296500
+[NesterovSolve] Iter:  170 overflow: 0.918 HPWL: 3578211669
+EDA_ALIVE 1699.95 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  180 overflow: 0.916 HPWL: 3595298849
+EDA_ALIVE 1760.03 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  190 overflow: 0.912 HPWL: 3628821223
+[NesterovSolve] Iter:  200 overflow: 0.907 HPWL: 3690226103
+EDA_ALIVE 1820.10 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  210 overflow: 0.897 HPWL: 3795428920
+EDA_ALIVE 1880.18 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  220 overflow: 0.882 HPWL: 3960545163
+[NesterovSolve] Iter:  230 overflow: 0.863 HPWL: 4227904130
+EDA_ALIVE 1940.35 MemAvailable: 2176224 kB
+EDA_ALIVE 2000.64 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  240 overflow: 0.837 HPWL: 4605749290
+EDA_ALIVE 2060.93 MemAvailable: 2176224 kB
+EDA_ALIVE 2121.15 MemAvailable: 2176224 kB
+EDA_ALIVE 2181.52 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  250 overflow: 0.812 HPWL: 4939552063
+EDA_ALIVE 2241.91 MemAvailable: 2176224 kB
+EDA_ALIVE 2302.21 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  260 overflow: 0.788 HPWL: 5093775143
+[NesterovSolve] Iter:  270 overflow: 0.765 HPWL: 5108435160
+EDA_ALIVE 2362.28 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  280 overflow: 0.735 HPWL: 5361340912
+EDA_ALIVE 2422.40 MemAvailable: 2176224 kB
+EDA_ALIVE 2482.63 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  290 overflow: 0.700 HPWL: 5789294809
+EDA_ALIVE 2542.90 MemAvailable: 2176224 kB
+EDA_ALIVE 2603.29 MemAvailable: 2176224 kB
+EDA_ALIVE 2663.64 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  300 overflow: 0.678 HPWL: 5637576176
+[NesterovSolve] Iter:  310 overflow: 0.636 HPWL: 5711967843
+EDA_ALIVE 2723.93 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  320 overflow: 0.603 HPWL: 5804497669
+EDA_ALIVE 2784.02 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  330 overflow: 0.564 HPWL: 5713026021
+EDA_ALIVE 2844.13 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  340 overflow: 0.525 HPWL: 5768618164
+EDA_ALIVE 2904.38 MemAvailable: 2176224 kB
+EDA_ALIVE 2964.64 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  350 overflow: 0.484 HPWL: 5675913339
+EDA_ALIVE 3024.96 MemAvailable: 2176224 kB
+EDA_ALIVE 3085.24 MemAvailable: 2176224 kB
+EDA_ALIVE 3145.57 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  360 overflow: 0.438 HPWL: 5644497209
+EDA_ALIVE 3205.85 MemAvailable: 2176224 kB
+EDA_ALIVE 3266.15 MemAvailable: 2176224 kB
+EDA_ALIVE 3326.56 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  370 overflow: 0.396 HPWL: 5609120855
+EDA_ALIVE 3386.90 MemAvailable: 2176224 kB
+EDA_ALIVE 3447.24 MemAvailable: 2176224 kB
+EDA_ALIVE 3507.67 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  380 overflow: 0.359 HPWL: 5555679666
+EDA_ALIVE 3567.98 MemAvailable: 2176224 kB
+EDA_ALIVE 3628.40 MemAvailable: 2176224 kB
+EDA_ALIVE 3688.84 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  390 overflow: 0.326 HPWL: 5516151956
+EDA_ALIVE 3749.27 MemAvailable: 2176224 kB
+EDA_ALIVE 3809.72 MemAvailable: 2176224 kB
+EDA_ALIVE 3869.97 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  400 overflow: 0.298 HPWL: 5471725259
+EDA_ALIVE 3930.10 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  410 overflow: 0.271 HPWL: 5440805059
+[NesterovSolve] Iter:  420 overflow: 0.246 HPWL: 5412345469
+EDA_ALIVE 3990.16 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  430 overflow: 0.222 HPWL: 5390149746
+[NesterovSolve] Iter:  440 overflow: 0.201 HPWL: 5375087926
+[NesterovSolve] Iter:  450 overflow: 0.181 HPWL: 5369131040
+EDA_ALIVE 4050.22 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  460 overflow: 0.163 HPWL: 5368411159
+[NesterovSolve] Iter:  470 overflow: 0.144 HPWL: 5372540607
+EDA_ALIVE 4110.29 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  480 overflow: 0.128 HPWL: 5377456978
+EDA_ALIVE 4170.34 MemAvailable: 2176224 kB
+[NesterovSolve] Iter:  490 overflow: 0.113 HPWL: 5370500222
+[NesterovSolve] Iter:  500 overflow: 0.100 HPWL: 5369713716
+[NesterovSolve] Finished with Overflow: 0.099394
+EDA_ALIVE 4230.46 MemAvailable: 2299868 kB

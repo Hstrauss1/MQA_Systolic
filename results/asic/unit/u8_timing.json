@@ -1,0 +1,245 @@
+{
+  "paths": {
+    "input_to_output": {
+      "delay_ns": 0.3334540091528694,
+      "clock_q_ns": 0.0,
+      "setup_ns": 0.0,
+      "launch": "reset[0]",
+      "endpoint": "uv_ready[0]",
+      "logic_depth": 7,
+      "lookup_clips": 0
+    },
+    "reg_to_output": {
+      "delay_ns": 1.2683554962407197,
+      "clock_q_ns": 0.09744017361379999,
+      "setup_ns": 0.0,
+      "launch": "$auto$ff.cc:337:slice$12701.Q",
+      "endpoint": "uv_ready[0]",
+      "logic_depth": 30,
+      "lookup_clips": 0
+    },
+    "ram_to_output": {
+      "delay_ns": 0.3585192946916801,
+      "clock_q_ns": 0.188,
+      "setup_ns": 0.0,
+      "launch": "state_bank[0].mem.rd_out[9]",
+      "endpoint": "u[9]",
+      "logic_depth": 3,
+      "lookup_clips": 0
+    },
+    "reg_to_reg": {
+      "delay_ns": 4.289838502966965,
+      "clock_q_ns": 0.10593085487625403,
+      "setup_ns": 0.032578974479231776,
+      "launch": "$auto$ff.cc:337:slice$12701.Q",
+      "endpoint": "$auto$ff.cc:337:slice$13095.D",
+      "logic_depth": 91,
+      "lookup_clips": 0
+    },
+    "ram_to_reg": {
+      "delay_ns": 3.999719651658081,
+      "clock_q_ns": 0.188,
+      "setup_ns": 0.030529774823048375,
+      "launch": "state_bank[0].mem.rd_out[13]",
+      "endpoint": "$auto$ff.cc:337:slice$13138.D",
+      "logic_depth": 82,
+      "lookup_clips": 0
+    },
+    "input_to_reg": {
+      "delay_ns": 3.721672840575531,
+      "clock_q_ns": 0.0,
+      "setup_ns": 0.030529774823048375,
+      "launch": "k[10]",
+      "endpoint": "$auto$ff.cc:337:slice$13138.D",
+      "logic_depth": 80,
+      "lookup_clips": 0
+    },
+    "reg_to_ram": {
+      "delay_ns": 1.3314845970543288,
+      "clock_q_ns": 0.09744017361379999,
+      "setup_ns": 0.05,
+      "launch": "$auto$ff.cc:337:slice$12701.Q",
+      "endpoint": "state_bank[0].mem.ce_in[0]",
+      "logic_depth": 32,
+      "lookup_clips": 0
+    },
+    "input_to_ram": {
+      "delay_ns": 0.46466744902011714,
+      "clock_q_ns": 0.0,
+      "setup_ns": 0.05,
+      "launch": "reset[0]",
+      "endpoint": "state_bank[0].mem.addr_in[2]",
+      "logic_depth": 8,
+      "lookup_clips": 0
+    }
+  },
+  "coverage": {
+    "reg_to_output": 196,
+    "input_to_output": 4,
+    "ram_to_output": 128,
+    "reg_to_reg": 2091,
+    "ram_to_reg": 800,
+    "input_to_reg": 1537,
+    "reg_to_ram": 282,
+    "input_to_ram": 154
+  },
+  "counters": {
+    "ram_slew_clamps": 394,
+    "lookups": 1097484
+  },
+  "buffers": [
+    {
+      "bit": 1543,
+      "driver": "$abc$168252$blif$168252$10682",
+      "cap_ff": 11.89287,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 11647,
+      "driver": "$abc$168252$blif$168252$1833",
+      "cap_ff": 16.239106,
+      "limit_ff": 16.0217,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 25786,
+      "driver": "$abc$168252$blif$168252$3035",
+      "cap_ff": 16.025551999999998,
+      "limit_ff": 16.0217,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 44858,
+      "driver": "$abc$168252$blif$168252$46885",
+      "cap_ff": 11.012296000000001,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 47675,
+      "driver": "$abc$168252$blif$168252$49269",
+      "cap_ff": 13.944366000000002,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 52003,
+      "driver": "$abc$168252$blif$168252$5311",
+      "cap_ff": 12.419346,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 55603,
+      "driver": "$abc$168252$blif$168252$6070",
+      "cap_ff": 14.842378000000004,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 26157,
+      "driver": "$abc$168252$blif$168252$6351",
+      "cap_ff": 16.721006,
+      "limit_ff": 16.0217,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 29170,
+      "driver": "$abc$168252$blif$168252$7214",
+      "cap_ff": 11.689080999999998,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 57097,
+      "driver": "$abc$168252$blif$168252$7792",
+      "cap_ff": 11.464063,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    }
+  ],
+  "cell_counts_raw": {
+    "BUF_X1": 2037,
+    "INV_X1": 3422,
+    "BUF_X16": 16,
+    "MUX2_X1": 2804,
+    "AOI22_X2": 7,
+    "OAI22_X1": 546,
+    "AOI21_X1": 4587,
+    "AOI22_X1": 959,
+    "OAI222_X1": 44,
+    "OAI21_X2": 47,
+    "AND3_X2": 8,
+    "OAI21_X1": 4642,
+    "AOI21_X2": 49,
+    "NOR2_X1": 6852,
+    "NOR2_X2": 18,
+    "BUF_X4": 165,
+    "NAND3_X1": 1263,
+    "AND4_X1": 99,
+    "OR3_X1": 913,
+    "NOR4_X1": 510,
+    "AOI211_X2": 30,
+    "NAND4_X1": 465,
+    "OAI221_X2": 5,
+    "OR2_X1": 1401,
+    "NAND2_X2": 12,
+    "BUF_X2": 264,
+    "MUX2_X2": 40,
+    "AND2_X1": 2064,
+    "AND3_X1": 919,
+    "NAND2_X1": 7874,
+    "NOR3_X1": 1432,
+    "OR3_X2": 21,
+    "AND2_X2": 14,
+    "CLKBUF_X1": 240,
+    "XOR2_X1": 4091,
+    "AND2_X4": 5,
+    "XNOR2_X1": 5831,
+    "AND4_X4": 4,
+    "AOI21_X4": 10,
+    "OR2_X2": 15,
+    "OAI22_X2": 6,
+    "NAND2_X4": 4,
+    "CLKBUF_X3": 33,
+    "NAND4_X2": 22,
+    "NAND3_X2": 13,
+    "NOR2_X4": 5,
+    "BUF_X8": 23,
+    "AOI211_X1": 492,
+    "OAI33_X1": 242,
+    "NOR4_X2": 22,
+    "INV_X4": 3,
+    "AOI221_X2": 15,
+    "OAI211_X2": 16,
+    "AND3_X4": 5,
+    "NOR3_X4": 8,
+    "OAI221_X1": 166,
+    "OAI211_X1": 607,
+    "AOI221_X1": 377,
+    "AOI22_X4": 1,
+    "XNOR2_X2": 2,
+    "OR4_X1": 104,
+    "CLKBUF_X2": 23,
+    "BUF_X32": 8,
+    "AOI222_X1": 90,
+    "NOR3_X2": 19,
+    "AND4_X2": 5,
+    "AOI221_X4": 2,
+    "NOR4_X4": 13,
+    "OR4_X2": 13,
+    "INV_X2": 5,
+    "OAI21_X4": 7,
+    "OR2_X4": 4,
+    "NAND3_X4": 2,
+    "OR3_X4": 5,
+    "INV_X8": 1,
+    "OR4_X4": 5,
+    "OAI211_X4": 1,
+    "XOR2_X2": 3,
+    "NAND4_X4": 1,
+    "AOI211_X4": 2,
+    "DFF_X1": 2091
+  }
+}

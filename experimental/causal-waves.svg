@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 560" role="img" aria-labelledby="title desc">
+<title id="title">Four columns cover a causal attention triangle</title>
+<desc id="desc">A gap-free schedule uses 34 slots. Two aligned two-column broadcasts need 36 slots, with eight unused column slots shown in stripes.</desc>
+<defs><pattern id="idle" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#f7e5de"/><path d="M-1 1l2 -2M0 6l6 -6M5 7l2 -2" stroke="#c06449" stroke-width="1.5"/></pattern></defs>
+<rect width="1060" height="560" rx="12" fill="#f8fafc"/>
+<text x="28" y="38" text-anchor="start" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" font-weight="700" fill="#122a40">A full causal triangle in 34 key slots</text>
+<text x="28" y="65" text-anchor="start" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="400" fill="#122a40">One color block is one query. Its width counts the keys processed in order, starting at key 0.</text>
+<text x="28" y="103" text-anchor="start" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="700" fill="#122a40">Alternating waves</text>
+<text x="1020" y="103" text-anchor="end" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="600" fill="#344b60">34 slots   /   0 idle column slots</text>
+<text x="28" y="141" text-anchor="start" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="#344b60">Col 0</text>
+<rect x="120" y="121" width="23" height="28" rx="2" fill="#4c6893"/>
+<text x="131.5" y="140" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">0</text>
+<rect x="145" y="121" width="273" height="28" rx="2" fill="#007a78"/>
+<text x="281.5" y="140" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q10</text>
+<rect x="420" y="121" width="148" height="28" rx="2" fill="#974423"/>
+<text x="494.0" y="140" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q5</text>
+<rect x="570" y="121" width="398" height="28" rx="2" fill="#007a78"/>
+<text x="769.0" y="140" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q15</text>
+<text x="28" y="175" text-anchor="start" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="#344b60">Col 1</text>
+<rect x="120" y="155" width="48" height="28" rx="2" fill="#4c6893"/>
+<text x="144.0" y="174" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q1</text>
+<rect x="170" y="155" width="223" height="28" rx="2" fill="#007a78"/>
+<text x="281.5" y="174" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q8</text>
+<rect x="395" y="155" width="198" height="28" rx="2" fill="#974423"/>
+<text x="494.0" y="174" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q7</text>
+<rect x="595" y="155" width="373" height="28" rx="2" fill="#007a78"/>
+<text x="781.5" y="174" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q14</text>
+<text x="28" y="209" text-anchor="start" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="#344b60">Col 2</text>
+<rect x="120" y="189" width="73" height="28" rx="2" fill="#4c6893"/>
+<text x="156.5" y="208" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q2</text>
+<rect x="195" y="189" width="173" height="28" rx="2" fill="#007a78"/>
+<text x="281.5" y="208" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q6</text>
+<rect x="370" y="189" width="248" height="28" rx="2" fill="#974423"/>
+<text x="494.0" y="208" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q9</text>
+<rect x="620" y="189" width="348" height="28" rx="2" fill="#007a78"/>
+<text x="794.0" y="208" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q13</text>
+<text x="28" y="243" text-anchor="start" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="#344b60">Col 3</text>
+<rect x="120" y="223" width="98" height="28" rx="2" fill="#4c6893"/>
+<text x="169.0" y="242" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q3</text>
+<rect x="220" y="223" width="123" height="28" rx="2" fill="#007a78"/>
+<text x="281.5" y="242" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q4</text>
+<rect x="345" y="223" width="298" height="28" rx="2" fill="#974423"/>
+<text x="494.0" y="242" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q11</text>
+<rect x="645" y="223" width="323" height="28" rx="2" fill="#007a78"/>
+<text x="806.5" y="242" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q12</text>
+<text x="120" y="272" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="400" fill="#405468">0</text>
+<text x="220" y="272" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="400" fill="#405468">4</text>
+<text x="320" y="272" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="400" fill="#405468">8</text>
+<text x="420" y="272" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="400" fill="#405468">12</text>
+<text x="520" y="272" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="400" fill="#405468">16</text>
+<text x="620" y="272" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="400" fill="#405468">20</text>
+<text x="720" y="272" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="400" fill="#405468">24</text>
+<text x="820" y="272" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="400" fill="#405468">28</text>
+<text x="920" y="272" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="400" fill="#405468">32</text>
+<text x="970" y="272" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="400" fill="#405468">34</text>
+<text x="28" y="315" text-anchor="start" font-family="DejaVu Sans,Arial,sans-serif" font-size="18" font-weight="700" fill="#122a40">Dual broadcast</text>
+<text x="1020" y="315" text-anchor="end" font-family="DejaVu Sans,Arial,sans-serif" font-size="16" font-weight="600" fill="#344b60">36 slots   /   8 idle column slots</text>
+<text x="28" y="353" text-anchor="start" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="#344b60">Col 0</text>
+<rect x="120" y="333" width="23" height="28" rx="2" fill="#384f76"/>
+<text x="131.5" y="352" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">0</text>
+<rect x="145" y="333" width="23" height="28" rx="2" fill="url(#idle)"/>
+<rect x="170" y="333" width="123" height="28" rx="2" fill="#5873a0"/>
+<text x="231.5" y="352" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q4</text>
+<rect x="295" y="333" width="23" height="28" rx="2" fill="url(#idle)"/>
+<rect x="320" y="333" width="273" height="28" rx="2" fill="#384f76"/>
+<text x="456.5" y="352" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q10</text>
+<rect x="595" y="333" width="23" height="28" rx="2" fill="url(#idle)"/>
+<rect x="620" y="333" width="373" height="28" rx="2" fill="#5873a0"/>
+<text x="806.5" y="352" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q14</text>
+<rect x="995" y="333" width="23" height="28" rx="2" fill="url(#idle)"/>
+<text x="28" y="387" text-anchor="start" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="#344b60">Col 1</text>
+<rect x="120" y="367" width="48" height="28" rx="2" fill="#384f76"/>
+<text x="144.0" y="386" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q1</text>
+<rect x="170" y="367" width="148" height="28" rx="2" fill="#5873a0"/>
+<text x="244.0" y="386" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q5</text>
+<rect x="320" y="367" width="298" height="28" rx="2" fill="#384f76"/>
+<text x="469.0" y="386" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q11</text>
+<rect x="620" y="367" width="398" height="28" rx="2" fill="#5873a0"/>
+<text x="819.0" y="386" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q15</text>
+<text x="28" y="421" text-anchor="start" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="#344b60">Col 2</text>
+<rect x="120" y="401" width="73" height="28" rx="2" fill="#384f76"/>
+<text x="156.5" y="420" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q2</text>
+<rect x="195" y="401" width="23" height="28" rx="2" fill="url(#idle)"/>
+<rect x="220" y="401" width="173" height="28" rx="2" fill="#5873a0"/>
+<text x="306.5" y="420" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q6</text>
+<rect x="395" y="401" width="23" height="28" rx="2" fill="url(#idle)"/>
+<rect x="420" y="401" width="223" height="28" rx="2" fill="#384f76"/>
+<text x="531.5" y="420" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q8</text>
+<rect x="645" y="401" width="23" height="28" rx="2" fill="url(#idle)"/>
+<rect x="670" y="401" width="323" height="28" rx="2" fill="#5873a0"/>
+<text x="831.5" y="420" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q12</text>
+<rect x="995" y="401" width="23" height="28" rx="2" fill="url(#idle)"/>
+<text x="28" y="455" text-anchor="start" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="#344b60">Col 3</text>
+<rect x="120" y="435" width="98" height="28" rx="2" fill="#384f76"/>
+<text x="169.0" y="454" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q3</text>
+<rect x="220" y="435" width="198" height="28" rx="2" fill="#5873a0"/>
+<text x="319.0" y="454" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q7</text>
+<rect x="420" y="435" width="248" height="28" rx="2" fill="#384f76"/>
+<text x="544.0" y="454" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q9</text>
+<rect x="670" y="435" width="348" height="28" rx="2" fill="#5873a0"/>
+<text x="844.0" y="454" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="14" font-weight="600" fill="white">Q13</text>
+<text x="120" y="484" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="400" fill="#405468">0</text>
+<text x="220" y="484" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="400" fill="#405468">4</text>
+<text x="320" y="484" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="400" fill="#405468">8</text>
+<text x="420" y="484" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="400" fill="#405468">12</text>
+<text x="520" y="484" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="400" fill="#405468">16</text>
+<text x="620" y="484" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="400" fill="#405468">20</text>
+<text x="720" y="484" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="400" fill="#405468">24</text>
+<text x="820" y="484" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="400" fill="#405468">28</text>
+<text x="920" y="484" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="400" fill="#405468">32</text>
+<text x="1020" y="484" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="13" font-weight="400" fill="#405468">36</text>
+<rect x="28" y="516" width="24" height="16" rx="2" fill="#4c6893"/>
+<text x="60" y="530" text-anchor="start" font-family="DejaVu Sans,Arial,sans-serif" font-size="15" font-weight="400" fill="#344b60">Prefix</text>
+<rect x="185" y="516" width="24" height="16" rx="2" fill="#007a78"/>
+<text x="217" y="530" text-anchor="start" font-family="DejaVu Sans,Arial,sans-serif" font-size="15" font-weight="400" fill="#344b60">Forward</text>
+<rect x="355" y="516" width="24" height="16" rx="2" fill="#974423"/>
+<text x="387" y="530" text-anchor="start" font-family="DejaVu Sans,Arial,sans-serif" font-size="15" font-weight="400" fill="#344b60">Reverse</text>
+<rect x="520" y="516" width="24" height="16" rx="2" fill="#384f76"/>
+<text x="552" y="530" text-anchor="start" font-family="DejaVu Sans,Arial,sans-serif" font-size="15" font-weight="400" fill="#344b60">Broadcast groups</text>
+<rect x="785" y="516" width="24" height="16" rx="2" fill="url(#idle)"/>
+<text x="817" y="530" text-anchor="start" font-family="DejaVu Sans,Arial,sans-serif" font-size="15" font-weight="400" fill="#344b60">Idle column</text>
+</svg>

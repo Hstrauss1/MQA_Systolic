@@ -1,0 +1,3 @@
+PASS 39952 cycles 129408 pulses
+PASS final readback
+experimental/asic/gate_sram_tb.sv:68: $finish called at 240096000 (1ps)

@@ -1,0 +1,217 @@
+{
+  "paths": {
+    "reg_to_output": {
+      "delay_ns": 1.5391822724908462,
+      "clock_q_ns": 0.0941811686395605,
+      "setup_ns": 0.0,
+      "launch": "$auto$ff.cc:337:slice$21360.Q",
+      "endpoint": "out_u[31]",
+      "logic_depth": 22,
+      "lookup_clips": 0
+    },
+    "input_to_output": {
+      "delay_ns": 0.2154335004650771,
+      "clock_q_ns": 0.0,
+      "setup_ns": 0.0,
+      "launch": "reset[0]",
+      "endpoint": "out_last[0]",
+      "logic_depth": 5,
+      "lookup_clips": 0
+    },
+    "ram_to_output": {
+      "delay_ns": 0.43405718136107757,
+      "clock_q_ns": 0.188,
+      "setup_ns": 0.0,
+      "launch": "local_bank[3].ram.rd_out[32]",
+      "endpoint": "out_u[0]",
+      "logic_depth": 4,
+      "lookup_clips": 0
+    },
+    "reg_to_reg": {
+      "delay_ns": 4.225145190684174,
+      "clock_q_ns": 0.10593085487625403,
+      "setup_ns": 0.03052977356974325,
+      "launch": "$auto$ff.cc:337:slice$12478.Q",
+      "endpoint": "$auto$ff.cc:337:slice$13592.D",
+      "logic_depth": 87,
+      "lookup_clips": 0
+    },
+    "input_to_reg": {
+      "delay_ns": 3.7373260031145747,
+      "clock_q_ns": 0.0,
+      "setup_ns": 0.029812364123906455,
+      "launch": "q[8]",
+      "endpoint": "$auto$ff.cc:337:slice$13350.D",
+      "logic_depth": 80,
+      "lookup_clips": 0
+    },
+    "ram_to_reg": {
+      "delay_ns": 3.8499914014149317,
+      "clock_q_ns": 0.188,
+      "setup_ns": 0.030529671397498556,
+      "launch": "local_bank[3].ram.rd_out[33]",
+      "endpoint": "$auto$ff.cc:337:slice$14089.D",
+      "logic_depth": 80,
+      "lookup_clips": 0
+    },
+    "reg_to_ram": {
+      "delay_ns": 1.8052530716087622,
+      "clock_q_ns": 0.09744017361379999,
+      "setup_ns": 0.05,
+      "launch": "$auto$ff.cc:337:slice$12478.Q",
+      "endpoint": "local_bank[0].ram.addr_in[3]",
+      "logic_depth": 37,
+      "lookup_clips": 0
+    },
+    "input_to_ram": {
+      "delay_ns": 0.5732166028474647,
+      "clock_q_ns": 0.0,
+      "setup_ns": 0.05,
+      "launch": "reset[0]",
+      "endpoint": "local_bank[0].ram.addr_in[3]",
+      "logic_depth": 9,
+      "lookup_clips": 0
+    }
+  },
+  "coverage": {
+    "input_to_output": 5,
+    "reg_to_output": 101,
+    "ram_to_output": 32,
+    "reg_to_reg": 2097,
+    "input_to_reg": 1287,
+    "ram_to_reg": 800,
+    "reg_to_ram": 280,
+    "input_to_ram": 20
+  },
+  "counters": {
+    "ram_slew_clamps": 512,
+    "lookups": 1284731
+  },
+  "buffers": [
+    {
+      "bit": 2759,
+      "driver": "$abc$168821$blif$168821$11384",
+      "cap_ff": 11.425806,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 5441,
+      "driver": "$abc$168821$blif$168821$13247",
+      "cap_ff": 11.417023,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 11002,
+      "driver": "$abc$168821$blif$168821$1766",
+      "cap_ff": 12.914943,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 19413,
+      "driver": "$abc$168821$blif$168821$2490",
+      "cap_ff": 10.89485,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 29731,
+      "driver": "$abc$168821$blif$168821$4905",
+      "cap_ff": 15.010871000000002,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 49603,
+      "driver": "$abc$168821$blif$168821$51081",
+      "cap_ff": 13.219436000000002,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 50530,
+      "driver": "$abc$168821$blif$168821$51896",
+      "cap_ff": 10.558106,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    }
+  ],
+  "cell_counts_raw": {
+    "BUF_X1": 2121,
+    "NOR2_X1": 6545,
+    "XNOR2_X1": 5959,
+    "INV_X1": 3374,
+    "AOI221_X1": 408,
+    "NOR3_X1": 1322,
+    "OAI21_X1": 4560,
+    "NAND3_X1": 1321,
+    "OAI211_X1": 575,
+    "NAND4_X1": 531,
+    "AOI22_X1": 1189,
+    "NAND2_X1": 7813,
+    "MUX2_X1": 2842,
+    "OR4_X1": 101,
+    "OAI33_X1": 309,
+    "OAI221_X1": 172,
+    "NOR4_X1": 558,
+    "AOI21_X1": 4473,
+    "OR3_X1": 846,
+    "AOI211_X1": 542,
+    "AND2_X1": 2127,
+    "OAI22_X1": 494,
+    "AND3_X1": 919,
+    "OR3_X2": 12,
+    "BUF_X4": 95,
+    "XOR2_X1": 4077,
+    "OR2_X1": 1440,
+    "AND4_X1": 138,
+    "CLKBUF_X1": 318,
+    "CLKBUF_X2": 10,
+    "OAI222_X1": 41,
+    "MUX2_X2": 6,
+    "BUF_X8": 15,
+    "AOI21_X2": 46,
+    "BUF_X2": 285,
+    "AND2_X2": 15,
+    "CLKBUF_X3": 23,
+    "AOI211_X2": 19,
+    "OAI21_X2": 33,
+    "AOI222_X1": 93,
+    "OR2_X2": 10,
+    "AND4_X4": 3,
+    "NOR4_X2": 31,
+    "NAND4_X2": 23,
+    "NAND4_X4": 3,
+    "NOR4_X4": 7,
+    "AND4_X2": 12,
+    "XNOR2_X2": 1,
+    "NAND2_X2": 9,
+    "OAI21_X4": 2,
+    "NOR2_X4": 2,
+    "NOR3_X2": 16,
+    "NOR2_X2": 13,
+    "BUF_X16": 18,
+    "AND3_X2": 9,
+    "BUF_X32": 2,
+    "OR3_X4": 1,
+    "NOR3_X4": 3,
+    "NAND2_X4": 6,
+    "OAI211_X2": 10,
+    "NAND3_X2": 6,
+    "OR4_X2": 10,
+    "OAI22_X2": 3,
+    "AOI22_X2": 4,
+    "OAI221_X2": 1,
+    "AOI21_X4": 4,
+    "OR4_X4": 1,
+    "OAI22_X4": 1,
+    "INV_X2": 2,
+    "AND2_X4": 1,
+    "AOI221_X2": 2,
+    "XOR2_X2": 2,
+    "AND3_X4": 1,
+    "DFF_X1": 2097
+  }
+}

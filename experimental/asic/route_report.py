@@ -35,7 +35,9 @@ def snapshot(base):
     with redirect_stdout(io.StringIO()):
         flow_status.main(base)
         equal_power_main(base)
-    lines=['# Full array physical implementation','',
+    lines=['# Local emulator snapshot','',
+           'For the corrected Linux runs see [native results](../../experimental/native-results.md). '
+           'This earlier local experiment used the original alias handling.','',
            'Snapshot at '+datetime.now(timezone.utc).isoformat(timespec='seconds')+'.',
            'This table records completed stages. A log can remain after a process stops. '
            'The linked and cached jobs use identical 840 µm square cores and a 6 ns target. '

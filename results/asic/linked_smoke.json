@@ -1,0 +1,15 @@
+{
+  "source_sha256": {
+    "experimental/asic/proxy_math.v": "93ca37e9b559044676b70078f241e1e276e5642c6d4547244903b1949528f072",
+    "experimental/rtl/attention_pe.v": "47f79c1edcd29cffaef199bc40a2b33dd09767c20d7fc030152a0916cfcc30c8",
+    "experimental/rtl/sram_blackbox.v": "342ca84c0e080b864ab00aa6144ef646d3504c0477219113f4f3ef5bf62c9f6f",
+    "experimental/rtl/payload_sram.v": "018a84f6a40c108b8b62c915036fa516afdd6dc42eaae229930643ebdeeedde7",
+    "experimental/rtl/linked_pe.v": "2566e1d4835c4fb04638f1e4f531dca4b2f7d0eedb5b7d1446a88e09c4e6489d",
+    "experimental/rtl/linked_array.v": "951ac768267cb02f7c12224b271fad99ad1ea5810e5a88817a2f788f14478fce",
+    "results/asic/platform/lib/NangateOpenCellLibrary_typical.lib": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+    "experimental/rtl/map.constr": "8709f17887f7a05414b02b12d36555a500e939f7554634e9ec8401515fe6fa49"
+  },
+  "netlist_sha256": "705440bac916fc35a9cb400573e1d3335b48bf3810a3446703d409d77cf2132e",
+  "physical_smoke_only": true,
+  "script": "read_liberty -lib -ignore_miss_func results/asic/platform/lib/NangateOpenCellLibrary_typical.lib; read_verilog experimental/asic/proxy_math.v experimental/rtl/attention_pe.v experimental/rtl/sram_blackbox.v experimental/rtl/payload_sram.v experimental/rtl/linked_pe.v experimental/rtl/linked_array.v; chparam -set W 4 -set C 2 -set H 1 -set SRAM 1 linked_array; synth -top linked_array -flatten -noabc; dfflibmap -liberty results/asic/platform/lib/NangateOpenCellLibrary_typical.lib; abc -nocleanup -liberty results/asic/platform/lib/NangateOpenCellLibrary_typical.lib -constr experimental/rtl/map.constr; hilomap -hicell LOGIC1_X1 Z -locell LOGIC0_X1 Z; clean; check -assert; stat -liberty results/asic/platform/lib/NangateOpenCellLibrary_typical.lib; write_verilog -noattr -noexpr -nodec -nohex results/asic/linked_smoke.v"
+}

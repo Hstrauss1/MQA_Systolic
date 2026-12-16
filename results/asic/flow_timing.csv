@@ -1,0 +1,14 @@
+design,source,stage,setup_slack_ns,hold_slack_ns,setup_ok,hold_ok,input_10pct_w
+banked,banked-power-direct.log,unplaced_no_wire,1.5925,0.0173,1,1,
+banked,banked-power-direct.log,placed_ideal_clock,1.1989,0.0279,1,1,
+banked,banked-power-direct.log,cts_before_repair,1.2081,-0.3064,1,0,
+cached,cached-power.log,unplaced_no_wire,1.5664,0.0151,1,1,0.2191782
+cached,cached-power.log,placed_ideal_clock,1.1927,0.0288,1,1,0.3463949
+cached,cached-power.log,cts_before_repair,1.1907,-0.3518,1,0,0.3486364
+linked,linked-power.log,unplaced_no_wire,1.5265,0.0173,1,1,0.3350323
+linked,linked-power.log,placed_ideal_clock,1.1558,0.0326,1,1,0.5326968
+probe,probe-power.log,unplaced_no_wire,5.112,0.0151,1,1,0.0006125594
+probe,probe-power.log,placed_ideal_clock,5.1006,0.0218,1,1,0.0006129134
+probe,probe-power.log,cts_before_repair,5.0308,-0.048,1,0,0.0006472439
+probe,probe-power.log,cts_placed,5.0308,-0.048,1,0,0.0006472439
+probe,probe-power.log,routed_spef,5.0324,-0.0495,1,0,0.0006464471

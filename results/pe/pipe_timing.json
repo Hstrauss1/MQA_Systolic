@@ -1,0 +1,152 @@
+{
+  "raw": {
+    "top": "attention_pe",
+    "cells": 15662,
+    "registers": 726,
+    "outputs": 133,
+    "load_ff": 5.0,
+    "slew_ps": 30.0,
+    "paths": {
+      "register_to_register": {
+        "delay_ns": 4.01524594408642,
+        "clock_q_ns": 0.09276350224356156,
+        "logic_ns": 3.8912896465919897,
+        "setup_ns": 0.03119279525086876,
+        "launch": "$auto$ff.cc:337:slice$3121.Q",
+        "endpoint": "$auto$ff.cc:337:slice$4162.D",
+        "edge": "fall",
+        "gates": 83,
+        "clipped_stages": 0
+      },
+      "register_to_output": {
+        "delay_ns": 0.19785437759074173,
+        "clock_q_ns": 0.0941811686395605,
+        "logic_ns": 0.10367320895118123,
+        "setup_ns": 0,
+        "launch": "$auto$ff.cc:337:slice$3112.Q",
+        "endpoint": "start_ready[0]",
+        "edge": "rise",
+        "gates": 3,
+        "clipped_stages": 0
+      },
+      "input_to_register": {
+        "delay_ns": 3.707251942466183,
+        "clock_q_ns": 0,
+        "logic_ns": 3.6767223626758585,
+        "setup_ns": 0.030529579790324553,
+        "launch": "q[9]",
+        "endpoint": "$auto$ff.cc:337:slice$3876.D",
+        "edge": "fall",
+        "gates": 78,
+        "clipped_stages": 0
+      },
+      "input_to_output": {
+        "delay_ns": 0.19811069110844265,
+        "clock_q_ns": 0,
+        "logic_ns": 0.19811069110844265,
+        "setup_ns": 0,
+        "launch": "reset[0]",
+        "endpoint": "done_valid[0]",
+        "edge": "rise",
+        "gates": 4,
+        "clipped_stages": 0
+      }
+    },
+    "covered_endpoints": {
+      "register_to_register": 726,
+      "input_to_register": 396,
+      "register_to_output": 133,
+      "input_to_output": 4
+    },
+    "counts": {
+      "lookups": 238650,
+      "clipped_lookups": 16,
+      "max_cap_exceeded": 1,
+      "unsupported": 0,
+      "load_high": 16
+    },
+    "capacitance_violations": [
+      {
+        "driver": "$abc$47668$blif$47668$10457.ZN",
+        "net": 1157,
+        "load_ff": 12.947252,
+        "limit_ff": 10.4713
+      }
+    ]
+  },
+  "changes": [
+    {
+      "bit": 1157,
+      "driver": "$abc$47668$blif$47668$10457",
+      "cap_ff": 12.947252,
+      "limit_ff": 10.4713
+    }
+  ],
+  "buffered": {
+    "top": "attention_pe",
+    "cells": 15663,
+    "registers": 726,
+    "outputs": 133,
+    "load_ff": 5.0,
+    "slew_ps": 30.0,
+    "paths": {
+      "register_to_register": {
+        "delay_ns": 4.01524594408642,
+        "clock_q_ns": 0.09276350224356156,
+        "logic_ns": 3.8912896465919897,
+        "setup_ns": 0.03119279525086876,
+        "launch": "$auto$ff.cc:337:slice$3121.Q",
+        "endpoint": "$auto$ff.cc:337:slice$4162.D",
+        "edge": "fall",
+        "gates": 83,
+        "clipped_stages": 0
+      },
+      "register_to_output": {
+        "delay_ns": 0.19785437759074173,
+        "clock_q_ns": 0.0941811686395605,
+        "logic_ns": 0.10367320895118123,
+        "setup_ns": 0,
+        "launch": "$auto$ff.cc:337:slice$3112.Q",
+        "endpoint": "start_ready[0]",
+        "edge": "rise",
+        "gates": 3,
+        "clipped_stages": 0
+      },
+      "input_to_register": {
+        "delay_ns": 3.707251942466183,
+        "clock_q_ns": 0,
+        "logic_ns": 3.6767223626758585,
+        "setup_ns": 0.030529579790324553,
+        "launch": "q[9]",
+        "endpoint": "$auto$ff.cc:337:slice$3876.D",
+        "edge": "fall",
+        "gates": 78,
+        "clipped_stages": 0
+      },
+      "input_to_output": {
+        "delay_ns": 0.19811069110844265,
+        "clock_q_ns": 0,
+        "logic_ns": 0.19811069110844265,
+        "setup_ns": 0,
+        "launch": "reset[0]",
+        "endpoint": "done_valid[0]",
+        "edge": "rise",
+        "gates": 4,
+        "clipped_stages": 0
+      }
+    },
+    "covered_endpoints": {
+      "register_to_register": 726,
+      "input_to_register": 396,
+      "register_to_output": 133,
+      "input_to_output": 4
+    },
+    "counts": {
+      "lookups": 238653,
+      "clipped_lookups": 0,
+      "max_cap_exceeded": 0,
+      "unsupported": 0
+    },
+    "capacitance_violations": []
+  }
+}

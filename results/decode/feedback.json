@@ -1,0 +1,1476 @@
+{
+  "mode": "feedback",
+  "T": 65,
+  "columns": 16,
+  "cycles": 1239,
+  "passes": 5,
+  "dram_bytes": 37376,
+  "refill_cycles": 65,
+  "feedback_bytes": 16640,
+  "feedback_cycles": 36,
+  "turn_cycles_total": 0,
+  "first_score_cycle": 148,
+  "pe_count": 128,
+  "lower_macs": 128,
+  "upper_lanes": 16384,
+  "kv_storage_bytes": 8192,
+  "state_bytes": 4160,
+  "query_bytes": 2048,
+  "score_count": 520,
+  "upper_cycles": 7,
+  "trace": [
+    {
+      "cycle": 4,
+      "event": "queries_loaded"
+    },
+    {
+      "cycle": 4,
+      "event": "pass_start",
+      "pass_index": 0,
+      "length": 16,
+      "reverse": false
+    },
+    {
+      "cycle": 5,
+      "event": "kv_ready",
+      "pass_index": 0,
+      "token": 0,
+      "slot": 0
+    },
+    {
+      "cycle": 6,
+      "event": "kv_ready",
+      "pass_index": 0,
+      "token": 1,
+      "slot": 1
+    },
+    {
+      "cycle": 7,
+      "event": "kv_ready",
+      "pass_index": 0,
+      "token": 2,
+      "slot": 2
+    },
+    {
+      "cycle": 8,
+      "event": "kv_ready",
+      "pass_index": 0,
+      "token": 3,
+      "slot": 3
+    },
+    {
+      "cycle": 9,
+      "event": "kv_ready",
+      "pass_index": 0,
+      "token": 4,
+      "slot": 4
+    },
+    {
+      "cycle": 10,
+      "event": "kv_ready",
+      "pass_index": 0,
+      "token": 5,
+      "slot": 5
+    },
+    {
+      "cycle": 11,
+      "event": "kv_ready",
+      "pass_index": 0,
+      "token": 6,
+      "slot": 6
+    },
+    {
+      "cycle": 12,
+      "event": "kv_ready",
+      "pass_index": 0,
+      "token": 7,
+      "slot": 7
+    },
+    {
+      "cycle": 13,
+      "event": "kv_ready",
+      "pass_index": 0,
+      "token": 8,
+      "slot": 8
+    },
+    {
+      "cycle": 14,
+      "event": "kv_ready",
+      "pass_index": 0,
+      "token": 9,
+      "slot": 9
+    },
+    {
+      "cycle": 15,
+      "event": "kv_ready",
+      "pass_index": 0,
+      "token": 10,
+      "slot": 10
+    },
+    {
+      "cycle": 16,
+      "event": "kv_ready",
+      "pass_index": 0,
+      "token": 11,
+      "slot": 11
+    },
+    {
+      "cycle": 17,
+      "event": "kv_ready",
+      "pass_index": 0,
+      "token": 12,
+      "slot": 12
+    },
+    {
+      "cycle": 18,
+      "event": "kv_ready",
+      "pass_index": 0,
+      "token": 13,
+      "slot": 13
+    },
+    {
+      "cycle": 19,
+      "event": "kv_ready",
+      "pass_index": 0,
+      "token": 14,
+      "slot": 14
+    },
+    {
+      "cycle": 20,
+      "event": "kv_ready",
+      "pass_index": 0,
+      "token": 15,
+      "slot": 15
+    },
+    {
+      "cycle": 148,
+      "event": "score_ready",
+      "pass_index": 0,
+      "token": 0,
+      "slot": 0
+    },
+    {
+      "cycle": 149,
+      "event": "score_ready",
+      "pass_index": 0,
+      "token": 1,
+      "slot": 1
+    },
+    {
+      "cycle": 150,
+      "event": "score_ready",
+      "pass_index": 0,
+      "token": 2,
+      "slot": 2
+    },
+    {
+      "cycle": 151,
+      "event": "score_ready",
+      "pass_index": 0,
+      "token": 3,
+      "slot": 3
+    },
+    {
+      "cycle": 152,
+      "event": "score_ready",
+      "pass_index": 0,
+      "token": 4,
+      "slot": 4
+    },
+    {
+      "cycle": 153,
+      "event": "score_ready",
+      "pass_index": 0,
+      "token": 5,
+      "slot": 5
+    },
+    {
+      "cycle": 154,
+      "event": "score_ready",
+      "pass_index": 0,
+      "token": 6,
+      "slot": 6
+    },
+    {
+      "cycle": 155,
+      "event": "score_ready",
+      "pass_index": 0,
+      "token": 7,
+      "slot": 7
+    },
+    {
+      "cycle": 155,
+      "event": "state_ready",
+      "pass_index": 0,
+      "token": 0,
+      "slot": 0
+    },
+    {
+      "cycle": 156,
+      "event": "score_ready",
+      "pass_index": 0,
+      "token": 8,
+      "slot": 8
+    },
+    {
+      "cycle": 157,
+      "event": "score_ready",
+      "pass_index": 0,
+      "token": 9,
+      "slot": 9
+    },
+    {
+      "cycle": 158,
+      "event": "score_ready",
+      "pass_index": 0,
+      "token": 10,
+      "slot": 10
+    },
+    {
+      "cycle": 159,
+      "event": "score_ready",
+      "pass_index": 0,
+      "token": 11,
+      "slot": 11
+    },
+    {
+      "cycle": 160,
+      "event": "score_ready",
+      "pass_index": 0,
+      "token": 12,
+      "slot": 12
+    },
+    {
+      "cycle": 161,
+      "event": "score_ready",
+      "pass_index": 0,
+      "token": 13,
+      "slot": 13
+    },
+    {
+      "cycle": 162,
+      "event": "score_ready",
+      "pass_index": 0,
+      "token": 14,
+      "slot": 14
+    },
+    {
+      "cycle": 162,
+      "event": "state_ready",
+      "pass_index": 0,
+      "token": 1,
+      "slot": 1
+    },
+    {
+      "cycle": 163,
+      "event": "score_ready",
+      "pass_index": 0,
+      "token": 15,
+      "slot": 15
+    },
+    {
+      "cycle": 169,
+      "event": "state_ready",
+      "pass_index": 0,
+      "token": 2,
+      "slot": 2
+    },
+    {
+      "cycle": 176,
+      "event": "state_ready",
+      "pass_index": 0,
+      "token": 3,
+      "slot": 3
+    },
+    {
+      "cycle": 183,
+      "event": "state_ready",
+      "pass_index": 0,
+      "token": 4,
+      "slot": 4
+    },
+    {
+      "cycle": 190,
+      "event": "state_ready",
+      "pass_index": 0,
+      "token": 5,
+      "slot": 5
+    },
+    {
+      "cycle": 197,
+      "event": "state_ready",
+      "pass_index": 0,
+      "token": 6,
+      "slot": 6
+    },
+    {
+      "cycle": 204,
+      "event": "state_ready",
+      "pass_index": 0,
+      "token": 7,
+      "slot": 7
+    },
+    {
+      "cycle": 211,
+      "event": "state_ready",
+      "pass_index": 0,
+      "token": 8,
+      "slot": 8
+    },
+    {
+      "cycle": 218,
+      "event": "state_ready",
+      "pass_index": 0,
+      "token": 9,
+      "slot": 9
+    },
+    {
+      "cycle": 225,
+      "event": "state_ready",
+      "pass_index": 0,
+      "token": 10,
+      "slot": 10
+    },
+    {
+      "cycle": 232,
+      "event": "state_ready",
+      "pass_index": 0,
+      "token": 11,
+      "slot": 11
+    },
+    {
+      "cycle": 239,
+      "event": "state_ready",
+      "pass_index": 0,
+      "token": 12,
+      "slot": 12
+    },
+    {
+      "cycle": 246,
+      "event": "state_ready",
+      "pass_index": 0,
+      "token": 13,
+      "slot": 13
+    },
+    {
+      "cycle": 253,
+      "event": "state_ready",
+      "pass_index": 0,
+      "token": 14,
+      "slot": 14
+    },
+    {
+      "cycle": 260,
+      "event": "state_ready",
+      "pass_index": 0,
+      "token": 15,
+      "slot": 15
+    },
+    {
+      "cycle": 267,
+      "event": "all_heads_done",
+      "pass_index": 0
+    },
+    {
+      "cycle": 276,
+      "event": "feedback_done",
+      "pass_index": 0
+    },
+    {
+      "cycle": 276,
+      "event": "pass_start",
+      "pass_index": 1,
+      "length": 16,
+      "reverse": false
+    },
+    {
+      "cycle": 277,
+      "event": "kv_ready",
+      "pass_index": 1,
+      "token": 16,
+      "slot": 0
+    },
+    {
+      "cycle": 278,
+      "event": "kv_ready",
+      "pass_index": 1,
+      "token": 17,
+      "slot": 1
+    },
+    {
+      "cycle": 279,
+      "event": "kv_ready",
+      "pass_index": 1,
+      "token": 18,
+      "slot": 2
+    },
+    {
+      "cycle": 280,
+      "event": "kv_ready",
+      "pass_index": 1,
+      "token": 19,
+      "slot": 3
+    },
+    {
+      "cycle": 281,
+      "event": "kv_ready",
+      "pass_index": 1,
+      "token": 20,
+      "slot": 4
+    },
+    {
+      "cycle": 282,
+      "event": "kv_ready",
+      "pass_index": 1,
+      "token": 21,
+      "slot": 5
+    },
+    {
+      "cycle": 283,
+      "event": "kv_ready",
+      "pass_index": 1,
+      "token": 22,
+      "slot": 6
+    },
+    {
+      "cycle": 284,
+      "event": "kv_ready",
+      "pass_index": 1,
+      "token": 23,
+      "slot": 7
+    },
+    {
+      "cycle": 285,
+      "event": "kv_ready",
+      "pass_index": 1,
+      "token": 24,
+      "slot": 8
+    },
+    {
+      "cycle": 286,
+      "event": "kv_ready",
+      "pass_index": 1,
+      "token": 25,
+      "slot": 9
+    },
+    {
+      "cycle": 287,
+      "event": "kv_ready",
+      "pass_index": 1,
+      "token": 26,
+      "slot": 10
+    },
+    {
+      "cycle": 288,
+      "event": "kv_ready",
+      "pass_index": 1,
+      "token": 27,
+      "slot": 11
+    },
+    {
+      "cycle": 289,
+      "event": "kv_ready",
+      "pass_index": 1,
+      "token": 28,
+      "slot": 12
+    },
+    {
+      "cycle": 290,
+      "event": "kv_ready",
+      "pass_index": 1,
+      "token": 29,
+      "slot": 13
+    },
+    {
+      "cycle": 291,
+      "event": "kv_ready",
+      "pass_index": 1,
+      "token": 30,
+      "slot": 14
+    },
+    {
+      "cycle": 292,
+      "event": "kv_ready",
+      "pass_index": 1,
+      "token": 31,
+      "slot": 15
+    },
+    {
+      "cycle": 420,
+      "event": "score_ready",
+      "pass_index": 1,
+      "token": 16,
+      "slot": 0
+    },
+    {
+      "cycle": 421,
+      "event": "score_ready",
+      "pass_index": 1,
+      "token": 17,
+      "slot": 1
+    },
+    {
+      "cycle": 422,
+      "event": "score_ready",
+      "pass_index": 1,
+      "token": 18,
+      "slot": 2
+    },
+    {
+      "cycle": 423,
+      "event": "score_ready",
+      "pass_index": 1,
+      "token": 19,
+      "slot": 3
+    },
+    {
+      "cycle": 424,
+      "event": "score_ready",
+      "pass_index": 1,
+      "token": 20,
+      "slot": 4
+    },
+    {
+      "cycle": 425,
+      "event": "score_ready",
+      "pass_index": 1,
+      "token": 21,
+      "slot": 5
+    },
+    {
+      "cycle": 426,
+      "event": "score_ready",
+      "pass_index": 1,
+      "token": 22,
+      "slot": 6
+    },
+    {
+      "cycle": 427,
+      "event": "score_ready",
+      "pass_index": 1,
+      "token": 23,
+      "slot": 7
+    },
+    {
+      "cycle": 427,
+      "event": "state_ready",
+      "pass_index": 1,
+      "token": 16,
+      "slot": 0
+    },
+    {
+      "cycle": 428,
+      "event": "score_ready",
+      "pass_index": 1,
+      "token": 24,
+      "slot": 8
+    },
+    {
+      "cycle": 429,
+      "event": "score_ready",
+      "pass_index": 1,
+      "token": 25,
+      "slot": 9
+    },
+    {
+      "cycle": 430,
+      "event": "score_ready",
+      "pass_index": 1,
+      "token": 26,
+      "slot": 10
+    },
+    {
+      "cycle": 431,
+      "event": "score_ready",
+      "pass_index": 1,
+      "token": 27,
+      "slot": 11
+    },
+    {
+      "cycle": 432,
+      "event": "score_ready",
+      "pass_index": 1,
+      "token": 28,
+      "slot": 12
+    },
+    {
+      "cycle": 433,
+      "event": "score_ready",
+      "pass_index": 1,
+      "token": 29,
+      "slot": 13
+    },
+    {
+      "cycle": 434,
+      "event": "score_ready",
+      "pass_index": 1,
+      "token": 30,
+      "slot": 14
+    },
+    {
+      "cycle": 434,
+      "event": "state_ready",
+      "pass_index": 1,
+      "token": 17,
+      "slot": 1
+    },
+    {
+      "cycle": 435,
+      "event": "score_ready",
+      "pass_index": 1,
+      "token": 31,
+      "slot": 15
+    },
+    {
+      "cycle": 441,
+      "event": "state_ready",
+      "pass_index": 1,
+      "token": 18,
+      "slot": 2
+    },
+    {
+      "cycle": 448,
+      "event": "state_ready",
+      "pass_index": 1,
+      "token": 19,
+      "slot": 3
+    },
+    {
+      "cycle": 455,
+      "event": "state_ready",
+      "pass_index": 1,
+      "token": 20,
+      "slot": 4
+    },
+    {
+      "cycle": 462,
+      "event": "state_ready",
+      "pass_index": 1,
+      "token": 21,
+      "slot": 5
+    },
+    {
+      "cycle": 469,
+      "event": "state_ready",
+      "pass_index": 1,
+      "token": 22,
+      "slot": 6
+    },
+    {
+      "cycle": 476,
+      "event": "state_ready",
+      "pass_index": 1,
+      "token": 23,
+      "slot": 7
+    },
+    {
+      "cycle": 483,
+      "event": "state_ready",
+      "pass_index": 1,
+      "token": 24,
+      "slot": 8
+    },
+    {
+      "cycle": 490,
+      "event": "state_ready",
+      "pass_index": 1,
+      "token": 25,
+      "slot": 9
+    },
+    {
+      "cycle": 497,
+      "event": "state_ready",
+      "pass_index": 1,
+      "token": 26,
+      "slot": 10
+    },
+    {
+      "cycle": 504,
+      "event": "state_ready",
+      "pass_index": 1,
+      "token": 27,
+      "slot": 11
+    },
+    {
+      "cycle": 511,
+      "event": "state_ready",
+      "pass_index": 1,
+      "token": 28,
+      "slot": 12
+    },
+    {
+      "cycle": 518,
+      "event": "state_ready",
+      "pass_index": 1,
+      "token": 29,
+      "slot": 13
+    },
+    {
+      "cycle": 525,
+      "event": "state_ready",
+      "pass_index": 1,
+      "token": 30,
+      "slot": 14
+    },
+    {
+      "cycle": 532,
+      "event": "state_ready",
+      "pass_index": 1,
+      "token": 31,
+      "slot": 15
+    },
+    {
+      "cycle": 539,
+      "event": "all_heads_done",
+      "pass_index": 1
+    },
+    {
+      "cycle": 548,
+      "event": "feedback_done",
+      "pass_index": 1
+    },
+    {
+      "cycle": 548,
+      "event": "pass_start",
+      "pass_index": 2,
+      "length": 16,
+      "reverse": false
+    },
+    {
+      "cycle": 549,
+      "event": "kv_ready",
+      "pass_index": 2,
+      "token": 32,
+      "slot": 0
+    },
+    {
+      "cycle": 550,
+      "event": "kv_ready",
+      "pass_index": 2,
+      "token": 33,
+      "slot": 1
+    },
+    {
+      "cycle": 551,
+      "event": "kv_ready",
+      "pass_index": 2,
+      "token": 34,
+      "slot": 2
+    },
+    {
+      "cycle": 552,
+      "event": "kv_ready",
+      "pass_index": 2,
+      "token": 35,
+      "slot": 3
+    },
+    {
+      "cycle": 553,
+      "event": "kv_ready",
+      "pass_index": 2,
+      "token": 36,
+      "slot": 4
+    },
+    {
+      "cycle": 554,
+      "event": "kv_ready",
+      "pass_index": 2,
+      "token": 37,
+      "slot": 5
+    },
+    {
+      "cycle": 555,
+      "event": "kv_ready",
+      "pass_index": 2,
+      "token": 38,
+      "slot": 6
+    },
+    {
+      "cycle": 556,
+      "event": "kv_ready",
+      "pass_index": 2,
+      "token": 39,
+      "slot": 7
+    },
+    {
+      "cycle": 557,
+      "event": "kv_ready",
+      "pass_index": 2,
+      "token": 40,
+      "slot": 8
+    },
+    {
+      "cycle": 558,
+      "event": "kv_ready",
+      "pass_index": 2,
+      "token": 41,
+      "slot": 9
+    },
+    {
+      "cycle": 559,
+      "event": "kv_ready",
+      "pass_index": 2,
+      "token": 42,
+      "slot": 10
+    },
+    {
+      "cycle": 560,
+      "event": "kv_ready",
+      "pass_index": 2,
+      "token": 43,
+      "slot": 11
+    },
+    {
+      "cycle": 561,
+      "event": "kv_ready",
+      "pass_index": 2,
+      "token": 44,
+      "slot": 12
+    },
+    {
+      "cycle": 562,
+      "event": "kv_ready",
+      "pass_index": 2,
+      "token": 45,
+      "slot": 13
+    },
+    {
+      "cycle": 563,
+      "event": "kv_ready",
+      "pass_index": 2,
+      "token": 46,
+      "slot": 14
+    },
+    {
+      "cycle": 564,
+      "event": "kv_ready",
+      "pass_index": 2,
+      "token": 47,
+      "slot": 15
+    },
+    {
+      "cycle": 692,
+      "event": "score_ready",
+      "pass_index": 2,
+      "token": 32,
+      "slot": 0
+    },
+    {
+      "cycle": 693,
+      "event": "score_ready",
+      "pass_index": 2,
+      "token": 33,
+      "slot": 1
+    },
+    {
+      "cycle": 694,
+      "event": "score_ready",
+      "pass_index": 2,
+      "token": 34,
+      "slot": 2
+    },
+    {
+      "cycle": 695,
+      "event": "score_ready",
+      "pass_index": 2,
+      "token": 35,
+      "slot": 3
+    },
+    {
+      "cycle": 696,
+      "event": "score_ready",
+      "pass_index": 2,
+      "token": 36,
+      "slot": 4
+    },
+    {
+      "cycle": 697,
+      "event": "score_ready",
+      "pass_index": 2,
+      "token": 37,
+      "slot": 5
+    },
+    {
+      "cycle": 698,
+      "event": "score_ready",
+      "pass_index": 2,
+      "token": 38,
+      "slot": 6
+    },
+    {
+      "cycle": 699,
+      "event": "score_ready",
+      "pass_index": 2,
+      "token": 39,
+      "slot": 7
+    },
+    {
+      "cycle": 699,
+      "event": "state_ready",
+      "pass_index": 2,
+      "token": 32,
+      "slot": 0
+    },
+    {
+      "cycle": 700,
+      "event": "score_ready",
+      "pass_index": 2,
+      "token": 40,
+      "slot": 8
+    },
+    {
+      "cycle": 701,
+      "event": "score_ready",
+      "pass_index": 2,
+      "token": 41,
+      "slot": 9
+    },
+    {
+      "cycle": 702,
+      "event": "score_ready",
+      "pass_index": 2,
+      "token": 42,
+      "slot": 10
+    },
+    {
+      "cycle": 703,
+      "event": "score_ready",
+      "pass_index": 2,
+      "token": 43,
+      "slot": 11
+    },
+    {
+      "cycle": 704,
+      "event": "score_ready",
+      "pass_index": 2,
+      "token": 44,
+      "slot": 12
+    },
+    {
+      "cycle": 705,
+      "event": "score_ready",
+      "pass_index": 2,
+      "token": 45,
+      "slot": 13
+    },
+    {
+      "cycle": 706,
+      "event": "score_ready",
+      "pass_index": 2,
+      "token": 46,
+      "slot": 14
+    },
+    {
+      "cycle": 706,
+      "event": "state_ready",
+      "pass_index": 2,
+      "token": 33,
+      "slot": 1
+    },
+    {
+      "cycle": 707,
+      "event": "score_ready",
+      "pass_index": 2,
+      "token": 47,
+      "slot": 15
+    },
+    {
+      "cycle": 713,
+      "event": "state_ready",
+      "pass_index": 2,
+      "token": 34,
+      "slot": 2
+    },
+    {
+      "cycle": 720,
+      "event": "state_ready",
+      "pass_index": 2,
+      "token": 35,
+      "slot": 3
+    },
+    {
+      "cycle": 727,
+      "event": "state_ready",
+      "pass_index": 2,
+      "token": 36,
+      "slot": 4
+    },
+    {
+      "cycle": 734,
+      "event": "state_ready",
+      "pass_index": 2,
+      "token": 37,
+      "slot": 5
+    },
+    {
+      "cycle": 741,
+      "event": "state_ready",
+      "pass_index": 2,
+      "token": 38,
+      "slot": 6
+    },
+    {
+      "cycle": 748,
+      "event": "state_ready",
+      "pass_index": 2,
+      "token": 39,
+      "slot": 7
+    },
+    {
+      "cycle": 755,
+      "event": "state_ready",
+      "pass_index": 2,
+      "token": 40,
+      "slot": 8
+    },
+    {
+      "cycle": 762,
+      "event": "state_ready",
+      "pass_index": 2,
+      "token": 41,
+      "slot": 9
+    },
+    {
+      "cycle": 769,
+      "event": "state_ready",
+      "pass_index": 2,
+      "token": 42,
+      "slot": 10
+    },
+    {
+      "cycle": 776,
+      "event": "state_ready",
+      "pass_index": 2,
+      "token": 43,
+      "slot": 11
+    },
+    {
+      "cycle": 783,
+      "event": "state_ready",
+      "pass_index": 2,
+      "token": 44,
+      "slot": 12
+    },
+    {
+      "cycle": 790,
+      "event": "state_ready",
+      "pass_index": 2,
+      "token": 45,
+      "slot": 13
+    },
+    {
+      "cycle": 797,
+      "event": "state_ready",
+      "pass_index": 2,
+      "token": 46,
+      "slot": 14
+    },
+    {
+      "cycle": 804,
+      "event": "state_ready",
+      "pass_index": 2,
+      "token": 47,
+      "slot": 15
+    },
+    {
+      "cycle": 811,
+      "event": "all_heads_done",
+      "pass_index": 2
+    },
+    {
+      "cycle": 820,
+      "event": "feedback_done",
+      "pass_index": 2
+    },
+    {
+      "cycle": 820,
+      "event": "pass_start",
+      "pass_index": 3,
+      "length": 16,
+      "reverse": false
+    },
+    {
+      "cycle": 821,
+      "event": "kv_ready",
+      "pass_index": 3,
+      "token": 48,
+      "slot": 0
+    },
+    {
+      "cycle": 822,
+      "event": "kv_ready",
+      "pass_index": 3,
+      "token": 49,
+      "slot": 1
+    },
+    {
+      "cycle": 823,
+      "event": "kv_ready",
+      "pass_index": 3,
+      "token": 50,
+      "slot": 2
+    },
+    {
+      "cycle": 824,
+      "event": "kv_ready",
+      "pass_index": 3,
+      "token": 51,
+      "slot": 3
+    },
+    {
+      "cycle": 825,
+      "event": "kv_ready",
+      "pass_index": 3,
+      "token": 52,
+      "slot": 4
+    },
+    {
+      "cycle": 826,
+      "event": "kv_ready",
+      "pass_index": 3,
+      "token": 53,
+      "slot": 5
+    },
+    {
+      "cycle": 827,
+      "event": "kv_ready",
+      "pass_index": 3,
+      "token": 54,
+      "slot": 6
+    },
+    {
+      "cycle": 828,
+      "event": "kv_ready",
+      "pass_index": 3,
+      "token": 55,
+      "slot": 7
+    },
+    {
+      "cycle": 829,
+      "event": "kv_ready",
+      "pass_index": 3,
+      "token": 56,
+      "slot": 8
+    },
+    {
+      "cycle": 830,
+      "event": "kv_ready",
+      "pass_index": 3,
+      "token": 57,
+      "slot": 9
+    },
+    {
+      "cycle": 831,
+      "event": "kv_ready",
+      "pass_index": 3,
+      "token": 58,
+      "slot": 10
+    },
+    {
+      "cycle": 832,
+      "event": "kv_ready",
+      "pass_index": 3,
+      "token": 59,
+      "slot": 11
+    },
+    {
+      "cycle": 833,
+      "event": "kv_ready",
+      "pass_index": 3,
+      "token": 60,
+      "slot": 12
+    },
+    {
+      "cycle": 834,
+      "event": "kv_ready",
+      "pass_index": 3,
+      "token": 61,
+      "slot": 13
+    },
+    {
+      "cycle": 835,
+      "event": "kv_ready",
+      "pass_index": 3,
+      "token": 62,
+      "slot": 14
+    },
+    {
+      "cycle": 836,
+      "event": "kv_ready",
+      "pass_index": 3,
+      "token": 63,
+      "slot": 15
+    },
+    {
+      "cycle": 964,
+      "event": "score_ready",
+      "pass_index": 3,
+      "token": 48,
+      "slot": 0
+    },
+    {
+      "cycle": 965,
+      "event": "score_ready",
+      "pass_index": 3,
+      "token": 49,
+      "slot": 1
+    },
+    {
+      "cycle": 966,
+      "event": "score_ready",
+      "pass_index": 3,
+      "token": 50,
+      "slot": 2
+    },
+    {
+      "cycle": 967,
+      "event": "score_ready",
+      "pass_index": 3,
+      "token": 51,
+      "slot": 3
+    },
+    {
+      "cycle": 968,
+      "event": "score_ready",
+      "pass_index": 3,
+      "token": 52,
+      "slot": 4
+    },
+    {
+      "cycle": 969,
+      "event": "score_ready",
+      "pass_index": 3,
+      "token": 53,
+      "slot": 5
+    },
+    {
+      "cycle": 970,
+      "event": "score_ready",
+      "pass_index": 3,
+      "token": 54,
+      "slot": 6
+    },
+    {
+      "cycle": 971,
+      "event": "score_ready",
+      "pass_index": 3,
+      "token": 55,
+      "slot": 7
+    },
+    {
+      "cycle": 971,
+      "event": "state_ready",
+      "pass_index": 3,
+      "token": 48,
+      "slot": 0
+    },
+    {
+      "cycle": 972,
+      "event": "score_ready",
+      "pass_index": 3,
+      "token": 56,
+      "slot": 8
+    },
+    {
+      "cycle": 973,
+      "event": "score_ready",
+      "pass_index": 3,
+      "token": 57,
+      "slot": 9
+    },
+    {
+      "cycle": 974,
+      "event": "score_ready",
+      "pass_index": 3,
+      "token": 58,
+      "slot": 10
+    },
+    {
+      "cycle": 975,
+      "event": "score_ready",
+      "pass_index": 3,
+      "token": 59,
+      "slot": 11
+    },
+    {
+      "cycle": 976,
+      "event": "score_ready",
+      "pass_index": 3,
+      "token": 60,
+      "slot": 12
+    },
+    {
+      "cycle": 977,
+      "event": "score_ready",
+      "pass_index": 3,
+      "token": 61,
+      "slot": 13
+    },
+    {
+      "cycle": 978,
+      "event": "score_ready",
+      "pass_index": 3,
+      "token": 62,
+      "slot": 14
+    },
+    {
+      "cycle": 978,
+      "event": "state_ready",
+      "pass_index": 3,
+      "token": 49,
+      "slot": 1
+    },
+    {
+      "cycle": 979,
+      "event": "score_ready",
+      "pass_index": 3,
+      "token": 63,
+      "slot": 15
+    },
+    {
+      "cycle": 985,
+      "event": "state_ready",
+      "pass_index": 3,
+      "token": 50,
+      "slot": 2
+    },
+    {
+      "cycle": 992,
+      "event": "state_ready",
+      "pass_index": 3,
+      "token": 51,
+      "slot": 3
+    },
+    {
+      "cycle": 999,
+      "event": "state_ready",
+      "pass_index": 3,
+      "token": 52,
+      "slot": 4
+    },
+    {
+      "cycle": 1006,
+      "event": "state_ready",
+      "pass_index": 3,
+      "token": 53,
+      "slot": 5
+    },
+    {
+      "cycle": 1013,
+      "event": "state_ready",
+      "pass_index": 3,
+      "token": 54,
+      "slot": 6
+    },
+    {
+      "cycle": 1020,
+      "event": "state_ready",
+      "pass_index": 3,
+      "token": 55,
+      "slot": 7
+    },
+    {
+      "cycle": 1027,
+      "event": "state_ready",
+      "pass_index": 3,
+      "token": 56,
+      "slot": 8
+    },
+    {
+      "cycle": 1034,
+      "event": "state_ready",
+      "pass_index": 3,
+      "token": 57,
+      "slot": 9
+    },
+    {
+      "cycle": 1041,
+      "event": "state_ready",
+      "pass_index": 3,
+      "token": 58,
+      "slot": 10
+    },
+    {
+      "cycle": 1048,
+      "event": "state_ready",
+      "pass_index": 3,
+      "token": 59,
+      "slot": 11
+    },
+    {
+      "cycle": 1055,
+      "event": "state_ready",
+      "pass_index": 3,
+      "token": 60,
+      "slot": 12
+    },
+    {
+      "cycle": 1062,
+      "event": "state_ready",
+      "pass_index": 3,
+      "token": 61,
+      "slot": 13
+    },
+    {
+      "cycle": 1069,
+      "event": "state_ready",
+      "pass_index": 3,
+      "token": 62,
+      "slot": 14
+    },
+    {
+      "cycle": 1076,
+      "event": "state_ready",
+      "pass_index": 3,
+      "token": 63,
+      "slot": 15
+    },
+    {
+      "cycle": 1083,
+      "event": "all_heads_done",
+      "pass_index": 3
+    },
+    {
+      "cycle": 1092,
+      "event": "feedback_done",
+      "pass_index": 3
+    },
+    {
+      "cycle": 1092,
+      "event": "pass_start",
+      "pass_index": 4,
+      "length": 1,
+      "reverse": false
+    },
+    {
+      "cycle": 1093,
+      "event": "kv_ready",
+      "pass_index": 4,
+      "token": 64,
+      "slot": 0
+    },
+    {
+      "cycle": 1221,
+      "event": "score_ready",
+      "pass_index": 4,
+      "token": 64,
+      "slot": 0
+    },
+    {
+      "cycle": 1228,
+      "event": "state_ready",
+      "pass_index": 4,
+      "token": 64,
+      "slot": 0
+    },
+    {
+      "cycle": 1235,
+      "event": "all_heads_done",
+      "pass_index": 4
+    },
+    {
+      "cycle": 1239,
+      "event": "output_written"
+    }
+  ]
+}

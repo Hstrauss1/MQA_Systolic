@@ -1,0 +1,3 @@
+lanes,interval,banks,slots,q_words,u_words,minimum_read_write_gap,egress_cycles,kv_beats
+4,115,3,13,32,64,5,33,32
+8,71,4,13,32,64,5,33,16

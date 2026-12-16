@@ -1,0 +1,252 @@
+EDA_BOOT
+v2.0-17598-ga008522d8 
+ASIC_START linked linked_array 840 power
+[INFO ODB-0227] LEF file: results/asic/platform/lef/NangateOpenCellLibrary.tech.lef, created 22 layers, 27 vias
+[INFO ODB-0227] LEF file: results/asic/platform/lef/NangateOpenCellLibrary.macro.mod.lef, created 135 library cells
+[INFO ODB-0227] LEF file: results/asic/platform/lef/fakeram45_32x64.lef, created 1 library cells
+ASIC_INSTANCES 102341 BANKS 3
+Warning: There are 192 unconstrained endpoints.
+ASIC_EARLY_TIMING unplaced_no_wire
+worst slack 1.5265
+worst slack 0.0173
+ASIC_EARLY_POWER unplaced_no_wire 0.10
+[ 2078.325022] watchdog: BUG: soft lockup - CPU#0 stuck for 1067s! [openroad:440]
+Group                    Internal    Switching      Leakage        Total
+                            Power        Power        Power        Power (Watts)
+------------------------------------------------------------------------
+Sequential           2.293895e-02 2.017419e-03 9.070596e-04 2.586343e-02   7.7%
+Combinational        1.703371e-01 1.338840e-01 2.488258e-03 3.067093e-01  91.5%
+Clock                0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00   0.0%
+Macro                2.160000e-03 0.000000e+00 2.355747e-04 2.395575e-03   0.7%
+Pad                  0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00   0.0%
+------------------------------------------------------------------------
+Total                1.954843e-01 1.359171e-01 3.630842e-03 3.350323e-01 100.0%
+                            58.3%        40.6%         1.1%
+ASIC_STAGE linked load
+[WARNING IFP-0028] Core area lower left (10.000, 10.000) snapped to (10.070, 11.200).
+[INFO IFP-0001] Added 599 rows of 4420 site FreePDK45_38x28_10R_NP_162NW_34O.
+ASIC_BANK 0 50.0 189.0 MY row\[0\].cell_block\[1\].lane_group.buf_slot.macro_slot.store.bank\[0\].mem
+[INFO MPL-0035] Macro row\[0\].cell_block\[1\].lane_group.buf_slot.macro_slot.store.bank\[0\].mem placed. Bounding box (50.000um, 189.035um), (86.860um, 251.035um). Orientation MY
+ASIC_BANK 1 772.0 399.0 R0 row\[0\].cell_block\[1\].lane_group.buf_slot.macro_slot.store.bank\[1\].mem
+[INFO MPL-0035] Macro row\[0\].cell_block\[1\].lane_group.buf_slot.macro_slot.store.bank\[1\].mem placed. Bounding box (772.000um, 399.035um), (808.860um, 461.035um). Orientation R0
+ASIC_BANK 2 50.0 609.0 MY row\[0\].cell_block\[1\].lane_group.buf_slot.macro_slot.store.bank\[2\].mem
+[INFO MPL-0035] Macro row\[0\].cell_block\[1\].lane_group.buf_slot.macro_slot.store.bank\[2\].mem placed. Bounding box (50.000um, 609.035um), (86.860um, 671.035um). Orientation MY
+[INFO ODB-0303] The initial 599 rows (2647580 sites) were cut with 3 shapes for a total of 743 rows (2616476 sites).
+[INFO TAP-0004] Inserted 1198 endcaps.
+[INFO TAP-0005] Inserted 1829 tapcells.
+[INFO PDN-0001] Inserting grid: grid
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - row\[0\].cell_block\[1\].lane_group.buf_slot.macro_slot.store.bank\[0\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - row\[0\].cell_block\[1\].lane_group.buf_slot.macro_slot.store.bank\[1\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - row\[0\].cell_block\[1\].lane_group.buf_slot.macro_slot.store.bank\[2\].mem
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (67.8300, 253.3050) - (68.3100, 253.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (67.8300, 673.3050) - (68.3100, 673.9000) on VSS
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (795.8300, 463.3050) - (796.3100, 463.9000) on VSS
+ASIC_STAGE linked floorplan
+Found 3 macro blocks.
+Using 2 tracks default min distance between IO pins.
+[INFO PPL-0007] Random pin placement.
+[INFO GPL-0002] DBU: 2000
+[INFO GPL-0003] SiteSize: (  0.190  1.400 ) um
+[INFO GPL-0004] CoreBBox: ( 10.070 11.200 ) ( 849.870 849.800 ) um
+[INFO GPL-0006] NumInstances:            105935
+[INFO GPL-0007] NumPlaceInstances:       102338
+[INFO GPL-0008] NumFixedInstances:         3318
+[INFO GPL-0009] NumDummyInstances:          279
+[INFO GPL-0010] NumNets:                 114515
+[INFO GPL-0011] NumPins:                 362351
+[INFO GPL-0012] DieBBox:  (  0.000  0.000 ) ( 860.000 860.000 ) um
+[INFO GPL-0013] CoreBBox: ( 10.070 11.200 ) ( 849.870 849.800 ) um
+[INFO GPL-0016] CoreArea:            704256.280 um^2
+[INFO GPL-0017] NonPlaceInstsArea:     9155.454 um^2
+[INFO GPL-0018] PlaceInstsArea:      161219.408 um^2
+[INFO GPL-0019] Util:                    23.194 %
+[INFO GPL-0020] StdInstsArea:        161219.408 um^2
+[INFO GPL-0021] MacroInstsArea:           0.000 um^2
+[InitialPlace]  Iter: 1 CG residual: 0.00096076 HPWL: 2733516740
+[InitialPlace]  Iter: 2 CG residual: 0.00009633 HPWL: 2047798909
+[InitialPlace]  Iter: 3 CG residual: 0.00009581 HPWL: 2043580686
+[InitialPlace]  Iter: 4 CG residual: 0.00005062 HPWL: 2044814586
+[InitialPlace]  Iter: 5 CG residual: 0.00006389 HPWL: 2043056148
+[InitialPlace]  Iter: 6 CG residual: 0.00005152 HPWL: 2044064149
+[InitialPlace]  Iter: 7 CG residual: 0.00005316 HPWL: 2042175482
+[InitialPlace]  Iter: 8 CG residual: 0.00004636 HPWL: 2042967358
+[InitialPlace]  Iter: 9 CG residual: 0.00006353 HPWL: 2041016158
+[InitialPlace]  Iter: 10 CG residual: 0.00007057 HPWL: 2041669998
+[InitialPlace]  Iter: 11 CG residual: 0.00007572 HPWL: 2041133946
+[InitialPlace]  Iter: 12 CG residual: 0.00004741 HPWL: 2040603028
+[InitialPlace]  Iter: 13 CG residual: 0.00005482 HPWL: 2038983239
+[InitialPlace]  Iter: 14 CG residual: 0.00004049 HPWL: 2039776387
+[InitialPlace]  Iter: 15 CG residual: 0.00004985 HPWL: 2038027095
+[InitialPlace]  Iter: 16 CG residual: 0.00005320 HPWL: 2038717416
+[InitialPlace]  Iter: 17 CG residual: 0.00004925 HPWL: 2037023579
+[InitialPlace]  Iter: 18 CG residual: 0.00004469 HPWL: 2037815145
+[InitialPlace]  Iter: 19 CG residual: 0.00004553 HPWL: 2036308588
+[InitialPlace]  Iter: 20 CG residual: 0.00004387 HPWL: 2037015874
+[INFO GPL-0031] FillerInit:NumGCells:    257687
+[INFO GPL-0032] FillerInit:NumGNets:     114515
+[INFO GPL-0033] FillerInit:NumGPins:     362351
+[INFO GPL-0023] TargetDensity:            0.560
+[INFO GPL-0024] AvrgPlaceInstArea:        1.575 um^2
+[INFO GPL-0025] IdealBinArea:             2.813 um^2
+[INFO GPL-0026] IdealBinCnt:             250344
+[INFO GPL-0027] TotalBinArea:        704256.280 um^2
+[INFO GPL-0028] BinCnt:       256    256
+[INFO GPL-0029] BinSize: (  3.280  3.276 )
+[INFO GPL-0030] NumBins: 65536
+[NesterovSolve] Iter:    1 overflow: 0.988 HPWL: 1910929530
+[NesterovSolve] Iter:   10 overflow: 0.946 HPWL: 2038603833
+[NesterovSolve] Iter:   20 overflow: 0.936 HPWL: 2045821011
+[NesterovSolve] Iter:   30 overflow: 0.935 HPWL: 2059270122
+[NesterovSolve] Iter:   40 overflow: 0.934 HPWL: 2076886685
+[NesterovSolve] Iter:   50 overflow: 0.934 HPWL: 2076983872
+[NesterovSolve] Iter:   60 overflow: 0.934 HPWL: 2077250405
+[NesterovSolve] Iter:   70 overflow: 0.933 HPWL: 2080057924
+[NesterovSolve] Iter:   80 overflow: 0.932 HPWL: 2083310810
+[NesterovSolve] Iter:   90 overflow: 0.931 HPWL: 2085615082
+[NesterovSolve] Iter:  100 overflow: 0.930 HPWL: 2086687456
+[NesterovSolve] Iter:  110 overflow: 0.929 HPWL: 2088096128
+[NesterovSolve] Iter:  120 overflow: 0.929 HPWL: 2089665960
+[ 5158.789350] watchdog: BUG: soft lockup - CPU#0 stuck for 1902s! [openroad:440]
+[32706.913037] watchdog: BUG: soft lockup - CPU#0 stuck for 25654s! [openroad:440]
+[NesterovSolve] Iter:  130 overflow: 0.928 HPWL: 2091380120
+[76822.021154] watchdog: BUG: soft lockup - CPU#0 stuck for 41054s! [openroad:440]
+[NesterovSolve] Iter:  140 overflow: 0.927 HPWL: 2094801824
+[NesterovSolve] Iter:  150 overflow: 0.927 HPWL: 2100980249
+[NesterovSolve] Iter:  160 overflow: 0.926 HPWL: 2112244068
+[NesterovSolve] Iter:  170 overflow: 0.924 HPWL: 2132362480
+[NesterovSolve] Iter:  180 overflow: 0.922 HPWL: 2163589340
+[NesterovSolve] Iter:  190 overflow: 0.918 HPWL: 2211936788
+[NesterovSolve] Iter:  200 overflow: 0.912 HPWL: 2282792065
+[NesterovSolve] Iter:  210 overflow: 0.901 HPWL: 2382136481
+[NesterovSolve] Iter:  220 overflow: 0.886 HPWL: 2510222721
+[NesterovSolve] Iter:  230 overflow: 0.865 HPWL: 2663222221
+[NesterovSolve] Iter:  240 overflow: 0.843 HPWL: 2853016293
+[NesterovSolve] Iter:  250 overflow: 0.818 HPWL: 3025697849
+[NesterovSolve] Iter:  260 overflow: 0.791 HPWL: 3148140298
+[NesterovSolve] Iter:  270 overflow: 0.760 HPWL: 3328825346
+[NesterovSolve] Iter:  280 overflow: 0.727 HPWL: 3556214941
+[NesterovSolve] Iter:  290 overflow: 0.694 HPWL: 3629383049
+[NesterovSolve] Iter:  300 overflow: 0.654 HPWL: 3752353710
+[NesterovSolve] Iter:  310 overflow: 0.616 HPWL: 3791629079
+[NesterovSolve] Iter:  320 overflow: 0.571 HPWL: 3872168192
+[NesterovSolve] Iter:  330 overflow: 0.530 HPWL: 3874642897
+[NesterovSolve] Iter:  340 overflow: 0.481 HPWL: 3947093946
+[NesterovSolve] Iter:  350 overflow: 0.436 HPWL: 3934082176
+[NesterovSolve] Iter:  360 overflow: 0.389 HPWL: 3937430526
+[NesterovSolve] Iter:  370 overflow: 0.347 HPWL: 3940391248
+[NesterovSolve] Iter:  380 overflow: 0.312 HPWL: 3912867920
+[NesterovSolve] Iter:  390 overflow: 0.281 HPWL: 3910708282
+[NesterovSolve] Iter:  400 overflow: 0.247 HPWL: 3915964008
+[NesterovSolve] Iter:  410 overflow: 0.219 HPWL: 3914554023
+[NesterovSolve] Iter:  420 overflow: 0.190 HPWL: 3919140709
+[NesterovSolve] Iter:  430 overflow: 0.166 HPWL: 3921548054
+[NesterovSolve] Iter:  440 overflow: 0.141 HPWL: 3925747652
+[NesterovSolve] Iter:  450 overflow: 0.122 HPWL: 3928234589
+[NesterovSolve] Iter:  460 overflow: 0.104 HPWL: 3929576355
+[NesterovSolve] Finished with Overflow: 0.099664
+[INFO RSZ-0058] Using max wire length 591um.
+[INFO RSZ-0034] Found 8 slew violations.
+[INFO RSZ-0036] Found 79 capacitance violations.
+[INFO RSZ-0037] Found 403 long wires.
+[INFO RSZ-0038] Inserted 490 buffers in 469 nets.
+[INFO RSZ-0039] Resized 31477 instances.
+[INFO RSZ-0042] Inserted 192 tie LOGIC1_X1 instances.
+Placement Analysis
+---------------------------------
+total displacement     141520.2 u
+average displacement        1.3 u
+max displacement           17.2 u
+original HPWL         1971963.8 u
+legalized HPWL        2105937.2 u
+delta HPWL                    7 %
+
+Design area 204842 u^2 29% utilization.
+ASIC_EARLY_TIMING placed_ideal_clock
+worst slack 1.1558
+worst slack 0.0326
+ASIC_EARLY_POWER placed_ideal_clock 0.10
+Group                    Internal    Switching      Leakage        Total
+                            Power        Power        Power        Power (Watts)
+------------------------------------------------------------------------
+Sequential           2.377273e-02 3.518157e-03 9.428075e-04 2.823370e-02   5.3%
+Combinational        2.529693e-01 2.452386e-01 3.948198e-03 5.021561e-01  94.3%
+Clock                0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00   0.0%
+Macro                2.160000e-03 0.000000e+00 2.355747e-04 2.395575e-03   0.4%
+Pad                  0.000000e+00 0.000000e+00 0.000000e+00 0.000000e+00   0.0%
+------------------------------------------------------------------------
+Total                2.788136e-01 2.487567e-01 5.126403e-03 5.326968e-01 100.0%
+                            52.3%        46.7%         1.0%
+ASIC_STAGE linked place
+[INFO CTS-0050] Root buffer is BUF_X4.
+[INFO CTS-0051] Sink buffer is BUF_X4.
+[INFO CTS-0052] The following clock buffers will be used for CTS:
+                    BUF_X4
+[INFO CTS-0049] Characterization buffer is BUF_X4.
+[INFO CTS-0007] Net "clk" found for clock "core".
+[INFO CTS-0010]  Clock net "clk" has 11500 sinks.
+[INFO CTS-0008] TritonCTS found 1 clock nets.
+[INFO CTS-0097] Characterization used 1 buffer(s) types.
+[INFO CTS-0200] 0 placement blockages have been identified.
+[INFO CTS-0201] 3 placed hard macros will be treated like blockages.
+[INFO CTS-0027] Generating H-Tree topology for net clk.
+[INFO CTS-0028]  Total number of sinks: 11500.
+[INFO CTS-0029]  Sinks will be clustered in groups of up to 20 and with maximum cluster diameter of 100.0 um.
+[INFO CTS-0030]  Number of static layers: 0.
+[INFO CTS-0020]  Wire segment unit: 14000  dbu (7 um).
+[INFO CTS-0204] A clustering solution was found from clustering size of 30 and clustering diameter of 100.
+[INFO CTS-0205] Better solution may be possible if either -sink_clustering_size, -sink_clustering_max_diameter, or both options are omitted to enable automatic clustering.
+[INFO CTS-0019]  Total number of sinks after clustering: 393.
+[INFO CTS-0024]  Normalized sink region: [(7.35205, 19.4608), (110.291, 104.745)].
+[INFO CTS-0025]     Width:  102.9387.
+[INFO CTS-0026]     Height: 85.2842.
+ Level 1
+    Direction: Horizontal
+    Sinks per sub-region: 197
+    Sub-region size: 51.4693 X 85.2842
+[INFO CTS-0034]     Segment length (rounded): 26.
+ Level 2
+    Direction: Vertical
+    Sinks per sub-region: 99
+    Sub-region size: 51.4693 X 42.6421
+[INFO CTS-0034]     Segment length (rounded): 22.
+ Level 3
+    Direction: Horizontal
+    Sinks per sub-region: 50
+    Sub-region size: 25.7347 X 42.6421
+[INFO CTS-0034]     Segment length (rounded): 12.
+ Level 4
+    Direction: Vertical
+    Sinks per sub-region: 25
+    Sub-region size: 25.7347 X 21.3211
+[INFO CTS-0034]     Segment length (rounded): 10.
+ Level 5
+    Direction: Horizontal
+    Sinks per sub-region: 13
+    Sub-region size: 12.8673 X 21.3211
+[INFO CTS-0034]     Segment length (rounded): 6.
+[INFO CTS-0032]  Stop criterion found. Max number of sinks is 15.
+[INFO CTS-0035]  Number of sinks covered: 393.
+[INFO CTS-0018]     Created 435 clock buffers.
+[INFO CTS-0012]     Minimum number of buffers in the clock path: 4.
+[INFO CTS-0013]     Maximum number of buffers in the clock path: 5.
+[INFO CTS-0015]     Created 435 clock nets.
+[INFO CTS-0016]     Fanout distribution for the current clock = 3:3, 6:3, 7:1, 8:6, 9:1, 10:3, 11:3, 12:3, 13:4, 14:4, 15:3, 16:2, 17:4, 18:2, 19:2, 20:1, 21:1, 24:1, 30:377..
+[INFO CTS-0017]     Max level of the clock tree: 5.
+[INFO CTS-0098] Clock net "clk"
+[INFO CTS-0099]  Sinks 11662
+[INFO CTS-0100]  Leaf buffers 392
+[INFO CTS-0101]  Average sink wire length 1184.35 um
+[INFO CTS-0102]  Path depth 4 - 5
+[INFO CTS-0207]  Leaf load cells 162
+[INFO RSZ-0058] Using max wire length 591um.
+[INFO RSZ-0047] Found 1 long wires.
+[INFO RSZ-0048] Inserted 1 buffers in 1 nets.
+Placement Analysis
+---------------------------------
+total displacement       1542.5 u
+average displacement        0.0 u
+max displacement            5.7 u
+original HPWL         2134224.7 u
+legalized HPWL        2135034.6 u
+delta HPWL                    0 %
+

@@ -1,0 +1,699 @@
+{
+  "raw": {
+    "top": "attention_pe",
+    "cells": 100724,
+    "registers": 2453,
+    "outputs": 613,
+    "load_ff": 5.0,
+    "slew_ps": 30.0,
+    "paths": {
+      "register_to_register": {
+        "delay_ns": 4.175209700578516,
+        "clock_q_ns": 0.08812916932096657,
+        "logic_ns": 4.056550839577335,
+        "setup_ns": 0.03052969168021374,
+        "launch": "$auto$ff.cc:337:slice$22518.Q",
+        "endpoint": "$auto$ff.cc:337:slice$24259.D",
+        "edge": "fall",
+        "gates": 81,
+        "clipped_stages": 1
+      },
+      "register_to_output": {
+        "delay_ns": 0.20787349393238239,
+        "clock_q_ns": 0.0941811686395605,
+        "logic_ns": 0.11369232529282189,
+        "setup_ns": 0,
+        "launch": "$auto$ff.cc:337:slice$22525.Q",
+        "endpoint": "uv_ready[0]",
+        "edge": "rise",
+        "gates": 3,
+        "clipped_stages": 0
+      },
+      "input_to_register": {
+        "delay_ns": 3.0890791411167102,
+        "clock_q_ns": 0,
+        "logic_ns": 3.0612988630748936,
+        "setup_ns": 0.02778027804181648,
+        "launch": "q[8]",
+        "endpoint": "$auto$ff.cc:337:slice$24288.D",
+        "edge": "rise",
+        "gates": 70,
+        "clipped_stages": 1
+      },
+      "input_to_output": {
+        "delay_ns": 0.1916291788205171,
+        "clock_q_ns": 0,
+        "logic_ns": 0.1916291788205171,
+        "setup_ns": 0,
+        "launch": "reset[0]",
+        "endpoint": "done_valid[0]",
+        "edge": "rise",
+        "gates": 4,
+        "clipped_stages": 0
+      }
+    },
+    "covered_endpoints": {
+      "input_to_register": 1643,
+      "register_to_register": 2453,
+      "register_to_output": 613,
+      "input_to_output": 4
+    },
+    "counts": {
+      "lookups": 1760837,
+      "clipped_lookups": 2095,
+      "max_cap_exceeded": 43,
+      "unsupported": 0,
+      "load_high": 2095
+    },
+    "capacitance_violations": [
+      {
+        "driver": "$abc$78665$blif$78665$344.ZN",
+        "net": 6449,
+        "load_ff": 14.586342,
+        "limit_ff": 10.4713
+      },
+      {
+        "driver": "$abc$78665$blif$78665$366.ZN",
+        "net": 6715,
+        "load_ff": 11.376926000000001,
+        "limit_ff": 10.4713
+      },
+      {
+        "driver": "$abc$78665$blif$78665$394.ZN",
+        "net": 7042,
+        "load_ff": 11.400881,
+        "limit_ff": 10.4713
+      },
+      {
+        "driver": "$abc$78665$blif$78665$406.ZN",
+        "net": 7179,
+        "load_ff": 13.007151,
+        "limit_ff": 10.4713
+      },
+      {
+        "driver": "$abc$78665$blif$78665$441.ZN",
+        "net": 7586,
+        "load_ff": 11.416865000000001,
+        "limit_ff": 10.4713
+      },
+      {
+        "driver": "$abc$78665$blif$78665$446.ZN",
+        "net": 7646,
+        "load_ff": 11.473340000000002,
+        "limit_ff": 10.4713
+      },
+      {
+        "driver": "$abc$78665$blif$78665$467.ZN",
+        "net": 7918,
+        "load_ff": 13.034202,
+        "limit_ff": 10.4713
+      },
+      {
+        "driver": "$abc$78665$blif$78665$478.ZN",
+        "net": 8057,
+        "load_ff": 10.759301,
+        "limit_ff": 10.4713
+      },
+      {
+        "driver": "$abc$78665$blif$78665$491.ZN",
+        "net": 8224,
+        "load_ff": 11.473340000000002,
+        "limit_ff": 10.4713
+      },
+      {
+        "driver": "$abc$78665$blif$78665$511.ZN",
+        "net": 8484,
+        "load_ff": 16.192612,
+        "limit_ff": 10.4713
+      },
+      {
+        "driver": "$abc$78665$blif$78665$523.ZN",
+        "net": 8641,
+        "load_ff": 10.779388999999998,
+        "limit_ff": 10.4713
+      },
+      {
+        "driver": "$abc$78665$blif$78665$6544.ZN",
+        "net": 10243,
+        "load_ff": 16.166791,
+        "limit_ff": 16.0217
+      },
+      {
+        "driver": "$abc$78665$blif$78665$6220.Z",
+        "net": 9851,
+        "load_ff": 106.57860000000004,
+        "limit_ff": 60.5011
+      },
+      {
+        "driver": "$abc$78665$blif$78665$6221.Z",
+        "net": 9854,
+        "load_ff": 120.828255,
+        "limit_ff": 60.5011
+      },
+      {
+        "driver": "$abc$78665$blif$78665$6223.Z",
+        "net": 9860,
+        "load_ff": 120.87125999999996,
+        "limit_ff": 60.5011
+      },
+      {
+        "driver": "$abc$78665$blif$78665$6224.Z",
+        "net": 9862,
+        "load_ff": 106.57860000000002,
+        "limit_ff": 60.5011
+      },
+      {
+        "driver": "$abc$78665$blif$78665$6197.Z",
+        "net": 9782,
+        "load_ff": 63.88151999999999,
+        "limit_ff": 60.5011
+      },
+      {
+        "driver": "$abc$78665$blif$78665$6201.Z",
+        "net": 9794,
+        "load_ff": 75.10859999999997,
+        "limit_ff": 60.5011
+      },
+      {
+        "driver": "$abc$78665$blif$78665$6202.Z",
+        "net": 9797,
+        "load_ff": 64.56246,
+        "limit_ff": 60.5011
+      },
+      {
+        "driver": "$abc$78665$blif$78665$6209.Z",
+        "net": 9818,
+        "load_ff": 132.37286999999986,
+        "limit_ff": 60.5011
+      },
+      {
+        "driver": "$abc$78665$blif$78665$6213.Z",
+        "net": 9829,
+        "load_ff": 110.5618049999999,
+        "limit_ff": 60.5011
+      },
+      {
+        "driver": "$abc$78665$blif$78665$6211.Z",
+        "net": 9823,
+        "load_ff": 110.5618049999999,
+        "limit_ff": 60.5011
+      },
+      {
+        "driver": "$abc$78665$blif$78665$6212.Z",
+        "net": 9826,
+        "load_ff": 110.5618049999999,
+        "limit_ff": 60.5011
+      },
+      {
+        "driver": "$abc$78665$blif$78665$6218.Z",
+        "net": 9844,
+        "load_ff": 74.38689000000001,
+        "limit_ff": 60.5011
+      },
+      {
+        "driver": "$abc$78665$blif$78665$6219.Z",
+        "net": 9847,
+        "load_ff": 88.52934000000002,
+        "limit_ff": 60.5011
+      },
+      {
+        "driver": "$abc$78665$blif$78665$6222.Z",
+        "net": 9857,
+        "load_ff": 120.71460000000002,
+        "limit_ff": 60.5011
+      },
+      {
+        "driver": "$abc$78665$blif$78665$6225.Z",
+        "net": 9865,
+        "load_ff": 108.18717000000007,
+        "limit_ff": 60.5011
+      },
+      {
+        "driver": "$flatten\\lanes[2].plus.$abc$78668$blif$78668$1235.ZN",
+        "net": 54644,
+        "load_ff": 11.652533,
+        "limit_ff": 11.4822
+      },
+      {
+        "driver": "$flatten\\lanes[3].plus.$abc$78668$blif$78668$1235.ZN",
+        "net": 59804,
+        "load_ff": 11.652533,
+        "limit_ff": 11.4822
+      },
+      {
+        "driver": "$flatten\\lanes[4].plus.$abc$78668$blif$78668$1235.ZN",
+        "net": 64964,
+        "load_ff": 11.652533,
+        "limit_ff": 11.4822
+      },
+      {
+        "driver": "$flatten\\lanes[5].plus.$abc$78668$blif$78668$1235.ZN",
+        "net": 70124,
+        "load_ff": 11.652533,
+        "limit_ff": 11.4822
+      },
+      {
+        "driver": "$flatten\\lanes[6].plus.$abc$78668$blif$78668$1235.ZN",
+        "net": 75284,
+        "load_ff": 11.652533,
+        "limit_ff": 11.4822
+      },
+      {
+        "driver": "$flatten\\lanes[1].plus.$abc$78668$blif$78668$1235.ZN",
+        "net": 49484,
+        "load_ff": 11.652533,
+        "limit_ff": 11.4822
+      },
+      {
+        "driver": "$flatten\\lanes[7].plus.$abc$78668$blif$78668$1235.ZN",
+        "net": 80444,
+        "load_ff": 11.652533,
+        "limit_ff": 11.4822
+      },
+      {
+        "driver": "$flatten\\lanes[9].plus.$abc$78668$blif$78668$1235.ZN",
+        "net": 90764,
+        "load_ff": 11.652533,
+        "limit_ff": 11.4822
+      },
+      {
+        "driver": "$flatten\\lanes[10].plus.$abc$78668$blif$78668$1235.ZN",
+        "net": 18524,
+        "load_ff": 11.652533,
+        "limit_ff": 11.4822
+      },
+      {
+        "driver": "$flatten\\lanes[11].plus.$abc$78668$blif$78668$1235.ZN",
+        "net": 23684,
+        "load_ff": 11.652533,
+        "limit_ff": 11.4822
+      },
+      {
+        "driver": "$flatten\\lanes[12].plus.$abc$78668$blif$78668$1235.ZN",
+        "net": 28844,
+        "load_ff": 11.652533,
+        "limit_ff": 11.4822
+      },
+      {
+        "driver": "$flatten\\lanes[13].plus.$abc$78668$blif$78668$1235.ZN",
+        "net": 34004,
+        "load_ff": 11.652533,
+        "limit_ff": 11.4822
+      },
+      {
+        "driver": "$flatten\\lanes[14].plus.$abc$78668$blif$78668$1235.ZN",
+        "net": 39164,
+        "load_ff": 11.652533,
+        "limit_ff": 11.4822
+      },
+      {
+        "driver": "$flatten\\lanes[15].plus.$abc$78668$blif$78668$1235.ZN",
+        "net": 44324,
+        "load_ff": 11.652533,
+        "limit_ff": 11.4822
+      },
+      {
+        "driver": "$flatten\\lanes[8].plus.$abc$78668$blif$78668$1235.ZN",
+        "net": 85604,
+        "load_ff": 11.652533,
+        "limit_ff": 11.4822
+      },
+      {
+        "driver": "$flatten\\adder.$abc$78668$blif$78668$1235.ZN",
+        "net": 13364,
+        "load_ff": 11.652533,
+        "limit_ff": 11.4822
+      }
+    ]
+  },
+  "changes": [
+    {
+      "bit": 6449,
+      "driver": "$abc$78665$blif$78665$344",
+      "cap_ff": 14.586342,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 6715,
+      "driver": "$abc$78665$blif$78665$366",
+      "cap_ff": 11.376926000000001,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 7042,
+      "driver": "$abc$78665$blif$78665$394",
+      "cap_ff": 11.400881,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 7179,
+      "driver": "$abc$78665$blif$78665$406",
+      "cap_ff": 13.007151,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 7586,
+      "driver": "$abc$78665$blif$78665$441",
+      "cap_ff": 11.416865000000001,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 7646,
+      "driver": "$abc$78665$blif$78665$446",
+      "cap_ff": 11.473340000000002,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 7918,
+      "driver": "$abc$78665$blif$78665$467",
+      "cap_ff": 13.034202,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 8057,
+      "driver": "$abc$78665$blif$78665$478",
+      "cap_ff": 10.759301,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 8224,
+      "driver": "$abc$78665$blif$78665$491",
+      "cap_ff": 11.473340000000002,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 8484,
+      "driver": "$abc$78665$blif$78665$511",
+      "cap_ff": 16.192612,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 8641,
+      "driver": "$abc$78665$blif$78665$523",
+      "cap_ff": 10.779388999999998,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 9782,
+      "driver": "$abc$78665$blif$78665$6197",
+      "cap_ff": 63.88151999999999,
+      "limit_ff": 60.5011,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 9794,
+      "driver": "$abc$78665$blif$78665$6201",
+      "cap_ff": 75.10859999999997,
+      "limit_ff": 60.5011,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 9797,
+      "driver": "$abc$78665$blif$78665$6202",
+      "cap_ff": 64.56246,
+      "limit_ff": 60.5011,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 9818,
+      "driver": "$abc$78665$blif$78665$6209",
+      "cap_ff": 132.37286999999986,
+      "limit_ff": 60.5011,
+      "buffer": "BUF_X4"
+    },
+    {
+      "bit": 9823,
+      "driver": "$abc$78665$blif$78665$6211",
+      "cap_ff": 110.5618049999999,
+      "limit_ff": 60.5011,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 9826,
+      "driver": "$abc$78665$blif$78665$6212",
+      "cap_ff": 110.5618049999999,
+      "limit_ff": 60.5011,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 9829,
+      "driver": "$abc$78665$blif$78665$6213",
+      "cap_ff": 110.5618049999999,
+      "limit_ff": 60.5011,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 9844,
+      "driver": "$abc$78665$blif$78665$6218",
+      "cap_ff": 74.38689000000001,
+      "limit_ff": 60.5011,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 9847,
+      "driver": "$abc$78665$blif$78665$6219",
+      "cap_ff": 88.52934000000002,
+      "limit_ff": 60.5011,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 9851,
+      "driver": "$abc$78665$blif$78665$6220",
+      "cap_ff": 106.57860000000004,
+      "limit_ff": 60.5011,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 9854,
+      "driver": "$abc$78665$blif$78665$6221",
+      "cap_ff": 120.828255,
+      "limit_ff": 60.5011,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 9857,
+      "driver": "$abc$78665$blif$78665$6222",
+      "cap_ff": 120.71460000000002,
+      "limit_ff": 60.5011,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 9860,
+      "driver": "$abc$78665$blif$78665$6223",
+      "cap_ff": 120.87125999999996,
+      "limit_ff": 60.5011,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 9862,
+      "driver": "$abc$78665$blif$78665$6224",
+      "cap_ff": 106.57860000000002,
+      "limit_ff": 60.5011,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 9865,
+      "driver": "$abc$78665$blif$78665$6225",
+      "cap_ff": 108.18717000000007,
+      "limit_ff": 60.5011,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 10243,
+      "driver": "$abc$78665$blif$78665$6544",
+      "cap_ff": 16.166791,
+      "limit_ff": 16.0217,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 13364,
+      "driver": "$flatten\\adder.$abc$78668$blif$78668$1235",
+      "cap_ff": 11.652533,
+      "limit_ff": 11.4822,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 18524,
+      "driver": "$flatten\\lanes[10].plus.$abc$78668$blif$78668$1235",
+      "cap_ff": 11.652533,
+      "limit_ff": 11.4822,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 23684,
+      "driver": "$flatten\\lanes[11].plus.$abc$78668$blif$78668$1235",
+      "cap_ff": 11.652533,
+      "limit_ff": 11.4822,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 28844,
+      "driver": "$flatten\\lanes[12].plus.$abc$78668$blif$78668$1235",
+      "cap_ff": 11.652533,
+      "limit_ff": 11.4822,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 34004,
+      "driver": "$flatten\\lanes[13].plus.$abc$78668$blif$78668$1235",
+      "cap_ff": 11.652533,
+      "limit_ff": 11.4822,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 39164,
+      "driver": "$flatten\\lanes[14].plus.$abc$78668$blif$78668$1235",
+      "cap_ff": 11.652533,
+      "limit_ff": 11.4822,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 44324,
+      "driver": "$flatten\\lanes[15].plus.$abc$78668$blif$78668$1235",
+      "cap_ff": 11.652533,
+      "limit_ff": 11.4822,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 49484,
+      "driver": "$flatten\\lanes[1].plus.$abc$78668$blif$78668$1235",
+      "cap_ff": 11.652533,
+      "limit_ff": 11.4822,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 54644,
+      "driver": "$flatten\\lanes[2].plus.$abc$78668$blif$78668$1235",
+      "cap_ff": 11.652533,
+      "limit_ff": 11.4822,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 59804,
+      "driver": "$flatten\\lanes[3].plus.$abc$78668$blif$78668$1235",
+      "cap_ff": 11.652533,
+      "limit_ff": 11.4822,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 64964,
+      "driver": "$flatten\\lanes[4].plus.$abc$78668$blif$78668$1235",
+      "cap_ff": 11.652533,
+      "limit_ff": 11.4822,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 70124,
+      "driver": "$flatten\\lanes[5].plus.$abc$78668$blif$78668$1235",
+      "cap_ff": 11.652533,
+      "limit_ff": 11.4822,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 75284,
+      "driver": "$flatten\\lanes[6].plus.$abc$78668$blif$78668$1235",
+      "cap_ff": 11.652533,
+      "limit_ff": 11.4822,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 80444,
+      "driver": "$flatten\\lanes[7].plus.$abc$78668$blif$78668$1235",
+      "cap_ff": 11.652533,
+      "limit_ff": 11.4822,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 85604,
+      "driver": "$flatten\\lanes[8].plus.$abc$78668$blif$78668$1235",
+      "cap_ff": 11.652533,
+      "limit_ff": 11.4822,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 90764,
+      "driver": "$flatten\\lanes[9].plus.$abc$78668$blif$78668$1235",
+      "cap_ff": 11.652533,
+      "limit_ff": 11.4822,
+      "buffer": "BUF_X2"
+    }
+  ],
+  "buffered": {
+    "top": "attention_pe",
+    "cells": 100767,
+    "registers": 2453,
+    "outputs": 613,
+    "load_ff": 5.0,
+    "slew_ps": 30.0,
+    "paths": {
+      "register_to_register": {
+        "delay_ns": 4.137590620983011,
+        "clock_q_ns": 0.08812916932096657,
+        "logic_ns": 4.018995506840257,
+        "setup_ns": 0.030465944821787147,
+        "launch": "$auto$ff.cc:337:slice$22518.Q",
+        "endpoint": "$auto$ff.cc:337:slice$22871.D",
+        "edge": "rise",
+        "gates": 83,
+        "clipped_stages": 0
+      },
+      "register_to_output": {
+        "delay_ns": 0.20787349393238239,
+        "clock_q_ns": 0.0941811686395605,
+        "logic_ns": 0.11369232529282189,
+        "setup_ns": 0,
+        "launch": "$auto$ff.cc:337:slice$22525.Q",
+        "endpoint": "uv_ready[0]",
+        "edge": "rise",
+        "gates": 3,
+        "clipped_stages": 0
+      },
+      "input_to_register": {
+        "delay_ns": 3.0285083490555507,
+        "clock_q_ns": 0,
+        "logic_ns": 3.000728071013734,
+        "setup_ns": 0.02778027804181648,
+        "launch": "q[9]",
+        "endpoint": "$auto$ff.cc:337:slice$24288.D",
+        "edge": "rise",
+        "gates": 69,
+        "clipped_stages": 0
+      },
+      "input_to_output": {
+        "delay_ns": 0.1916291788205171,
+        "clock_q_ns": 0,
+        "logic_ns": 0.1916291788205171,
+        "setup_ns": 0,
+        "launch": "reset[0]",
+        "endpoint": "done_valid[0]",
+        "edge": "rise",
+        "gates": 4,
+        "clipped_stages": 0
+      }
+    },
+    "covered_endpoints": {
+      "input_to_register": 1643,
+      "register_to_register": 2453,
+      "register_to_output": 613,
+      "input_to_output": 4
+    },
+    "counts": {
+      "lookups": 1761662,
+      "clipped_lookups": 0,
+      "max_cap_exceeded": 0,
+      "unsupported": 0
+    },
+    "capacitance_violations": []
+  }
+}

@@ -1,0 +1,2 @@
+width,block,stdcells,registers,macro_count,buffers,logic_um2,sram_um2,area_um2,period_ns,max_path_ns,stdcell_clips,ram_slew_clamps,reg_to_output,input_to_output,ram_to_output,reg_to_reg,input_to_reg,ram_to_reg,reg_to_ram,input_to_ram
+8,0,58090,2097,4,7,73321.57,9141.28,82462.85,4.225145190684174,4.225145190684174,0,512,1.5391822724908462,0.2154335004650771,0.43405718136107757,4.225145190684174,3.7373260031145747,3.8499914014149317,1.8052530716087622,0.5732166028474647

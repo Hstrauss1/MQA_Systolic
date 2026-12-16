@@ -1,0 +1,4 @@
+stage,complete,area_um2,routed,drvs,setup_ns,hold_ns,internal_w,switching_w,leakage_w,total_w,unconstrained,design,commit,run,job_url,artifact,conclusion
+init,0,na,na,na,na,na,na,na,na,na,na,banked,2233408751d222621637205272c6b8573b986611,49860101503,https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49860101503/job/153642388766,17027663565,failure
+init,0,na,na,na,na,na,na,na,na,na,na,gated_overlap,2233408751d222621637205272c6b8573b986611,49860101503,https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49860101503/job/153642388633,17030096355,failure
+init,0,na,na,na,na,na,na,na,na,na,na,gated_rolling,2233408751d222621637205272c6b8573b986611,49860101503,https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49860101503/job/153642388692,17030230542,failure

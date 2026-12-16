@@ -1,5 +1,29 @@
 # KV-Stationary MQA Accelerator
 
+**[Research report — Filling the causal triangle with alternating key streams](CLUSTERED_ATTENTION.md)**
+
+[Mobile inference and prior work](experimental/mobile-inference.md) · [RTL](experimental/compact.md) · [28,185 requests](experimental/cluster-pipeline.md) · [Power](experimental/power-frontier.md) · [ASIC results](experimental/native-results.md)
+
+The alternating schedule reaches the arithmetic work bound for lengths divisible by twice the column count. Four-column RTL takes 4,170 clocks versus 4,301 for aligned dual broadcast on a 16-token tile. The one-head direct-read implementation trails dual by 1.93% under the smaller gate-replay power ceiling.
+
+At 32 heads the eight-lane model projects 3.6356 versus 3.7062 ms per causal prefill layer across 28,185 Azure prompt lengths. The 1.94% throughput advantage at a 120 W ceiling falls to 0.16% at 90 W. These numbers rely on projected hardware budgets. The [one-head physical runs](experimental/native-results.md) use a different size, activity model and clock.
+
+**Earlier studies** · [Cached attention and the original 5.6% gap](experimental/implementation.md) · [Physical flow](experimental/asic-flow.md) · [SRAM clock gating](experimental/sram-gates.md) · [Direct reads](experimental/direct.md)
+
+**[Implementation study and full speedup tables](experimental/system-study.md)** · [Production lengths](experimental/real-workloads.md) · [SantaCoder CPU and RTL replay](experimental/activations.md) · [FPGA place and route](experimental/fpga.md) · [Blockwise correction with SRAM](experimental/combined-map.md)
+
+Across 28,185 Azure prompt lengths, the four-lane SRAM model projects 16.79× over dense materialized attention, 9.35× over causal unfused attention and 1.18× over serial tiled attention. Cached eight-lane tiling projects 5.6% lower latency than the fastest linked array. These are attention-only model estimates. The routed experiments cover individual PEs and isolated broadcasts.
+
+**Earlier experiments** · [Connected multi-head RTL and projected latency](experimental/linked.md) · [Long-context accuracy failures](experimental/long-numerics.md) · [Cell-internal power](experimental/internal-power.md) · [Wider PEs versus more columns](experimental/width.md)
+
+Including register storage, a 580 mm² logic budget fits 187 four-lane or 141 eight-lane columns. The fast-interface model favors eight lanes at 512 tokens and four lanes at 8,192. Bursty service can reverse close comparisons. Large arrays are projections. Connected RTL was exercised up to four heads by four columns.
+
+[Floating-point PE, mapped area and timing](experimental/pe-results.md) and [time-varying memory contention](experimental/contention.md). The first-transfer policy lost 1.12% in aggregate against a static choice per hardware, length and period. The serial PE is much slower than the earlier array assumptions.
+
+[Adaptive prefill scheduler and RTL reproduction](experimental/adaptive.md). The earlier 8.97% saving applies to bandwidth varying between jobs and staying constant within each job.
+
+> **Experimental update, December 2026.** See the [prefill and decode experiments](experimental/README.md) for the current evaluation and rerun instructions. The original course write-up below and its figures describe earlier assumptions. In particular, the 2.3% overhead is specific to one flat decode schedule. The quadratic throughput and equal-silicon claims are unsupported. The updated causal sweep skips future tiles on the reference side, corrects KV service and reports live state separately. It no longer reproduces the original headline ratios.
+
 **Course:** CSEN 318 — High-Performance Computer Architecture, SCU Spring 2026  
 **Author:** Hudson Strauss
 

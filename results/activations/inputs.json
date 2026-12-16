@@ -1,0 +1,14 @@
+{
+  "source": "https://huggingface.co/bigcode/gpt_bigcode-santacoder/resolve/291931872cae83498cf984b16319f47f5e9e7a07/",
+  "sha256": {
+    "config.json": "567c4837dd779a2e313a09de2304156516e8d19213b1f227f06045eafcae4136",
+    "header.bin": "577811cd5679dc3b92e75459db82d3b732d896eba4fdea521044ddbe01d717d4",
+    "tokenizer.json": "ae12bb8202bf603f0938d4016358964e0ef41d89f4c7358cebc2aaab55306d93",
+    "transformer.h.0.attn.c_attn.bias.f16": "060cfa38e356c478cb306b15fa852fa7fb8e677a1395c2356f9c5ecae64a686b",
+    "transformer.h.0.attn.c_attn.weight.f16": "f5a4b12f143bd9db652339fb82a2c4322a39ce8f8c122254d53b9c07cd9ad5f2",
+    "transformer.h.0.ln_1.bias.f16": "12f9f0977deb5811d5f67d323773df734d01663a3874722912fe49544dfd17f8",
+    "transformer.h.0.ln_1.weight.f16": "f5b021c6cb6ce59998e08c3207af3b9a6a51809fbbe37cd16518b88c3c1b0e7f",
+    "transformer.wpe.weight.f16": "72ef9f5b5eaacc97fe2b1b87cc8e5a21599b4eaade5fcdef4ed9358b401eae31",
+    "transformer.wte.weight.f16": "03c98015fa5875050b87cde69a14b7132d226f2d6affb3e44c31b11a61106227"
+  }
+}

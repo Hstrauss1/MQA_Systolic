@@ -1,0 +1,2 @@
+design,raw_area_um2,buffers,cells,registers,area_um2,raw_ns,period_ns,reciprocal_mhz,logic_depth,over_cap,path_clips,lookup_clips,register_to_register,register_to_output,input_to_register,input_to_output
+kv8,34352.304,0,15108,4096,34352.304,0.17760006348288376,0.17760006348288376,5630.628617969921,1,0,0,0,0.17760006348288376,0.3090981549203313,0.349192602440363,0.3421920152247022

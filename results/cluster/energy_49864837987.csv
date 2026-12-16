@@ -1,0 +1,2 @@
+netlist,area_um2,cycles,gates,reads,writes,leakage_w,baseline_w,reuse_w,ungated_baseline_w,ungated_reuse_w,design,commit,run,job_url,artifact,conclusion
+357322677eae2ac4b4793f359cf4dd39712c9f313e5efa1481255d41d8265665,301661.936,4170,50,21376,14080,0.008051978,0.036623399,0.03728945,0.057460737,0.058126788,gated_compact_swap,9934e96e85e26a2742b704fc74a34042d5c12246,49864837987,https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49864837987/job/153659238041,17032706581,in_progress

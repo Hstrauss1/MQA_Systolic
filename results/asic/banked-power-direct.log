@@ -1,0 +1,358 @@
+EDA_BOOT
+v2.0-17598-ga008522d8 
+ASIC_START banked banked_array 840 power
+[INFO ODB-0227] LEF file: results/asic/platform/lef/NangateOpenCellLibrary.tech.lef, created 22 layers, 27 vias
+[INFO ODB-0227] LEF file: results/asic/platform/lef/NangateOpenCellLibrary.macro.mod.lef, created 135 library cells
+[INFO ODB-0227] LEF file: results/asic/platform/lef/fakeram45_32x64.lef, created 1 library cells
+ASIC_INSTANCES 71650 BANKS 7
+EDA_ALIVE 67.77 MemAvailable: 1829936 kB
+EDA_ALIVE 127.98 MemAvailable: 1805360 kB
+Warning: There are 448 unconstrained endpoints.
+ASIC_EARLY_TIMING unplaced_no_wire
+worst slack 1.5925
+worst slack 0.0173
+ASIC_STAGE banked load
+[WARNING IFP-0028] Core area lower left (10.000, 10.000) snapped to (10.070, 11.200).
+[INFO IFP-0001] Added 599 rows of 4420 site FreePDK45_38x28_10R_NP_162NW_34O.
+ASIC_BANK 0 50.0 84.0 MY column\[0\].store.lane_group\[0\].ks
+[INFO MPL-0035] Macro column\[0\].store.lane_group\[0\].ks placed. Bounding box (50.000um, 84.035um), (86.860um, 146.035um). Orientation MY
+ASIC_BANK 1 772.0 119.0 R0 column\[0\].store.lane_group\[0\].vs
+[INFO MPL-0035] Macro column\[0\].store.lane_group\[0\].vs placed. Bounding box (772.000um, 119.035um), (808.860um, 181.035um). Orientation R0
+ASIC_BANK 2 50.0 294.0 MY column\[1\].store.lane_group\[0\].ks
+[INFO MPL-0035] Macro column\[1\].store.lane_group\[0\].ks placed. Bounding box (50.000um, 294.035um), (86.860um, 356.035um). Orientation MY
+ASIC_BANK 3 772.0 399.0 R0 column\[1\].store.lane_group\[0\].vs
+[INFO MPL-0035] Macro column\[1\].store.lane_group\[0\].vs placed. Bounding box (772.000um, 399.035um), (808.860um, 461.035um). Orientation R0
+ASIC_BANK 4 50.0 504.0 MY row\[0\].cell_block\[1\].lane_group.buf_slot.macro_slot.store.bank\[0\].mem
+[INFO MPL-0035] Macro row\[0\].cell_block\[1\].lane_group.buf_slot.macro_slot.store.bank\[0\].mem placed. Bounding box (50.000um, 504.035um), (86.860um, 566.035um). Orientation MY
+ASIC_BANK 5 772.0 679.0 R0 row\[0\].cell_block\[1\].lane_group.buf_slot.macro_slot.store.bank\[1\].mem
+[INFO MPL-0035] Macro row\[0\].cell_block\[1\].lane_group.buf_slot.macro_slot.store.bank\[1\].mem placed. Bounding box (772.000um, 679.035um), (808.860um, 741.035um). Orientation R0
+ASIC_BANK 6 50.0 714.0 MY row\[0\].cell_block\[1\].lane_group.buf_slot.macro_slot.store.bank\[2\].mem
+[INFO MPL-0035] Macro row\[0\].cell_block\[1\].lane_group.buf_slot.macro_slot.store.bank\[2\].mem placed. Bounding box (50.000um, 714.035um), (86.860um, 776.035um). Orientation MY
+[INFO ODB-0303] The initial 599 rows (2647580 sites) were cut with 7 shapes for a total of 935 rows (2575004 sites).
+[INFO TAP-0004] Inserted 1198 endcaps.
+[INFO TAP-0005] Inserted 1834 tapcells.
+EDA_ALIVE 188.17 MemAvailable: 1782660 kB
+[INFO PDN-0001] Inserting grid: grid
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - column\[0\].store.lane_group\[0\].ks
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - column\[0\].store.lane_group\[0\].vs
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - column\[1\].store.lane_group\[0\].ks
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - column\[1\].store.lane_group\[0\].vs
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - row\[0\].cell_block\[1\].lane_group.buf_slot.macro_slot.store.bank\[0\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - row\[0\].cell_block\[1\].lane_group.buf_slot.macro_slot.store.bank\[1\].mem
+[INFO PDN-0001] Inserting grid: CORE_macro_grid_1 - row\[0\].cell_block\[1\].lane_group.buf_slot.macro_slot.store.bank\[2\].mem
+[ 1359.423324] watchdog: BUG: soft lockup - CPU#0 stuck for 1069s! [openroad:440]
+EDA_ALIVE 1360.20 MemAvailable: 1774052 kB
+[WARNING PDN-0110] No via inserted between metal4 and metal7 at (795.8300, 463.3050) - (796.3100, 463.9000) on VSS
+ASIC_STAGE banked floorplan
+Found 7 macro blocks.
+Using 2 tracks default min distance between IO pins.
+[INFO PPL-0007] Random pin placement.
+[INFO GPL-0002] DBU: 2000
+[INFO GPL-0003] SiteSize: (  0.190  1.400 ) um
+[INFO GPL-0004] CoreBBox: ( 10.070 11.200 ) ( 849.870 849.800 ) um
+[INFO GPL-0006] NumInstances:             76005
+[INFO GPL-0007] NumPlaceInstances:        71643
+[INFO GPL-0008] NumFixedInstances:         3711
+[INFO GPL-0009] NumDummyInstances:          651
+[INFO GPL-0010] NumNets:                  76124
+[INFO GPL-0011] NumPins:                 246003
+[INFO GPL-0012] DieBBox:  (  0.000  0.000 ) ( 860.000 860.000 ) um
+[INFO GPL-0013] CoreBBox: ( 10.070 11.200 ) ( 849.870 849.800 ) um
+[INFO GPL-0016] CoreArea:            704256.280 um^2
+[INFO GPL-0017] NonPlaceInstsArea:    20290.480 um^2
+[INFO GPL-0018] PlaceInstsArea:       94851.344 um^2
+[INFO GPL-0019] Util:                    13.868 %
+[INFO GPL-0020] StdInstsArea:         94851.344 um^2
+[INFO GPL-0021] MacroInstsArea:           0.000 um^2
+[InitialPlace]  Iter: 1 CG residual: 0.00175750 HPWL: 3521870330
+[InitialPlace]  Iter: 2 CG residual: 0.00004867 HPWL: 2275982756
+[InitialPlace]  Iter: 3 CG residual: 0.00004709 HPWL: 2268339221
+EDA_ALIVE 1420.29 MemAvailable: 1752052 kB
+[InitialPlace]  Iter: 4 CG residual: 0.00003611 HPWL: 2266738473
+[InitialPlace]  Iter: 5 CG residual: 0.00005977 HPWL: 2263316542
+[InitialPlace]  Iter: 6 CG residual: 0.00004103 HPWL: 2261383355
+[InitialPlace]  Iter: 7 CG residual: 0.00004561 HPWL: 2258326473
+[InitialPlace]  Iter: 8 CG residual: 0.00003852 HPWL: 2256757204
+[InitialPlace]  Iter: 9 CG residual: 0.00004437 HPWL: 2253989933
+[InitialPlace]  Iter: 10 CG residual: 0.00003657 HPWL: 2252665843
+EDA_ALIVE 1480.41 MemAvailable: 1729992 kB
+[InitialPlace]  Iter: 11 CG residual: 0.00004306 HPWL: 2250053404
+[InitialPlace]  Iter: 12 CG residual: 0.00003995 HPWL: 2249289885
+[InitialPlace]  Iter: 13 CG residual: 0.00003793 HPWL: 2247065025
+[InitialPlace]  Iter: 14 CG residual: 0.00003340 HPWL: 2246324926
+[InitialPlace]  Iter: 15 CG residual: 0.00004221 HPWL: 2244278986
+[InitialPlace]  Iter: 16 CG residual: 0.00003041 HPWL: 2244334792
+[InitialPlace]  Iter: 17 CG residual: 0.00003238 HPWL: 2242392649
+EDA_ALIVE 1540.53 MemAvailable: 1743736 kB
+[InitialPlace]  Iter: 18 CG residual: 0.00002926 HPWL: 2242371981
+[InitialPlace]  Iter: 19 CG residual: 0.00003323 HPWL: 2240620020
+[InitialPlace]  Iter: 20 CG residual: 0.00002857 HPWL: 2240850925
+[INFO GPL-0031] FillerInit:NumGCells:    314230
+[INFO GPL-0032] FillerInit:NumGNets:      76124
+[INFO GPL-0033] FillerInit:NumGPins:     246003
+[INFO GPL-0023] TargetDensity:            0.560
+[INFO GPL-0024] AvrgPlaceInstArea:        1.324 um^2
+[INFO GPL-0025] IdealBinArea:             2.364 um^2
+[INFO GPL-0026] IdealBinCnt:             297885
+[INFO GPL-0027] TotalBinArea:        704256.280 um^2
+[INFO GPL-0028] BinCnt:       512    512
+[INFO GPL-0029] BinSize: (  1.641  1.638 )
+[INFO GPL-0030] NumBins: 262144
+[NesterovSolve] Iter:    1 overflow: 0.990 HPWL: 1970108691
+EDA_ALIVE 1600.60 MemAvailable: 1603964 kB
+[NesterovSolve] Iter:   10 overflow: 0.950 HPWL: 2072900159
+EDA_ALIVE 1660.70 MemAvailable: 1579156 kB
+[NesterovSolve] Iter:   20 overflow: 0.924 HPWL: 2089757794
+[NesterovSolve] Iter:   30 overflow: 0.913 HPWL: 2110111164
+EDA_ALIVE 1720.79 MemAvailable: 1581192 kB
+[NesterovSolve] Iter:   40 overflow: 0.910 HPWL: 2129174317
+[NesterovSolve] Iter:   50 overflow: 0.909 HPWL: 2127786288
+EDA_ALIVE 1780.84 MemAvailable: 1580984 kB
+[NesterovSolve] Iter:   60 overflow: 0.910 HPWL: 2120396777
+[NesterovSolve] Iter:   70 overflow: 0.909 HPWL: 2116259225
+[NesterovSolve] Iter:   80 overflow: 0.909 HPWL: 2117309922
+EDA_ALIVE 1840.91 MemAvailable: 1582400 kB
+[NesterovSolve] Iter:   90 overflow: 0.909 HPWL: 2120161404
+[NesterovSolve] Iter:  100 overflow: 0.909 HPWL: 2122656599
+EDA_ALIVE 1900.98 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  110 overflow: 0.909 HPWL: 2124499661
+[NesterovSolve] Iter:  120 overflow: 0.909 HPWL: 2125836576
+EDA_ALIVE 1961.07 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  130 overflow: 0.908 HPWL: 2126581204
+EDA_ALIVE 2021.23 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  140 overflow: 0.908 HPWL: 2126922961
+EDA_ALIVE 2081.51 MemAvailable: 1573148 kB
+EDA_ALIVE 2141.74 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  150 overflow: 0.908 HPWL: 2127860750
+EDA_ALIVE 2201.96 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  160 overflow: 0.907 HPWL: 2129867706
+EDA_ALIVE 2262.14 MemAvailable: 1573148 kB
+EDA_ALIVE 2322.33 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  170 overflow: 0.906 HPWL: 2133753289
+EDA_ALIVE 2382.51 MemAvailable: 1573148 kB
+[ 4439.415024] watchdog: BUG: soft lockup - CPU#0 stuck for 1903s! [openroad:440]
+EDA_ALIVE 4439.70 MemAvailable: 1573148 kB
+[31987.557017] watchdog: BUG: soft lockup - CPU#0 stuck for 25655s! [openroad:440]
+EDA_ALIVE 31987.58 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  180 overflow: 0.904 HPWL: 2141390459
+[76102.676260] watchdog: BUG: soft lockup - CPU#0 stuck for 41054s! [openroad:440]
+EDA_ALIVE 76102.71 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  190 overflow: 0.902 HPWL: 2156362190
+[NesterovSolve] Iter:  200 overflow: 0.898 HPWL: 2182550434
+EDA_ALIVE 76162.75 MemAvailable: 1573148 kB
+EDA_ALIVE 76222.82 MemAvailable: 1573148 kB
+EDA_ALIVE 76283.03 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  210 overflow: 0.890 HPWL: 2224760706
+EDA_ALIVE 76343.26 MemAvailable: 1573148 kB
+EDA_ALIVE 76403.42 MemAvailable: 1573148 kB
+EDA_ALIVE 76463.58 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  220 overflow: 0.878 HPWL: 2294759401
+EDA_ALIVE 76523.79 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  230 overflow: 0.859 HPWL: 2418256991
+EDA_ALIVE 76584.10 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  240 overflow: 0.835 HPWL: 2574993303
+EDA_ALIVE 76644.28 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  250 overflow: 0.810 HPWL: 2670690301
+[NesterovSolve] Iter:  260 overflow: 0.785 HPWL: 2689507188
+EDA_ALIVE 76704.35 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  270 overflow: 0.756 HPWL: 2697230025
+EDA_ALIVE 76764.44 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  280 overflow: 0.719 HPWL: 2876848646
+EDA_ALIVE 76824.50 MemAvailable: 1573148 kB
+EDA_ALIVE 76884.66 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  290 overflow: 0.687 HPWL: 2991362335
+EDA_ALIVE 76944.76 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  300 overflow: 0.653 HPWL: 2932444903
+EDA_ALIVE 77004.79 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  310 overflow: 0.616 HPWL: 3043347064
+[NesterovSolve] Iter:  320 overflow: 0.585 HPWL: 2919930673
+EDA_ALIVE 77064.90 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  330 overflow: 0.538 HPWL: 3056078769
+[NesterovSolve] Iter:  340 overflow: 0.503 HPWL: 3015459724
+EDA_ALIVE 77124.93 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  350 overflow: 0.464 HPWL: 2957740527
+[NesterovSolve] Iter:  360 overflow: 0.423 HPWL: 2952525744
+EDA_ALIVE 77184.98 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  370 overflow: 0.385 HPWL: 2951609872
+[NesterovSolve] Iter:  380 overflow: 0.348 HPWL: 2942794901
+EDA_ALIVE 77245.11 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  390 overflow: 0.320 HPWL: 2938368737
+[NesterovSolve] Iter:  400 overflow: 0.292 HPWL: 2937557011
+[NesterovSolve] Iter:  410 overflow: 0.265 HPWL: 2936482744
+EDA_ALIVE 77305.14 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  420 overflow: 0.239 HPWL: 2936226077
+EDA_ALIVE 77365.18 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  430 overflow: 0.217 HPWL: 2937995970
+[NesterovSolve] Iter:  440 overflow: 0.194 HPWL: 2942205222
+EDA_ALIVE 77425.22 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  450 overflow: 0.174 HPWL: 2945426422
+[NesterovSolve] Iter:  460 overflow: 0.155 HPWL: 2948898263
+EDA_ALIVE 77485.32 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  470 overflow: 0.137 HPWL: 2952817203
+[NesterovSolve] Iter:  480 overflow: 0.121 HPWL: 2950534260
+EDA_ALIVE 77545.38 MemAvailable: 1573148 kB
+[NesterovSolve] Iter:  490 overflow: 0.109 HPWL: 2935173197
+[NesterovSolve] Finished with Overflow: 0.099067
+EDA_ALIVE 77605.42 MemAvailable: 1671964 kB
+EDA_ALIVE 77665.47 MemAvailable: 1655580 kB
+[INFO RSZ-0058] Using max wire length 591um.
+EDA_ALIVE 77725.54 MemAvailable: 1590360 kB
+EDA_ALIVE 77785.58 MemAvailable: 1590360 kB
+EDA_ALIVE 77845.70 MemAvailable: 1573976 kB
+EDA_ALIVE 77905.75 MemAvailable: 1533016 kB
+EDA_ALIVE 77965.83 MemAvailable: 1516632 kB
+EDA_ALIVE 78025.88 MemAvailable: 1516632 kB
+EDA_ALIVE 78085.97 MemAvailable: 1516632 kB
+EDA_ALIVE 78146.06 MemAvailable: 1516632 kB
+EDA_ALIVE 78206.14 MemAvailable: 1512536 kB
+EDA_ALIVE 78266.19 MemAvailable: 1512536 kB
+[INFO RSZ-0036] Found 45 capacitance violations.
+[INFO RSZ-0037] Found 567 long wires.
+[INFO RSZ-0038] Inserted 644 buffers in 594 nets.
+[INFO RSZ-0039] Resized 25636 instances.
+[INFO RSZ-0042] Inserted 448 tie LOGIC1_X1 instances.
+Placement Analysis
+---------------------------------
+total displacement      76272.7 u
+average displacement        1.0 u
+max displacement           15.3 u
+original HPWL         1476311.6 u
+legalized HPWL        1546047.2 u
+delta HPWL                    5 %
+
+Design area 140775 u^2 20% utilization.
+EDA_ALIVE 78326.67 MemAvailable: 1117148 kB
+EDA_ALIVE 78386.72 MemAvailable: 1113556 kB
+ASIC_EARLY_TIMING placed_ideal_clock
+EDA_ALIVE 78446.79 MemAvailable: 1112712 kB
+EDA_ALIVE 78506.84 MemAvailable: 1115180 kB
+EDA_ALIVE 78566.99 MemAvailable: 1114232 kB
+EDA_ALIVE 78627.06 MemAvailable: 1114188 kB
+worst slack 1.1989
+worst slack 0.0279
+ASIC_STAGE banked place
+[INFO CTS-0050] Root buffer is BUF_X4.
+[INFO CTS-0051] Sink buffer is BUF_X4.
+[INFO CTS-0052] The following clock buffers will be used for CTS:
+                    BUF_X4
+[INFO CTS-0049] Characterization buffer is BUF_X4.
+[INFO CTS-0007] Net "clk" found for clock "core".
+[INFO CTS-0010]  Clock net "clk" has 3552 sinks.
+[INFO CTS-0008] TritonCTS found 1 clock nets.
+[INFO CTS-0097] Characterization used 1 buffer(s) types.
+[INFO CTS-0200] 0 placement blockages have been identified.
+[INFO CTS-0201] 7 placed hard macros will be treated like blockages.
+[INFO CTS-0027] Generating H-Tree topology for net clk.
+[INFO CTS-0028]  Total number of sinks: 3552.
+[INFO CTS-0029]  Sinks will be clustered in groups of up to 20 and with maximum cluster diameter of 100.0 um.
+[INFO CTS-0030]  Number of static layers: 0.
+[INFO CTS-0020]  Wire segment unit: 14000  dbu (7 um).
+[INFO CTS-0204] A clustering solution was found from clustering size of 30 and clustering diameter of 100.
+[INFO CTS-0205] Better solution may be possible if either -sink_clustering_size, -sink_clustering_max_diameter, or both options are omitted to enable automatic clustering.
+[INFO CTS-0019]  Total number of sinks after clustering: 131.
+[INFO CTS-0024]  Normalized sink region: [(13.2248, 21.9054), (110.291, 106.599)].
+[INFO CTS-0025]     Width:  97.0659.
+[INFO CTS-0026]     Height: 84.6937.
+ Level 1
+    Direction: Horizontal
+    Sinks per sub-region: 66
+    Sub-region size: 48.5329 X 84.6937
+[INFO CTS-0034]     Segment length (rounded): 24.
+ Level 2
+    Direction: Vertical
+    Sinks per sub-region: 33
+    Sub-region size: 48.5329 X 42.3469
+[INFO CTS-0034]     Segment length (rounded): 22.
+ Level 3
+    Direction: Horizontal
+    Sinks per sub-region: 17
+    Sub-region size: 24.2665 X 42.3469
+[INFO CTS-0034]     Segment length (rounded): 12.
+ Level 4
+    Direction: Vertical
+    Sinks per sub-region: 9
+    Sub-region size: 24.2665 X 21.1734
+[INFO CTS-0034]     Segment length (rounded): 10.
+[INFO CTS-0032]  Stop criterion found. Max number of sinks is 15.
+[INFO CTS-0035]  Number of sinks covered: 131.
+[INFO CTS-0018]     Created 156 clock buffers.
+[INFO CTS-0012]     Minimum number of buffers in the clock path: 4.
+[INFO CTS-0013]     Maximum number of buffers in the clock path: 5.
+[INFO CTS-0015]     Created 156 clock nets.
+[INFO CTS-0016]     Fanout distribution for the current clock = 3:1, 4:1, 6:7, 7:1, 8:1, 9:4, 10:3, 11:4, 12:3, 13:1, 14:1, 19:1, 21:1, 22:1, 25:1, 27:1, 28:1, 30:110..
+[INFO CTS-0017]     Max level of the clock tree: 4.
+[INFO CTS-0098] Clock net "clk"
+[INFO CTS-0099]  Sinks 3661
+[INFO CTS-0100]  Leaf buffers 127
+[INFO CTS-0101]  Average sink wire length 1184.83 um
+[INFO CTS-0102]  Path depth 4 - 5
+[INFO CTS-0207]  Leaf load cells 109
+EDA_ALIVE 78687.14 MemAvailable: 1052748 kB
+EDA_ALIVE 78747.19 MemAvailable: 1052748 kB
+EDA_ALIVE 78807.29 MemAvailable: 1052748 kB
+[INFO RSZ-0058] Using max wire length 591um.
+[INFO RSZ-0047] Found 1 long wires.
+[INFO RSZ-0048] Inserted 1 buffers in 1 nets.
+EDA_ALIVE 78867.34 MemAvailable: 918728 kB
+Placement Analysis
+---------------------------------
+total displacement        887.0 u
+average displacement        0.0 u
+max displacement            6.5 u
+original HPWL         1560088.5 u
+legalized HPWL        1560603.6 u
+delta HPWL                    0 %
+
+EDA_ALIVE 78927.41 MemAvailable: 918728 kB
+ASIC_EARLY_TIMING cts_before_repair
+EDA_ALIVE 78987.46 MemAvailable: 918728 kB
+EDA_ALIVE 79047.50 MemAvailable: 918728 kB
+EDA_ALIVE 79107.59 MemAvailable: 918728 kB
+EDA_ALIVE 79167.70 MemAvailable: 918728 kB
+worst slack 1.2081
+worst slack -0.3064
+EDA_ALIVE 79227.75 MemAvailable: 918728 kB
+[INFO RSZ-0098] No setup violations found
+[INFO RSZ-0046] Found 1097 endpoints with hold violations.
+EDA_ALIVE 79287.81 MemAvailable: 918728 kB
+EDA_ALIVE 79347.84 MemAvailable: 918728 kB
+EDA_ALIVE 79407.90 MemAvailable: 918728 kB
+EDA_ALIVE 79468.06 MemAvailable: 918728 kB
+EDA_ALIVE 79528.15 MemAvailable: 918728 kB
+EDA_ALIVE 79588.40 MemAvailable: 918728 kB
+EDA_ALIVE 79648.62 MemAvailable: 918728 kB
+EDA_ALIVE 79708.90 MemAvailable: 918728 kB
+EDA_ALIVE 79769.15 MemAvailable: 918728 kB
+EDA_ALIVE 79829.34 MemAvailable: 918728 kB
+EDA_ALIVE 79889.45 MemAvailable: 918728 kB
+EDA_ALIVE 79949.76 MemAvailable: 918728 kB
+EDA_ALIVE 80009.93 MemAvailable: 918728 kB
+EDA_ALIVE 80070.06 MemAvailable: 918728 kB
+EDA_ALIVE 80130.22 MemAvailable: 918728 kB
+EDA_ALIVE 80190.40 MemAvailable: 918728 kB
+EDA_ALIVE 80250.46 MemAvailable: 918728 kB
+EDA_ALIVE 80310.50 MemAvailable: 918728 kB
+EDA_ALIVE 80370.65 MemAvailable: 918728 kB
+EDA_ALIVE 80430.78 MemAvailable: 918728 kB
+EDA_ALIVE 80490.93 MemAvailable: 918728 kB
+EDA_ALIVE 80551.06 MemAvailable: 918728 kB
+EDA_ALIVE 80611.20 MemAvailable: 918728 kB
+EDA_ALIVE 80671.36 MemAvailable: 918728 kB
+EDA_ALIVE 80731.51 MemAvailable: 918728 kB
+EDA_ALIVE 80791.67 MemAvailable: 918728 kB
+EDA_ALIVE 80851.86 MemAvailable: 918728 kB
+EDA_ALIVE 80912.04 MemAvailable: 918728 kB
+EDA_ALIVE 80972.22 MemAvailable: 918728 kB
+EDA_ALIVE 81032.37 MemAvailable: 918728 kB
+EDA_ALIVE 81092.60 MemAvailable: 918728 kB
+EDA_ALIVE 81152.82 MemAvailable: 918728 kB
+EDA_ALIVE 81213.02 MemAvailable: 918728 kB
+EDA_ALIVE 81273.27 MemAvailable: 918728 kB
+EDA_ALIVE 81333.44 MemAvailable: 918728 kB
+EDA_ALIVE 81393.57 MemAvailable: 918728 kB
+EDA_ALIVE 81453.66 MemAvailable: 918728 kB
+EDA_ALIVE 81513.71 MemAvailable: 918728 kB
+EDA_ALIVE 81573.83 MemAvailable: 918728 kB
+EDA_ALIVE 81633.86 MemAvailable: 918728 kB
+EDA_ALIVE 81693.89 MemAvailable: 918728 kB
+EDA_ALIVE 81754.03 MemAvailable: 918728 kB

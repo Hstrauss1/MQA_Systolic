@@ -1,0 +1,3 @@
+design,state,last_completed_stage,achieved_stop,route_flag,drvs,last_timing_report,setup_ok,hold_ok,log
+gated_rolling,local run retired,floorplan,0,,,unplaced_no_wire,1,1,gated_rolling-power-match.log
+gated_direct,superseded by Linux run,,,,,,,,gated_direct-power-match.log

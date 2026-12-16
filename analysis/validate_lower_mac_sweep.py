@@ -1,4 +1,3 @@
-import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 """Full lower-MAC SCALE-Sim sweep matching full_results.csv parameter space.
 
 Validates the analytical lower-MAC bound (ceil(Q_T * d / lmc)) against
@@ -26,6 +25,8 @@ import tempfile
 from pathlib import Path
 from typing import Dict, List, Optional
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 from scalesim.scale_config import scale_config as ScaleConfig
 from scalesim.topology_utils import topologies as Topo
 from scalesim.layout_utils import layouts as Layout
@@ -42,7 +43,7 @@ EXP_LATENCY  = 4
 SRAM_KB    = 4 * 1024
 SCALESIM_BW = 100_000  # infinite DRAM for SCALE-Sim (isolate compute)
 
-OUTPUT_CSV = Path("../results/data/validate_lower_mac_sweep.csv")
+OUTPUT_CSV = ROOT / "results/data/validate_lower_mac_sweep.csv"
 
 
 # ── SCALE-Sim helpers ─────────────────────────────────────────────────────────
@@ -147,6 +148,7 @@ def _run_config(cfg: Dict) -> Dict:
         bytes_per_element=2,
         memory_bandwidth_bytes_per_cycle=BW_ANALYTIC,
         pe_mac_width=PE_MAC_WIDTH, lower_mac_count=lmc,
+        merge_extensions=merge_n,
         exp_latency_cycles=EXP_LATENCY,
         query_tokens=Q_T,
     )
@@ -181,14 +183,15 @@ def _run_config(cfg: Dict) -> Dict:
         'ss_mac_cycles':   ss_cycles,
         'delta_pct':       round(delta_pct, 1),
         'drain_frac':      round((ss_cycles - analytical) / ss_cycles, 3) if ss_cycles else 0,
-        'mapping_eff_pct': round(ss['mapping_eff'] * 100, 1),
+        'mapping_eff_pct': round(ss['mapping_eff'], 1),
         # full pipeline context
         'pipeline_cycles': pipeline_cycles,
         'baseline_cycles': baseline_cycles,
         'mac_frac_analytic': round(mac_frac_analytic, 3),
         'mac_frac_ss':       round(mac_frac_ss,       3),
-        # corrected pipeline: replace analytical MAC with SCALE-Sim MAC
-        'corrected_pipeline': pipeline_cycles - analytical + ss_cycles,
+        # Residual sensitivity only. GEMM measurements do not verify the state chain.
+        'corrected_pipeline': max(kv['compute_cycles'] - analytical + ss_cycles,
+                                  kv['memory_service_cycles']) + kv['total_merge_cycles'],
     }
 
 
@@ -219,6 +222,7 @@ def _print_section(rows: List[Dict], title: str) -> None:
 
 
 def main() -> None:
+    OUTPUT_CSV.parent.mkdir(parents=True, exist_ok=True)
     configs = _build_configs()
     print(f"Running {len(configs)} SCALE-Sim configs...", flush=True)
 

@@ -1,0 +1,13 @@
+{
+  "python": "3.12.10",
+  "cpu": "ARM64",
+  "system": "Windows",
+  "numpy": "2.5.1",
+  "tokenizers": "0.23.3",
+  "threads_requested": 1,
+  "tile": 128,
+  "repeat": 9,
+  "warmup": 1,
+  "seed": 8947,
+  "blas": []
+}

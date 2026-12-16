@@ -1,0 +1,5 @@
+design,source,updated_utc,top,core_side_um,stop_requested,last_completed_stage,achieved_stop,route_flag,drvs,last_timing_report,hold_ok,setup_ok,last_power_report,watchdog_count,final_log_line
+banked,banked-power-direct.log,2026-12-16T17:49:01+00:00,banked_array,840,power,place,0,,,cts_before_repair,0,1,,4,EDA_ALIVE 81754.03 MemAvailable: 918728 kB
+cached,cached-power.log,2026-12-16T17:25:15+00:00,cached_array,840,power,place,0,,,cts_before_repair,0,1,cts_before_repair,4,[INFO RSZ-0046] Found 1611 endpoints with hold violations.
+linked,linked-power.log,2026-12-16T17:38:23+00:00,linked_array,840,power,place,0,,,placed_ideal_clock,1,1,placed_ideal_clock,4,delta HPWL                    0 %
+probe,probe-power.log,2026-12-15T19:01:43+00:00,flow_probe,168,power,power,1,1,0,routed_spef,0,1,routed_spef,0,[  383.799708] reboot: Power down

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="442" viewBox="0 0 1120 442">
+<title>SRAM attention latency and sensitivity to KV broadcasting</title>
+<desc>Cached tiling has the lowest projected pooled mean. Adding 5.22 exposed cycles per key erases its lead.</desc>
+<rect width="1120" height="442" fill="white"/>
+<g font-family="Segoe UI, Arial, sans-serif">
+<text x="32" y="37" font-size="25" font-weight="700" fill="#142c3b" text-anchor="start">Does the linked array beat tiled attention?</text>
+<text x="32" y="65" font-size="16" font-weight="400" fill="#435b6d" text-anchor="start">Causal prefill  /  28,185 Azure requests  /  modeled SRAM arrays  /  5 ns clock  /  512 B per cycle</text>
+<path d="M32,82 L1084,82" stroke="#d8e1e8" stroke-width="1" />
+<text x="32" y="115" font-size="19" font-weight="600" fill="#142c3b" text-anchor="start">Mean latency per request (ms)</text>
+<path d="M158,140 L179,140" stroke="#007969" stroke-width="8" />
+<text x="187" y="145" font-size="14" font-weight="400" fill="#142c3b" text-anchor="start">4 lanes</text>
+<path d="M277,140 L298,140" stroke="#3255a4" stroke-width="8" />
+<text x="306" y="145" font-size="14" font-weight="400" fill="#142c3b" text-anchor="start">8 lanes</text>
+<path d="M157,165 L157,357" stroke="#d8e1e8" stroke-width="1" />
+<text x="157" y="378" font-size="13" font-weight="400" fill="#435b6d" text-anchor="middle">0</text>
+<path d="M243,165 L243,357" stroke="#d8e1e8" stroke-width="1" />
+<text x="243" y="378" font-size="13" font-weight="400" fill="#435b6d" text-anchor="middle">2</text>
+<path d="M329,165 L329,357" stroke="#d8e1e8" stroke-width="1" />
+<text x="329" y="378" font-size="13" font-weight="400" fill="#435b6d" text-anchor="middle">4</text>
+<path d="M415,165 L415,357" stroke="#d8e1e8" stroke-width="1" />
+<text x="415" y="378" font-size="13" font-weight="400" fill="#435b6d" text-anchor="middle">6</text>
+<path d="M501,165 L501,357" stroke="#d8e1e8" stroke-width="1" />
+<text x="501" y="378" font-size="13" font-weight="400" fill="#435b6d" text-anchor="middle">8</text>
+<text x="32" y="202" font-size="16" font-weight="400" fill="#142c3b" text-anchor="start">Serial tiled</text>
+<path d="M157,185 L433.89847428543555,185" stroke="#007969" stroke-width="16" />
+<text x="439.89847428543555" y="190" font-size="14" font-weight="600" fill="#142c3b" text-anchor="start">6.44</text>
+<path d="M157,208 L422.9344522245876,208" stroke="#3255a4" stroke-width="16" />
+<text x="428.9344522245876" y="213" font-size="14" font-weight="600" fill="#142c3b" text-anchor="start">6.18</text>
+<text x="32" y="266" font-size="16" font-weight="400" fill="#142c3b" text-anchor="start">Linked</text>
+<path d="M157,249 L390.9943558486784,249" stroke="#007969" stroke-width="16" />
+<text x="396.9943558486784" y="254" font-size="14" font-weight="600" fill="#142c3b" text-anchor="start">5.44</text>
+<path d="M157,272 L443.9133276803264,272" stroke="#3255a4" stroke-width="16" />
+<text x="449.9133276803264" y="277" font-size="14" font-weight="600" fill="#142c3b" text-anchor="start">6.67</text>
+<text x="32" y="330" font-size="16" font-weight="400" fill="#142c3b" text-anchor="start">Cached tiled</text>
+<path d="M157,313 L380.697020533085,313" stroke="#007969" stroke-width="16" />
+<text x="386.697020533085" y="318" font-size="14" font-weight="600" fill="#142c3b" text-anchor="start">5.20</text>
+<path d="M157,336 L377.88609546744726,336" stroke="#3255a4" stroke-width="16" />
+<text x="383.88609546744726" y="341" font-size="14" font-weight="600" fill="#142c3b" text-anchor="start">5.14</text>
+<path d="M550,102 L550,382" stroke="#d8e1e8" stroke-width="1" />
+<text x="580" y="115" font-size="19" font-weight="600" fill="#142c3b" text-anchor="start">Extra broadcast stalls needed for a tie</text>
+<text x="580" y="143" font-size="15" font-weight="400" fill="#435b6d" text-anchor="start">Cached 8-lane time / linked 4-lane time</text>
+<path d="M647,358.0 L1037,358.0" stroke="#d8e1e8" stroke-width="1" />
+<text x="636" y="363.0" font-size="13" font-weight="400" fill="#435b6d" text-anchor="end">0.90×</text>
+<path d="M647,311.00000000000006 L1037,311.00000000000006" stroke="#d8e1e8" stroke-width="1" />
+<text x="636" y="316.00000000000006" font-size="13" font-weight="400" fill="#435b6d" text-anchor="end">0.95×</text>
+<path d="M647,264.0 L1037,264.0" stroke="#142c3b" stroke-width="1.5" />
+<text x="636" y="269.0" font-size="13" font-weight="400" fill="#435b6d" text-anchor="end">1.00×</text>
+<path d="M647,216.99999999999997 L1037,216.99999999999997" stroke="#d8e1e8" stroke-width="1" />
+<text x="636" y="221.99999999999997" font-size="13" font-weight="400" fill="#435b6d" text-anchor="end">1.05×</text>
+<path d="M647,169.99999999999994 L1037,169.99999999999994" stroke="#d8e1e8" stroke-width="1" />
+<text x="636" y="174.99999999999994" font-size="13" font-weight="400" fill="#435b6d" text-anchor="end">1.10×</text>
+<text x="647" y="378" font-size="13" font-weight="400" fill="#435b6d" text-anchor="middle">0</text>
+<text x="725" y="378" font-size="13" font-weight="400" fill="#435b6d" text-anchor="middle">2</text>
+<text x="803" y="378" font-size="13" font-weight="400" fill="#435b6d" text-anchor="middle">4</text>
+<text x="881" y="378" font-size="13" font-weight="400" fill="#435b6d" text-anchor="middle">6</text>
+<text x="959" y="378" font-size="13" font-weight="400" fill="#435b6d" text-anchor="middle">8</text>
+<text x="1037" y="378" font-size="13" font-weight="400" fill="#435b6d" text-anchor="middle">10</text>
+<path d="M647,298.9904652026976 L1037,191.31020381794198" stroke="#ad540b" stroke-width="3" />
+<circle cx="773.7296462096439" cy="264.0" r="5" fill="#ad540b"/>
+<text x="768.7296462096439" y="253.0" font-size="13" font-weight="700" fill="#ad540b" text-anchor="end">3.25</text>
+<text x="1044" y="195.31020381794198" font-size="13" font-weight="600" fill="#ad540b" text-anchor="start">Code</text>
+<path d="M647,316.65838448823797 L1037,215.7771786059965" stroke="#007969" stroke-width="3" />
+<circle cx="850.5737952457205" cy="264.0" r="5" fill="#007969"/>
+<text x="845.5737952457205" y="253.0" font-size="13" font-weight="700" fill="#007969" text-anchor="end">5.22</text>
+<text x="1044" y="219.7771786059965" font-size="13" font-weight="600" fill="#007969" text-anchor="start">Pooled</text>
+<path d="M647,337.7368253877293 L1037,244.96712869148436" stroke="#3255a4" stroke-width="3" />
+<circle cx="956.9865896444009" cy="264.0" r="5" fill="#3255a4"/>
+<text x="951.9865896444009" y="253.0" font-size="13" font-weight="700" fill="#3255a4" text-anchor="end">7.95</text>
+<text x="1044" y="248.96712869148436" font-size="13" font-weight="600" fill="#3255a4" text-anchor="start">Chat</text>
+<text x="842" y="406" font-size="15" font-weight="400" fill="#435b6d" text-anchor="middle">Exposed cycles per key</text>
+<text x="32" y="406" font-size="15" font-weight="400" fill="#435b6d" text-anchor="start">Lower latency is better.</text>
+</g></svg>

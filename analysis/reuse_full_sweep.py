@@ -8,18 +8,12 @@ Sweeps over all combinations of:
     passes            P   ∈ {1, 2, 4, 8, 16}
 mode = causal prefill (query_tokens = T).
 
-The DRAM floor scales as 1/BW; compute scales as 1/lmc.  The compute/memory
-balance point therefore moves as lmc_balance ≈ BW/128 (lmc=4 @512, 8 @1024,
-16 @2048).  Below balance the design is DRAM-bound and extra lmc is wasted
-silicon (per-MAC efficiency halves per doubling); at/above balance per-MAC
-efficiency is lmc-invariant and lmc only buys lower wall-clock latency.
+Classify compute and DRAM limits per pass. State stays on chip in this
+projection; report the storage and possible spill volume separately.
+Flash cycles use the archived dense 64x64 tile cost with future tiles skipped.
+This comparison excludes softmax service and is not a measured GPU speedup.
 
-Compute model = interpretation B (wavefront fill): every column owns a dedicated
-lower MAC + stationary K, so a single packet's per-column dot products compute in
-parallel; the d-cycle dot-product latency is paid once and the pipeline advances
-one step per effective_stagger.  Under B essentially all prefill is DRAM-bound.
-
-Silicon normalisation (per user's "lower MACs only" choice):
+Lower-MAC normalisation only, not total silicon:
     kv_phys_macs    = pe_count × lmc          (pe_count = H·T/P, merge-invariant)
     flash_phys_macs = 64×64 = 4096            (FlashAttention, 1 MAC/PE)
     speedup_per_mac = (flash_cycles / kv_cycles) / (kv_phys_macs / flash_phys_macs)
@@ -29,7 +23,7 @@ Outputs → reuse_full_sweep.csv  + a printed T=8192 summary.
 
 from __future__ import annotations
 import csv
-import math
+from pathlib import Path
 
 from kv_reuse_model import kv_stationary_metrics
 
@@ -43,13 +37,16 @@ P_values  = [1, 2, 4, 8, 16]
 BW_values = [512, 1024, 2048]                       # B/cyc  (~0.5 / 1 / 2 TB/s @1GHz)
 CONFIGS   = [(n, lmc) for n in (0, 3) for lmc in (1, 2, 4, 8, 16)]   # (merge_n, lmc)
 
-# ── FlashAttention baseline cycles (per T) from the validated CSV ─────────────
-# Flash baseline is compute-bound (SCALE-Sim infinite-BW), so it is BW-invariant.
+# The simulated tile timings are independent of the archived KV timing model.
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / 'results/data/reuse_full_sweep.csv'
 flash_cycles: dict[int, float] = {}
-with open("../old_dwell_model/prefill_full_results.csv") as f:
+with (ROOT / "old_dwell_model/prefill_full_results.csv").open() as f:
     for r in csv.DictReader(f):
         if r["arch"] == "kv_stat_n0_lmc1":
-            flash_cycles[int(r["T"])] = float(r["flash_total_cycles"])
+            t = int(r["T"])
+            blocks = (t + 63) // 64
+            flash_cycles[t] = (int(r["ss_qk_tile"]) + int(r["ss_av_tile"])) * blocks * (blocks+1) // 2
 
 
 def run(T: int, P: int, n: int, lmc: int, BW: int) -> dict:
@@ -84,6 +81,8 @@ for BW in BW_values:
                 mac_ratio = phys_macs / FLASH_PHYS_MACS
                 raw_spd   = flash_cycles[T] / kv_cycles
                 comp, mem = m["causal_compute_total"], m["causal_memory_total"]
+                limits = {("mem" if b >= a else "compute") for a,b in zip(
+                    m["compute_cycles_per_pass"], m["memory_cycles_per_pass"])}
                 rows.append({
                     "BW": BW,
                     "merge_n": n, "lmc": lmc, "T": T, "P": P,
@@ -94,7 +93,10 @@ for BW in BW_values:
                     "kv_cycles": int(kv_cycles),
                     "compute_cycles": comp,
                     "memory_cycles": mem,
-                    "bound": "mem" if mem >= comp else "compute",
+                    "bound": next(iter(limits)) if len(limits) == 1 else "mixed",
+                    "peak_carry_bytes": m["peak_carry_bytes"],
+                    "spill_read_write_bytes": m["spill_read_write_bytes"],
+                    "dram_bytes": m["total_dram_bytes"],
                     "flash_cycles": int(flash_cycles[T]),
                     "raw_speedup": round(raw_spd, 2),
                     "mac_ratio": round(mac_ratio, 1),
@@ -102,7 +104,8 @@ for BW in BW_values:
                     "sram_mb": round(m["sram_bytes"] / 1e6, 2),
                 })
 
-with open("../results/data/reuse_full_sweep.csv", "w", newline="") as f:
+OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+with OUTPUT.open("w", newline="") as f:
     w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
     w.writeheader()
     w.writerows(rows)
@@ -114,10 +117,11 @@ print(f"Wrote reuse_full_sweep.csv  ({len(rows)} rows: "
 def cell(BW, n, lmc, P):
     r = next(r for r in rows if r["BW"] == BW and r["merge_n"] == n
              and r["lmc"] == lmc and r["T"] == 8192 and r["P"] == P)
-    return f"{r['speedup_per_mac']:.3f}{r['bound'][0]}"
+    tag = "x" if r["bound"] == "mixed" else r["bound"][0]
+    return f"{r['speedup_per_mac']:.3f}{tag}"
 
 for BW in BW_values:
-    print(f"speedup_per_mac @ T=8192, BW={BW}   (c=compute-bound, m=mem-bound)")
+    print(f"causal relative throughput per lower MAC @ T=8192, BW={BW} (c=compute, m=mem, x=mixed)")
     print(f"{'config':>12} " + " ".join(f"P={P:<7}" for P in P_values))
     for n, lmc in CONFIGS:
         print(f"  n={n} lmc={lmc:<3} " + " ".join(f"{cell(BW,n,lmc,P):<9}" for P in P_values))

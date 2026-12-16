@@ -1,0 +1,2 @@
+stage,complete,area_um2,routed,drvs,setup_ns,hold_ns,internal_w,switching_w,leakage_w,total_w,unconstrained,design,commit,run,job_url,artifact,conclusion
+init,0,na,na,na,na,na,na,na,na,na,na,gated_compact_swap,9f0a1cda6f696bd27034014082527536bc8a7017,49861816407,https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49861816407/job/153648526296,17030527809,failure

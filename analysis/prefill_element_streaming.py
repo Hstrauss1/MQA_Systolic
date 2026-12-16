@@ -1,4 +1,3 @@
-import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 """Corrected KV-stationary cycle model: element-streaming architecture.
 
 Previous model (WRONG):
@@ -35,10 +34,13 @@ from __future__ import annotations
 
 import csv
 import math
+import sys
 import tempfile
 from pathlib import Path
 from typing import Dict, List, Tuple
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 from scalesim.scale_config import scale_config as ScaleConfig
 from scalesim.topology_utils import topologies as Topo
 from scalesim.layout_utils import layouts as Layout
@@ -54,7 +56,7 @@ SRAM_KB      = 4 * 1024
 SCALESIM_BW  = 100_000
 FLASH_TILE   = 64
 
-OUTPUT_CSV = Path("../results/data/prefill_element_streaming.csv")
+OUTPUT_CSV = ROOT / "results/data/prefill_element_streaming.csv"
 
 
 # ── SCALE-Sim ─────────────────────────────────────────────────────────────────
@@ -180,6 +182,7 @@ def flash_row(T: int, ss_qk: int, ss_av: int) -> Dict:
 # ── Main ──────────────────────────────────────────────────────────────────────
 
 def main() -> None:
+    OUTPUT_CSV.parent.mkdir(parents=True, exist_ok=True)
     T_VALUES   = [128, 512, 1024, 2048, 4096, 8192]
     KV_CONFIGS: List[Tuple[int, int]] = [(0,1), (0,16), (3,1), (3,16)]
 

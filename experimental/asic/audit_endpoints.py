@@ -16,28 +16,35 @@ def need(ok,label):
         raise ValueError(label)
 
 
-def audit(case):
+def audit(case,native=None):
     gated=case.startswith('gated_')
     suffix='-power-direct.log' if case=='banked' else '-power.log'
     if gated:
         suffix='-power-match.log'
-    log=(BASE/(case+suffix)).read_text(encoding='utf8',errors='replace')
+    if native is None:
+        log=(BASE/(case+suffix)).read_text(encoding='utf8',errors='replace')
     src=BASE/f'{case}.v'
     v=src.read_text(encoding='utf8')
     digest=hashlib.sha256(src.read_bytes()).hexdigest()
-    if gated:
+    if native is not None and native.get('netlist'):
+        need(native['netlist']==digest,'mapped gate hash mismatch')
+    elif gated:
         with (BASE/'gated_banks.csv').open() as f:
             hashes={r['gated_sha256'] for r in csv.DictReader(f) if 'gated_'+r['design']==case}
         need(hashes=={digest},'gated netlist digest differs')
     else:
         manifest=json.loads((BASE/f'{case}_map.json').read_text())
         need(digest==manifest['netlist'],'netlist digest differs')
-    need('ga008522d8' in log and log.count('ASIC_START ')==1,'expected one pinned OpenROAD run')
-    warnings=re.findall(r'There are (\d+) unconstrained endpoints',log)
-    need(len(warnings)==1,'expected a single check_setup report')
-    reported=int(warnings[0])
-    counts=re.search(r'ASIC_INSTANCES (\d+) BANKS (\d+)',log)
-    banks=int(counts[2])
+    if native is None:
+        need('ga008522d8' in log and log.count('ASIC_START ')==1,'expected one pinned OpenROAD run')
+        warnings=re.findall(r'There are (\d+) unconstrained endpoints',log)
+        need(len(warnings)==1,'expected a single check_setup report')
+        reported=int(warnings[0])
+        counts=re.search(r'ASIC_INSTANCES (\d+) BANKS (\d+)',log)
+        banks=int(counts[2])
+    else:
+        banks=v.count('  fakeram45_32x64 ')
+        reported=native.get('reported')
     lib=(BASE/'platform/lib/fakeram45_32x64.lib').read_text()
     mask_desc=lib.split('bus(w_mask_in)',1)[1]
     need('setup_rising' in mask_desc and 'related_pin' in mask_desc,'RAM mask missing setup arc')
@@ -51,7 +58,8 @@ def audit(case):
     need(len(high)==64*banks,'tie-high count')
     expected_low={f'out_index[{i}]' for i in range(5,16)} if case=='cached' else set()
     if gated:
-        expected_low={f'{p}[{i}]' for p in ('out_index','q_index') for i in range(3,16)}
+        first=4 if case in ('gated_dual16','gated_compact','gated_compact_swap','gated_compact_direct') else 3
+        expected_low={f'{p}[{i}]' for p in ('out_index','q_index') for i in range(first,16)}
         need(re.search(r'(?m)^  output \[15:0\] q_index;',v),'missing q_index')
     need(set(low)==expected_low,'unexpected tie-low connection')
     if low:
@@ -82,7 +90,9 @@ def audit(case):
     need(seen==set(high),'unmatched tie-high driver')
     for net,inst in low.items():
         rows.append(dict(design=case,endpoint=net,value=0,tie_cell=inst,net=net))
-    need(len({r['endpoint'] for r in rows})==len(rows)==reported,'warning count mismatch')
+    need(len({r['endpoint'] for r in rows})==len(rows),'repeated endpoint')
+    if native is None:
+        need(len(rows)==reported,'warning count mismatch')
     dffs=len(re.findall(r'(?m)^  DFF_X\d+ ',v))
     if gated:
         need(len(clocks)==banks==v.count('CLKGATE_X1 mqa_gate_icg'),'wrong gate count')
@@ -90,13 +100,43 @@ def audit(case):
     need(dffs+len(clocks)==v.count('.CK(clk)')>0,'DFF off primary clock')
     summary=dict(design=case,opensta_revision=STA_REV,netlist_sha256=digest,
                  reported_unconstrained=reported,mask_bit_ties=len(high),
-                 output_ties=len(low),unexplained=reported-len(rows),
+                 output_ties=len(low),unexplained=None if reported is None else reported-len(rows),
                  direct_clock_dffs=dffs,direct_clock_macros=banks-len(clocks),gated_macros=len(clocks))
+    if native is not None:
+        from physical_netlist import strip_dead_aliases
+        physical,unused=strip_dead_aliases(v)
+        summary.update(removed_unused_assignments=unused,
+                       physical_sha256=hashlib.sha256(physical.encode()).hexdigest())
     print(summary)
     return summary,rows
 
 
+def native_table():
+    from native_inputs import CASES
+    import sys
+    sys.path.insert(0,str(HERE.parents[1]/'analysis'))
+    from cluster_comparison import collect
+    energy,physical=collect()
+    rows=[]
+    for name in CASES:
+        if name.startswith('gated_h4_'):
+            continue
+        netlist=energy.get(name,{}).get('netlist')
+        count=physical.get(name,{}).get('unconstrained')
+        reported=int(count) if count and count!='na' else None
+        summary,_=audit(name,dict(netlist=netlist,reported=reported))
+        rows.append(summary)
+    with (BASE.parent/'cluster/native_endpoints.csv').open('w',encoding='utf8',newline='') as f:
+        w=csv.DictWriter(f,fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+
+
 if __name__=='__main__':
+    import sys
+    if sys.argv[1:]==['--native']:
+        native_table()
+        sys.exit(0)
     cases=['linked','cached']
     direct=BASE/'banked-power-direct.log'
     if direct.exists() and 'ASIC_EARLY_TIMING' in direct.read_text(encoding='utf8',errors='replace'):

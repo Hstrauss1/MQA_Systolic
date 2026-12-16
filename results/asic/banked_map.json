@@ -1,0 +1,21 @@
+{
+  "top": "banked_array",
+  "script": "read_liberty -lib -ignore_miss_func results/asic/platform/lib/NangateOpenCellLibrary_typical.lib; read_verilog experimental/rtl/fp32_math.v experimental/rtl/fp32_exp.v experimental/rtl/fp32_exp_pipe.v experimental/rtl/attention_pe.v experimental/rtl/sram_blackbox.v experimental/rtl/payload_sram.v experimental/rtl/linked_pe.v experimental/rtl/stationary_kv_sram.v results/asic/banked_array.v; chparam -set W 4 -set H 1 -set C 2 -set SRAM 1 banked_array; synth -top banked_array -flatten -noabc; dfflibmap -liberty results/asic/platform/lib/NangateOpenCellLibrary_typical.lib; abc -nocleanup -liberty results/asic/platform/lib/NangateOpenCellLibrary_typical.lib -constr experimental/rtl/map.constr; clean; check -assert; hilomap -hicell LOGIC1_X1 Z -locell LOGIC0_X1 Z; clean; stat -liberty results/asic/platform/lib/NangateOpenCellLibrary_typical.lib; write_verilog -noattr -noexpr -nohex -nodec results/asic/banked.v",
+  "inputs": {
+    "experimental/rtl/fp32_math.v": "cde2c1607737ca213bf8e1ad3812b87322e4633f54e87ab491b3271c1a2c51db",
+    "experimental/rtl/fp32_exp.v": "0aa54ce70dbda0aca135071de5d602a03e2095670287e4315f0843bbdd5f6046",
+    "experimental/rtl/fp32_exp_pipe.v": "4cf739879ab4541c59aa0e37b48bb5612cc57196d98820922c514d07631275ae",
+    "experimental/rtl/attention_pe.v": "47f79c1edcd29cffaef199bc40a2b33dd09767c20d7fc030152a0916cfcc30c8",
+    "experimental/rtl/sram_blackbox.v": "342ca84c0e080b864ab00aa6144ef646d3504c0477219113f4f3ef5bf62c9f6f",
+    "experimental/rtl/payload_sram.v": "018a84f6a40c108b8b62c915036fa516afdd6dc42eaae229930643ebdeeedde7",
+    "experimental/rtl/linked_pe.v": "2566e1d4835c4fb04638f1e4f531dca4b2f7d0eedb5b7d1446a88e09c4e6489d",
+    "experimental/rtl/stationary_kv_sram.v": "b25f07f5cde75c8971fdb8eca78f55b167ee11b5c834d8c260c938e4a10cfa5c",
+    "results/asic/banked_array.v": "75ec104003c0dcdd7a41f9e877862927eff70d20fde2a7fe16b2637d7c63f719",
+    "results/asic/platform/lib/NangateOpenCellLibrary_typical.lib": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+    "experimental/rtl/map.constr": "8709f17887f7a05414b02b12d36555a500e939f7554634e9ec8401515fe6fa49"
+  },
+  "logic_um2": 94851.344,
+  "macros": 7,
+  "area_um2": 110848.584,
+  "netlist": "fb49919fc07b5d50cf4287cf3381409e13dd513d39fe965fbdf258f370ab9fe0"
+}

@@ -1,0 +1,244 @@
+{
+  "raw": {
+    "top": "attention_pe",
+    "cells": 21984,
+    "registers": 876,
+    "outputs": 165,
+    "load_ff": 5.0,
+    "slew_ps": 30.0,
+    "paths": {
+      "register_to_register": {
+        "delay_ns": 4.2150909293158305,
+        "clock_q_ns": 0.08812916932096657,
+        "logic_ns": 4.09643206831465,
+        "setup_ns": 0.03052969168021374,
+        "launch": "$auto$ff.cc:337:slice$17587.Q",
+        "endpoint": "$auto$ff.cc:337:slice$17525.D",
+        "edge": "fall",
+        "gates": 81,
+        "clipped_stages": 1
+      },
+      "register_to_output": {
+        "delay_ns": 0.36683173233331384,
+        "clock_q_ns": 0.07088488270917948,
+        "logic_ns": 0.29594684962413437,
+        "setup_ns": 0,
+        "launch": "$auto$ff.cc:337:slice$52029.QN",
+        "endpoint": "uv_ready[0]",
+        "edge": "fall",
+        "gates": 5,
+        "clipped_stages": 0
+      },
+      "input_to_register": {
+        "delay_ns": 3.0959786793379536,
+        "clock_q_ns": 0,
+        "logic_ns": 3.0682090332061414,
+        "setup_ns": 0.027769646131812428,
+        "launch": "q[25]",
+        "endpoint": "$auto$ff.cc:337:slice$18230.D",
+        "edge": "rise",
+        "gates": 68,
+        "clipped_stages": 0
+      },
+      "input_to_output": {
+        "delay_ns": 0.13229888748244223,
+        "clock_q_ns": 0,
+        "logic_ns": 0.13229888748244223,
+        "setup_ns": 0,
+        "launch": "reset[0]",
+        "endpoint": "qk_ready[0]",
+        "edge": "rise",
+        "gates": 4,
+        "clipped_stages": 0
+      }
+    },
+    "covered_endpoints": {
+      "register_to_register": 876,
+      "input_to_register": 514,
+      "register_to_output": 165,
+      "input_to_output": 4
+    },
+    "counts": {
+      "lookups": 347912,
+      "clipped_lookups": 296,
+      "max_cap_exceeded": 8,
+      "unsupported": 0,
+      "load_high": 296
+    },
+    "capacitance_violations": [
+      {
+        "driver": "$abc$54499$blif$54499$1537.ZN",
+        "net": 1408,
+        "load_ff": 13.194786000000002,
+        "limit_ff": 10.4713
+      },
+      {
+        "driver": "$abc$54499$blif$54499$1678.ZN",
+        "net": 1599,
+        "load_ff": 10.939022,
+        "limit_ff": 10.4713
+      },
+      {
+        "driver": "$abc$54499$blif$54499$2024.ZN",
+        "net": 2095,
+        "load_ff": 12.998861000000002,
+        "limit_ff": 10.4713
+      },
+      {
+        "driver": "$abc$54499$blif$54499$2234.ZN",
+        "net": 2346,
+        "load_ff": 15.793236000000002,
+        "limit_ff": 10.4713
+      },
+      {
+        "driver": "$abc$54499$blif$54499$2434.ZN",
+        "net": 2599,
+        "load_ff": 14.895111000000002,
+        "limit_ff": 10.4713
+      },
+      {
+        "driver": "$abc$54499$blif$54499$506.ZN",
+        "net": 2337,
+        "load_ff": 13.991581,
+        "limit_ff": 10.4713
+      },
+      {
+        "driver": "$flatten\\lanes[1].plus.$abc$54501$blif$54501$1235.ZN",
+        "net": 9811,
+        "load_ff": 11.652533,
+        "limit_ff": 11.4822
+      },
+      {
+        "driver": "$flatten\\adder.$abc$54501$blif$54501$1235.ZN",
+        "net": 4651,
+        "load_ff": 11.652533,
+        "limit_ff": 11.4822
+      }
+    ]
+  },
+  "changes": [
+    {
+      "bit": 1408,
+      "driver": "$abc$54499$blif$54499$1537",
+      "cap_ff": 13.194786000000002,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 1599,
+      "driver": "$abc$54499$blif$54499$1678",
+      "cap_ff": 10.939022,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 2095,
+      "driver": "$abc$54499$blif$54499$2024",
+      "cap_ff": 12.998861000000002,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 2346,
+      "driver": "$abc$54499$blif$54499$2234",
+      "cap_ff": 15.793236000000002,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 2599,
+      "driver": "$abc$54499$blif$54499$2434",
+      "cap_ff": 14.895111000000002,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 2337,
+      "driver": "$abc$54499$blif$54499$506",
+      "cap_ff": 13.991581,
+      "limit_ff": 10.4713,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 4651,
+      "driver": "$flatten\\adder.$abc$54501$blif$54501$1235",
+      "cap_ff": 11.652533,
+      "limit_ff": 11.4822,
+      "buffer": "BUF_X2"
+    },
+    {
+      "bit": 9811,
+      "driver": "$flatten\\lanes[1].plus.$abc$54501$blif$54501$1235",
+      "cap_ff": 11.652533,
+      "limit_ff": 11.4822,
+      "buffer": "BUF_X2"
+    }
+  ],
+  "buffered": {
+    "top": "attention_pe",
+    "cells": 21992,
+    "registers": 876,
+    "outputs": 165,
+    "load_ff": 5.0,
+    "slew_ps": 30.0,
+    "paths": {
+      "register_to_register": {
+        "delay_ns": 4.177471849720327,
+        "clock_q_ns": 0.08812916932096657,
+        "logic_ns": 4.058876735577573,
+        "setup_ns": 0.030465944821787147,
+        "launch": "$auto$ff.cc:337:slice$17587.Q",
+        "endpoint": "$auto$ff.cc:337:slice$18071.D",
+        "edge": "rise",
+        "gates": 83,
+        "clipped_stages": 0
+      },
+      "register_to_output": {
+        "delay_ns": 0.36683173233331384,
+        "clock_q_ns": 0.07088488270917948,
+        "logic_ns": 0.29594684962413437,
+        "setup_ns": 0,
+        "launch": "$auto$ff.cc:337:slice$52029.QN",
+        "endpoint": "uv_ready[0]",
+        "edge": "fall",
+        "gates": 5,
+        "clipped_stages": 0
+      },
+      "input_to_register": {
+        "delay_ns": 3.0959786793379536,
+        "clock_q_ns": 0,
+        "logic_ns": 3.0682090332061414,
+        "setup_ns": 0.027769646131812428,
+        "launch": "q[25]",
+        "endpoint": "$auto$ff.cc:337:slice$18230.D",
+        "edge": "rise",
+        "gates": 68,
+        "clipped_stages": 0
+      },
+      "input_to_output": {
+        "delay_ns": 0.13229888748244223,
+        "clock_q_ns": 0,
+        "logic_ns": 0.13229888748244223,
+        "setup_ns": 0,
+        "launch": "reset[0]",
+        "endpoint": "qk_ready[0]",
+        "edge": "rise",
+        "gates": 4,
+        "clipped_stages": 0
+      }
+    },
+    "covered_endpoints": {
+      "register_to_register": 876,
+      "input_to_register": 514,
+      "register_to_output": 165,
+      "input_to_output": 4
+    },
+    "counts": {
+      "lookups": 347964,
+      "clipped_lookups": 0,
+      "max_cap_exceeded": 0,
+      "unsupported": 0
+    },
+    "capacitance_violations": []
+  }
+}

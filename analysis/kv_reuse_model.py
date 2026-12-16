@@ -1,35 +1,13 @@
-"""Multi-pass silicon re-use extension to the 2D KV-stationary MQA analytical model.
+"""Fixed-array multi-pass attention with ideal on-chip state retention.
 
-Extends kv_stationary_model.py with a num_passes parameter.  Instead of one pass
-over T columns, makes P passes over T/P columns using the same physical array.
+Distribute T KV entries over P balanced passes. Causal prefill drops completed
+queries after each pass. Every other workload scans all passes and emits its
+final outputs only in the last one. DRAM charges Q reads on every active pass,
+all distinct K/V entries once per sequence and one final write per query.
 
-After each pass, the partial softmax state (m, l, O) — a (d+2)-element vector —
-is saved and re-injected at the start of the next pass via a single merge PE.
-
-    total_cycles = P × single_pass_cycles(T/P) + (P-1) × reinject_cycles
-    reinject_cycles = 2·exp_latency + ceil(6·d / pe_mac_width)
-
-SRAM scales as 2 × (T/P) × d × bpe (K+V for the physical column count).
-PE count scales as array_rows × (T/P).
-
-Causal prefill (causal=True, query_tokens=T)
-────────────────────────────────────────────
-With a lower-triangular causal mask and P passes over C = T/P columns each, query
-token i attends to KV columns 0..i.  Pass k covers columns [(k-1)·C .. k·C - 1].
-
-  • Queries i < (k-1)·C  : entirely future columns → skip this pass (done already).
-  • Queries i ∈ [(k-1)·C, k·C - 1] : the "diagonal" — complete their final pass here.
-  • Queries i ≥ k·C      : full pass, carry state forward via reinject.
-
-Active query count in pass k: Q_k = T − (k−1)·C  (decreasing each pass).
-Queries that FINISH in pass k: C  (the diagonal slice — stream output immediately).
-
-Per-pass DRAM:
-  Q reads    = H · Q_k · d · bpe      (only active queries need Q vectors)
-  KV reads   = 2 · C · d · bpe        (always load this pass's slice)
-  Output     = H · C · d · bpe        (C queries write final O each pass)
-
-Total causal cycles = Σ_k max(compute_k, memory_k) + (P−1) · reinject_cycles
+The boundary delay is the original constant analytical assumption. Report
+required carry capacity and potential round-trip spill bytes separately. The
+latency estimate excludes spill service and assumes adequate local bandwidth.
 """
 
 from __future__ import annotations
@@ -37,7 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
-from typing import Dict, List, Sequence, Tuple
+from typing import Dict
 
 # ── Re-export unchanged helpers from the base model ──────────────────────────
 from kv_stationary_model import (
@@ -69,163 +47,113 @@ def kv_stationary_metrics(
     causal: bool = False,
     wavefront_fill: bool = True,
 ) -> Dict[str, object]:
-    """Wrapper for the 2D KV-stationary model with optional multi-pass re-use.
+    """Return metrics for the requested schedule.
 
-    num_passes == 1
-        Identical to the base model.  causal=True adds causal metrics but does
-        not change cycle count (single-pass causal is a hardware masking concern,
-        not a scheduling one).
-
-    num_passes > 1, causal=False  (non-causal / decode)
-        physical_cols = max(1, T // num_passes)
-        One pass is simulated (T = physical_cols, one tile, no internal tiling).
-        total_cycles_multipass = num_passes × single_pass_cycles + (num_passes−1) × reinject
-
-    num_passes > 1, causal=True  (causal prefill)
-        Per-pass computation with Q_k = T − (k−1)·C active queries.
-        Pipeline depth term (H + C − 1)·column_dwell is unchanged; stagger term
-        and DRAM both shrink as early queries complete and exit.
-        Outputs are streamed: C queries write final O after EACH pass (not just last).
-        total_cycles_causal = Σ_k max(compute_k, memory_k) + (num_passes−1) × reinject
+    Both legacy cycle aliases refer to this schedule. Call with causal=False
+    for the dense comparator. Aggregate counters span all passes. First-tile
+    latency and stage properties describe the first pass. For multi-pass
+    designs array_cols is an upper bound on the provisioned sub-array width.
+    The base model can internally tile an oversized pass at that width.
+    Such internal tiles retain Q and state locally. Carry metrics apply at
+    explicit pass boundaries only. Causal diagonal tiles cost full rectangles.
     """
-    reinject_cycles = 2 * exp_latency_cycles + math.ceil(6 * d / pe_mac_width)
+    if type(num_passes) is not int or not 1 <= num_passes <= T:
+        raise ValueError("num_passes must be an integer between 1 and T.")
+    if causal and query_tokens != T:
+        raise ValueError("causal=True requires full prefill (query_tokens=T).")
+    if head_parallelism < 1 or merge_extensions < 0:
+        raise ValueError("Invalid head_parallelism or merge_extensions.")
+    if generate_tokens < 0:
+        raise ValueError("generate_tokens must be nonnegative.")
 
-    if num_passes <= 1:
-        result = simulate_2d_kv_stationary_array(
-            H=H,
-            T=T,
-            d=d,
-            array_rows=array_rows,
-            array_cols=array_cols,
-            bytes_per_element=bytes_per_element,
-            memory_bandwidth_bytes_per_cycle=memory_bandwidth_bytes_per_cycle,
-            exp_latency_cycles=exp_latency_cycles,
-            pe_mac_width=pe_mac_width,
-            lower_mac_count=lower_mac_count,
-            batch_size=batch_size,
-            head_parallelism=head_parallelism,
-            merge_extensions=merge_extensions,
-            query_tokens=query_tokens,
-            generate_tokens=generate_tokens,
-            wavefront_fill=wavefront_fill,
-        )
-        result.update({
-            "num_passes": 1,
-            "physical_cols": T,                          # tokens this (only) pass
-            "sub_array_cols": array_cols,                # physical columns / sub-array
-            "merge_rows": 2 ** merge_extensions,
-            "reinject_cycles": reinject_cycles,
-            "total_cycles_multipass": result["total_cycles"],
-            "total_cycles_causal": result["total_cycles"],   # no benefit at P=1
-            "causal": causal,
-            "causal_cycles_per_pass": [result["total_cycles"]],
-            "causal_compute_per_pass": [result["compute_cycles"]],
-            "causal_memory_per_pass": [result["memory_service_cycles"]],
-            "causal_compute_total": result["compute_cycles"],
-            "causal_memory_total": result["memory_service_cycles"],
-            "pe_count": array_rows * array_cols,
-            "sram_bytes": 2 * array_cols * d * bytes_per_element,
-        })
-        return result
-
-    physical_cols = max(1, T // num_passes)
-    C = physical_cols
-
-    # ── Merge-extension geometry ──────────────────────────────────────────────
-    # merge_extensions=n splits each pass's C tokens across 2^n sub-arrays stacked
-    # in the row dimension (array_rows = H·2^n) so each sub-array spans only
-    # C/2^n columns.  This shortens the pipeline drain (∝ sub-array columns) at
-    # the cost of more rows — it does NOT change the total PE/MAC count:
-    #     pe_count = array_rows × sub_cols = (H·2^n) × (C/2^n) = H·C
-    # For n=0 (merge_rows=1) sub_cols == C and this reduces to the base case.
+    quotient, tail = divmod(T, num_passes)
+    lengths = [quotient + (k < tail) for k in range(num_passes)]
     merge_rows = 2 ** merge_extensions
-    sub_cols   = max(1, C // merge_rows)
+    partitions = head_parallelism * merge_rows
+    sub_cols = array_cols
+    if num_passes > 1:
+        sub_cols = min(array_cols, math.ceil(lengths[0] / partitions))
 
-    def _pass_sim(qt: int) -> Dict[str, object]:
-        """One pass over C tokens (sub_cols physical columns/sub-array), qt queries."""
-        return simulate_2d_kv_stationary_array(
-            H=H,
-            T=C,
-            d=d,
-            array_rows=array_rows,
-            array_cols=sub_cols,
-            bytes_per_element=bytes_per_element,
-            memory_bandwidth_bytes_per_cycle=memory_bandwidth_bytes_per_cycle,
-            exp_latency_cycles=exp_latency_cycles,
-            pe_mac_width=pe_mac_width,
-            lower_mac_count=lower_mac_count,
-            batch_size=batch_size,
-            head_parallelism=head_parallelism,
-            merge_extensions=merge_extensions,
-            query_tokens=qt,
-            generate_tokens=0,
-            wavefront_fill=wavefront_fill,
+    common = dict(
+        H=H, d=d, array_rows=array_rows, array_cols=sub_cols,
+        bytes_per_element=bytes_per_element,
+        memory_bandwidth_bytes_per_cycle=memory_bandwidth_bytes_per_cycle,
+        exp_latency_cycles=exp_latency_cycles, pe_mac_width=pe_mac_width,
+        lower_mac_count=lower_mac_count, batch_size=batch_size,
+        head_parallelism=head_parallelism, merge_extensions=merge_extensions,
+        wavefront_fill=wavefront_fill,
+    )
+    aggregate = (
+        "token_tiles", "total_merge_cycles", "vertical_fill_cycles_total",
+        "dot_product_macs", "value_macs", "total_macs", "query_reads_bytes",
+        "kv_load_bytes", "output_writes_bytes", "total_dram_bytes",
+        "pipeline_fill_steps", "steady_state_steps", "flush_steps",
+        "pipeline_fill_cycles", "steady_state_cycles", "flush_cycles",
+        "compute_cycles", "memory_service_cycles", "pe_active_cycles",
+    )
+    result = {}
+    compute, memory, cycles = [], [], []
+    offset = 0
+    carry_bytes = []
+    for k, length in enumerate(lengths):
+        active = T - offset if causal else query_tokens
+        finished = length if causal else (query_tokens if k == num_passes - 1 else 0)
+        current = simulate_2d_kv_stationary_array(
+            **common, T=length, query_tokens=active, output_tokens=finished,
+            generate_tokens=generate_tokens if num_passes == 1 else 0,
+            debug_cycles=0,
         )
-
-    # ── Non-causal single-pass baseline (all query_tokens over one C-token tile) ─
-    single_pass = _pass_sim(query_tokens)
-
-    single_pass_cycles = single_pass["total_cycles"]
-    total_cycles_multipass = (
-        num_passes * single_pass_cycles + (num_passes - 1) * reinject_cycles
-    )
-
-    result = dict(single_pass)
-    result.update({
-        "num_passes": num_passes,
-        "physical_cols": C,
-        "sub_array_cols": sub_cols,
-        "merge_rows": merge_rows,
-        "reinject_cycles": reinject_cycles,
-        "total_cycles_multipass": total_cycles_multipass,
-        "causal": causal,
-        "pe_count": array_rows * sub_cols,          # = H·C, merge-invariant
-        "sram_bytes": 2 * C * d * bytes_per_element,
-    })
-
-    # ── Causal per-pass computation ───────────────────────────────────────────
-    # Pass k covers KV columns [(k−1)·C .. k·C−1] with Q_k = T − (k−1)·C active
-    # queries.  Compute is delegated to the base simulator with the correct merge
-    # geometry (so drain shrinks with 2^n automatically); DRAM is sized to the
-    # active queries (only Q_k reload Q; the C diagonal queries write output).
-    causal_pass_cycles: List[int] = []
-    causal_compute_per_pass: List[int] = []
-    causal_memory_per_pass: List[int] = []
-    for k in range(1, num_passes + 1):
-        Q_k = max(0, T - (k - 1) * C)
-
-        compute_k = _pass_sim(max(1, Q_k))["compute_cycles"]
-        causal_compute_per_pass.append(compute_k)
-
-        if causal:
-            # DRAM: only active queries re-read Q; C queries finish and write output.
-            q_read_bytes = H * batch_size * Q_k * d * bytes_per_element
-            kv_bytes     = 2 * C * d * bytes_per_element
-            out_bytes    = H * batch_size * C * d * bytes_per_element
-            memory_k = math.ceil(
-                (q_read_bytes + kv_bytes + out_bytes) / memory_bandwidth_bytes_per_cycle
-            )
-            causal_memory_per_pass.append(memory_k)
-            causal_pass_cycles.append(max(compute_k, memory_k))
+        if k == 0:
+            result = current
         else:
-            # Non-causal: store per-pass compute separately for reference.
-            causal_memory_per_pass.append(0)
-            causal_pass_cycles.append(compute_k)
+            for field in aggregate:
+                result[field] += current[field]
+        compute.append(current["compute_cycles"])
+        memory.append(current["memory_service_cycles"])
+        cycles.append(current["total_cycles"])
+        carry_bytes.append((active - finished) * H * batch_size * (d + 2) * bytes_per_element)
+        offset += length
 
-    total_cycles_causal = (
-        sum(causal_pass_cycles) + (num_passes - 1) * reinject_cycles
-        if causal
-        else total_cycles_multipass
-    )
-
+    reinject_cycles = 2 * exp_latency_cycles + math.ceil(6 * d / pe_mac_width)
+    boundary = (num_passes - 1) * reinject_cycles
+    total = sum(cycles) + boundary
+    pe_count = array_rows * sub_cols
+    physical_cols = partitions * sub_cols
     result.update({
-        "causal_cycles_per_pass": causal_pass_cycles,
-        "causal_compute_per_pass": causal_compute_per_pass,
-        "causal_memory_per_pass": causal_memory_per_pass,
-        "causal_compute_total": sum(causal_compute_per_pass),
-        "causal_memory_total": sum(causal_memory_per_pass),
-        "total_cycles_causal": total_cycles_causal,
+        "T": T, "query_tokens": query_tokens, "num_passes": num_passes,
+        "pass_lengths": lengths, "physical_cols": physical_cols,
+        "sub_array_cols": sub_cols, "merge_rows": merge_rows,
+        "reinject_cycles": reinject_cycles, "total_reinject_cycles": boundary,
+        "total_cycles": total, "estimated_cycles": total,
+        "total_cycles_multipass": total, "total_cycles_causal": total,
+        "causal": causal, "pe_count": pe_count,
+        # Shared logical KV slots, distinct from K replicated at individual PEs.
+        "sram_bytes": 2 * physical_cols * d * bytes_per_element * min(
+            batch_size, array_rows // (H * partitions)),
+        "peak_carry_bytes": max(carry_bytes),
+        "spill_read_write_bytes": 2 * sum(carry_bytes),
+        "causal_cycles_per_pass": cycles,
+        "causal_compute_per_pass": compute, "compute_cycles_per_pass": compute,
+        "causal_memory_per_pass": memory, "memory_cycles_per_pass": memory,
+        "causal_compute_total": sum(compute), "causal_memory_total": sum(memory),
+        "pe_utilization": result["pe_active_cycles"] / (result["compute_cycles"] * pe_count),
+        "arithmetic_intensity": result["total_macs"] / result["total_dram_bytes"],
+        "query_throughput_q_per_cycle": H * batch_size * query_tokens / total,
     })
+    if generate_tokens and num_passes > 1:
+        # Fixed context. Later decode scans must reload all KV slices.
+        decode = kv_stationary_metrics(**common, T=T, num_passes=num_passes, query_tokens=1)
+        step_bytes = decode["total_dram_bytes"]
+        gen_bytes = result["total_dram_bytes"] + generate_tokens * step_bytes
+        result.update({
+            "generate_tokens": generate_tokens, "kv_load_once_bytes": 0,
+            "decode_dram_bytes_per_step": step_bytes,
+            "decode_cycles_per_step": decode["total_cycles"],
+            "total_generate_dram_bytes": gen_bytes,
+            "total_generate_dram_mb": gen_bytes / (1024 ** 2),
+            "total_generate_cycles": total + generate_tokens * decode["total_cycles"],
+            "dram_per_token_kb": step_bytes / 1024,
+        })
     return result
 
 
@@ -247,6 +175,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--head-parallelism", type=int, default=1)
     parser.add_argument("--merge-extensions", type=int, default=0)
     parser.add_argument("--query-tokens", type=int, default=1)
+    parser.add_argument("--causal", action="store_true",
+                        help="Use the causal prefill schedule (query-tokens must equal seq-len).")
+    parser.add_argument("--generate-tokens", type=int, default=0,
+                        help="Project additional decode steps at a fixed context size.")
     parser.add_argument("--num-passes", type=int, default=1,
                         help="Number of re-use passes over T/P columns. Default 1 (no re-use).")
     parser.add_argument("--debug-cycles", type=int, default=3)
@@ -271,6 +203,8 @@ def main() -> None:
         merge_extensions=args.merge_extensions,
         query_tokens=args.query_tokens,
         num_passes=args.num_passes,
+        causal=args.causal,
+        generate_tokens=args.generate_tokens,
     )
     print(json.dumps({k: v for k, v in results.items() if k != "debug_trace"}, indent=2))
 

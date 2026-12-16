@@ -1,0 +1,4 @@
+source,window_start,tokens,head,heads,positions,protocol,stalls,h4_direct_cycles,h4_direct_error,output_sha256,raw_words,active_head_keys,slots,peak_sources,link_reads,link_writes,source_reads,multi_source_slots,external_wait,slot_wait,uv_hold,macros
+baseline,2032,16,0,4,4,independent,0,4170,1.7216671586647858e-08,689443964a80161c286d047a652bdced55c4c2ad6548128ca8c70e796ca3e24c,8320,544,34,4,0,0,8320,33,0,0,0,80
+reuse,2032,16,0,4,4,independent,0,4170,1.1808532901502744e-08,0e4a0ed7c619f18cf59a05fac44695b7794ee17f005994d10ab078728b297e9b,8320,544,34,4,0,0,8320,33,0,0,0,80
+random,-1,16,0,4,4,independent,2,4558,3.446361023229372e-07,254258f8eabf5afa11a8709f9a3cd42b835b1956bab1e932b9cf526309a24a5a,8320,544,34,4,0,0,8320,33,119,79,190,80

@@ -34,7 +34,7 @@ LMC_C = {1: "#4C72B0", 2: "#DD8452", 4: "#55A868", 8: "#9467BD", 16: "#C44E52"}
 STYLE = dict(linewidth=2.2, marker="o", markersize=6)
 
 flash_cycles = {}
-with open("prefill_full_results.csv") as f:
+with open("../old_dwell_model/prefill_full_results.csv") as f:
     for r in csv.DictReader(f):
         if r["arch"] == "kv_stat_n0_lmc1":
             flash_cycles[int(r["T"])] = float(r["flash_total_cycles"])

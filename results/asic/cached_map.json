@@ -1,0 +1,20 @@
+{
+  "top": "cached_array",
+  "script": "read_liberty -lib -ignore_miss_func results/asic/platform/lib/NangateOpenCellLibrary_typical.lib; read_verilog experimental/rtl/fp32_math.v experimental/rtl/fp32_exp.v experimental/rtl/fp32_exp_pipe.v experimental/rtl/attention_pe.v experimental/rtl/sram_blackbox.v experimental/rtl/cached_store.v experimental/rtl/cached_pe.v experimental/rtl/cached_array.v; chparam -set W 4 -set H 1 -set C 2 -set N 8 -set F 4 cached_array; synth -top cached_array -flatten -noabc; dfflibmap -liberty results/asic/platform/lib/NangateOpenCellLibrary_typical.lib; abc -nocleanup -liberty results/asic/platform/lib/NangateOpenCellLibrary_typical.lib -constr experimental/rtl/map.constr; clean; check -assert; hilomap -hicell LOGIC1_X1 Z -locell LOGIC0_X1 Z; clean; stat -liberty results/asic/platform/lib/NangateOpenCellLibrary_typical.lib; write_verilog -noattr -noexpr -nohex -nodec results/asic/cached.v",
+  "inputs": {
+    "experimental/rtl/fp32_math.v": "cde2c1607737ca213bf8e1ad3812b87322e4633f54e87ab491b3271c1a2c51db",
+    "experimental/rtl/fp32_exp.v": "0aa54ce70dbda0aca135071de5d602a03e2095670287e4315f0843bbdd5f6046",
+    "experimental/rtl/fp32_exp_pipe.v": "4cf739879ab4541c59aa0e37b48bb5612cc57196d98820922c514d07631275ae",
+    "experimental/rtl/attention_pe.v": "47f79c1edcd29cffaef199bc40a2b33dd09767c20d7fc030152a0916cfcc30c8",
+    "experimental/rtl/sram_blackbox.v": "342ca84c0e080b864ab00aa6144ef646d3504c0477219113f4f3ef5bf62c9f6f",
+    "experimental/rtl/cached_store.v": "9a703b618df3d7db1443dfc15c7fbaa5f708c4f3738a9eeaac401cbe95f32925",
+    "experimental/rtl/cached_pe.v": "d294ab0ed30f21a022a54728e85e72b37851985a41e6876560c58c859f8c7b18",
+    "experimental/rtl/cached_array.v": "1a1ed55d10bdf8498cd58bcf4c2c22c54a8e95e785f0bfe3f434b8d6d0f19458",
+    "results/asic/platform/lib/NangateOpenCellLibrary_typical.lib": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+    "experimental/rtl/map.constr": "8709f17887f7a05414b02b12d36555a500e939f7554634e9ec8401515fe6fa49"
+  },
+  "logic_um2": 89108.67,
+  "macros": 22,
+  "area_um2": 139385.71,
+  "netlist": "9371c4a5b8bed0fa7739ee3f511fefac629a745928f284cef7373f8db10ce31a"
+}

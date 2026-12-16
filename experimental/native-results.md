@@ -1,0 +1,87 @@
+# ASIC evidence for the matched tiles
+
+[Research report](../CLUSTERED_ATTENTION.md) · [RTL results](compact.md) · [Numerical comparison](../results/cluster/matched_tiles.csv) · [Implementation workflow](../.github/workflows/attention-asic.yml)
+
+The one-head direct wave needs 3.05% fewer clocks than aligned dual broadcast on 16 tokens. At a shared **34.476 mW gate-replay cap** it instead delivers **1.93% less throughput**. The direct design draws 35.873 mW in its higher-power activation window. It would need to stay below 35.008 mW at the reference frequency to win under this cap and leakage model. Cutting bank writes helps the relay implementation, but leaves it behind the direct version.
+
+## Method
+
+Each comparison uses one copy of each design and a common capacity to fit the larger. The one-head layouts use a fixed 840 × 840 µm core within an 860 × 860 µm die. The raw rate is candidate throughput divided by reference throughput at equal frequency. The capped rate assumes fixed leakage, voltage and dynamic energy per clock. With power $P$ measured or estimated at $f_0=1000/6$ MHz, leakage $L$, and common limit $B=\min(P_A,P_B)$, the candidate runs at $f_0(B-L)/(P-L)$. Rate is frequency divided by clocks per tile. The comparison CSV also reports rate per unit cell area at the reference clock. Unused core area receives no fractional throughput credit.
+
+A frequency cap is an operating assumption. Timing, memory service, switching and available slack can all change the ranking. Gate activity and routed vectorless power answer different questions. Neither supplies measured silicon power, thermal limits or spike behavior.
+
+## Gate replay
+
+Both public-code activation windows start at 2,040 for N8 and 2,032 for N16. The mapped ungated netlist is simulated to settled binary values on each rising edge. Its output digest must match the ordered RTL output. A separate simulation of the SRAM enable cones checks reads and writes and an Icarus test checks clock pulses and final readback. The power calculation adds latch-based clock gates, subtracts blocked memory clocks and applies Liberty at 1.1 V, 30 ps and no incremental wire load. It excludes glitch energy, extracted routing and global clock distribution. Each design uses the larger of its two window-average powers.
+
+| Design | Gates | Mapped µm² | Reads | Writes | Window 1 mW | Window 2 mW |
+|---|---:|---:|---:|---:|---:|---:|
+| [Cluster N8](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49860101503/job/153642388715) | 34 | 261,176.8 | 5,376 | 3,904 | 28.303 | 28.397 |
+| [Dual N8](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49860101503/job/153642388702) | 28 | 242,590.9 | 4,736 | 3,072 | 29.862 | 29.978 |
+| [Overlap N8](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49861816407/job/153648526569) | 34 | 262,301.4 | 5,376 | 3,904 | 31.086 | 31.195 |
+| [Fused cluster N8](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49860101503/job/153642388718) | 34 | 260,125.0 | 5,376 | 3,904 | 31.988 | 32.103 |
+| [Fused dual N8](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49860101503/job/153642388821) | 28 | 242,331.1 | 4,736 | 3,072 | 30.197 | 30.313 |
+| [Dual N16](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49861139111/job/153646032564) | 44 | 282,726.3 | 17,664 | 10,240 | 33.839 | 34.476 |
+| [Wave N16](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49861139111/job/153646032544) | 50 | 301,747.1 | 21,376 | 15,808 | 36.863 | 37.524 |
+| [Swapped wave N16](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49864837987/job/153659238041) | 50 | 301,661.9 | 21,376 | 14,080 | 36.623 | 37.289 |
+| [Direct wave N16](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49862441673/job/153650666855) | 44 | 283,479.9 | 21,376 | 10,240 | 35.212 | 35.873 |
+
+All counts in this table include resident state as well as KV access. The [rolling and direct N8 inputs](../results/asic/gated_power.csv) predate the separate Linux replays. The H4 cases are synthesis and activity experiments only, with 80 banks and four times the Q and output interface widths. They use the native Ubuntu Yosys package for both designs. Compare within each pair, since the H1 cases use a pinned portable Yosys build. The H4 cells are outside the one-head physical floorplan.
+
+| Reference | Candidate | Clocks A / B | Power A / B (mW) | Cap (mW) | MHz A / B | Raw rate | Capped rate |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Rolling N8 | Direct N8 | 1863 / 1667 | 25.327 / 27.051 | 25.327 | 166.67 / 152.95 | 1.1176× | 1.0256× |
+| Dual N8 | Cluster N8 | 1345 / 1667 | 29.978 / 28.397 | 28.397 | 155.61 / 166.67 | 0.8068× | 0.8642× |
+| Dual N8 | Overlap N8 | 1345 / 1410 | 29.978 / 31.195 | 29.978 | 166.67 / 158.36 | 0.9539× | 0.9064× |
+| Fused dual N8 | Fused cluster N8 | 1311 / 1295 | 30.313 / 32.103 | 30.313 | 166.67 / 154.93 | 1.0124× | 0.9411× |
+| Dual N16 | Wave N16 | 4301 / 4170 | 34.476 / 37.524 | 34.476 | 166.67 / 149.44 | 1.0314× | 0.9248× |
+| Dual N16 | Swapped wave N16 | 4301 / 4170 | 34.476 / 37.289 | 34.476 | 166.67 / 150.63 | 1.0314× | 0.9322× |
+| Dual N16 | Direct wave N16 | 4301 / 4170 | 34.476 / 35.873 | 34.476 | 166.67 / 158.47 | 1.0314× | 0.9807× |
+
+## Physical implementation
+
+OpenROAD 2.0-17598-ga008522d8 targets the same [pinned Nangate45 platform](asic/platform.sha256) with synthetic 32 × 64 single-port memories and [6 ns constraints](asic/constraints.sdc). The [Tcl flow](asic/flow.tcl) builds the power grid, places cells and memories, synthesizes clocks, repairs setup and hold, routes and extracts parasitics. The public summaries require a routed flag, zero detailed-router violations and completed SPEF extraction before admitting a power row. The vectorless comparison assumes 10% activity and 50% duty on inputs with reset inactive. Clock gates receive propagated activity, not workload-specific CE traces.
+
+This snapshot contains **0 complete extracted implementations** out of 14 one-head cases. **0** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
+
+| Design | Stage | Area µm² | Router DRVs | Setup ns | Hold ns | Unconstrained | Total mW |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Stationary, registers | No complete report | — | — | — | — | — | — |
+| Cached tile | No complete report | — | — | — | — | — | — |
+| Stationary, SRAM | No complete report | — | — | — | — | — | — |
+| Direct N8 | No complete report | — | — | — | — | — | — |
+| Rolling N8 | No complete report | — | — | — | — | — | — |
+| Cluster N8 | No complete report | — | — | — | — | — | — |
+| Dual N8 | No complete report | — | — | — | — | — | — |
+| Overlap N8 | No complete report | — | — | — | — | — | — |
+| Fused cluster N8 | No complete report | — | — | — | — | — | — |
+| Fused dual N8 | No complete report | — | — | — | — | — | — |
+| Dual N16 | No complete report | — | — | — | — | — | — |
+| Wave N16 | No complete report | — | — | — | — | — | — |
+| Swapped wave N16 | No complete report | — | — | — | — | — | — |
+| Direct wave N16 | No complete report | — | — | — | — | — | — |
+
+### Matched routed power estimates
+
+No complete matched pair in this snapshot.
+
+Treat a capped rate as a sensitivity estimate wherever either setup or hold slack is negative or endpoint coverage is unresolved. Reducing frequency cannot repair a hold failure. Area is the OpenROAD design-area report after repair. Earlier mapped areas count standard cells and macros before physical buffering.
+
+## Audit trail
+
+The [first native run](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49857347180) reached clock-tree synthesis. OpenSTA's handling of unused unknown-valued aliases created a ground net that TritonRoute refused at pin access. The [physical input check](asic/physical_netlist.py) deletes only alias assignments with proven absence of readers, preserving the original functional map for power replay. The corrected flow also reserves 45 ps of hold margin and 80 ps of setup margin. Earlier [local emulator logs](../results/asic/physical-status.md) are historical. Two local jobs timed out and the remaining obsolete local runs were retired.
+
+Some runner attempts stopped before physical work because an Ubuntu mirror was updating. The swap design also required checking two unused vector bits separately. Failed attempts remain in the evidence. A failed physical attempt can still have a verified, separate activity result. The comparison takes the latest complete physical result per design and checks that repeated activity results agree on hashes and measurements.
+
+[native_49857347180](../results/cluster/native_49857347180.csv) · [native_49860101503](../results/cluster/native_49860101503.csv) · [native_49861816407](../results/cluster/native_49861816407.csv) · [energy_49858963221](../results/cluster/energy_49858963221.csv) · [energy_49860101503](../results/cluster/energy_49860101503.csv) · [energy_49861139111](../results/cluster/energy_49861139111.csv) · [energy_49861816407](../results/cluster/energy_49861816407.csv) · [energy_49862441673](../results/cluster/energy_49862441673.csv) · [energy_49864837987](../results/cluster/energy_49864837987.csv)
+
+## Reproduction
+
+Run the [workflow](../.github/workflows/attention-asic.yml) on a research branch with selected design names in [native-batch.json](asic/native-batch.json). The [case list](asic/native_inputs.py) contains every supported design. The five earlier mapped tops are supplied as compressed, hash-checked structural Verilog. Other jobs map the RTL and verify the checked-in traces. Temporary Actions artifacts retain logs and physical outputs for 30 days. The CSVs above preserve stage, timing, power, job links and artifact identifiers. To regenerate the tables from those CSVs run
+
+~~~powershell
+python -B analysis/cluster_comparison.py
+python -B analysis/native_report.py
+~~~
+
+To refresh a run from public metadata use the numeric run identifiers from the evidence filenames as arguments to [native_fetch.py](asic/native_fetch.py). The public subset lacks full path reports. Review the archived logs or rerun the workflow before treating timing as closed.

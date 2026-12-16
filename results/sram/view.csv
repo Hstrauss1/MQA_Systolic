@@ -1,0 +1,2 @@
+area_um2,clock_internal_fj_per_edge,clock_ff,signal_internal_fj_per_edge,signal_ff,leakage_nw,voltage,clk_q_ns,min_period_ns,setup_ns,hold_ns
+2285.32,1498.65,25.0,14.987,5.0,78524.9,1.1,0.188,0.174,0.05,0.05

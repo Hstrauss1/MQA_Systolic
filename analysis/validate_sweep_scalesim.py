@@ -21,7 +21,9 @@ import csv
 import math
 import time
 
-from validate_lower_mac_sweep import _run_gemm
+from validate_lower_mac_sweep import ROOT, _run_gemm
+OUTPUT = ROOT / "results/data/validate_sweep_scalesim.csv"
+OUTPUT.parent.mkdir(parents=True, exist_ok=True)
 
 H, D = 64, 128
 UPPER_PE = 4 + math.ceil(3 * D / 128)        # 7
@@ -68,7 +70,7 @@ for T in T_values:
                   f"per_col={per_col:>5.2f}  (A pred {a_drain:>9,}, B pred {b_drain:>7,})  "
                   f"[{dt:.1f}s]", flush=True)
 
-with open("../results/data/validate_sweep_scalesim.csv", "w", newline="") as f:
+with OUTPUT.open("w", newline="") as f:
     w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
     w.writeheader()
     w.writerows(rows)
@@ -80,5 +82,5 @@ print(f"SCALE-Sim measured per-column fill across {len(rows)} configs: "
       f"min={min(per_cols):.2f}  max={max(per_cols):.2f}  cyc/col")
 print(f"  Model A assumes {COL_DWELL} cyc/col  → wrong by "
       f"{COL_DWELL/ (sum(per_cols)/len(per_cols)):.0f}× on average")
-print(f"  Model B assumes ceil(d/lmc) cyc/col → correct regime (and conservative)")
+print("  GEMM-only timings. The state-chain hop delay must be tested separately.")
 print(f"\nWrote validate_sweep_scalesim.csv ({len(rows)} SCALE-Sim runs)")

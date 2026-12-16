@@ -12,9 +12,9 @@ left-to-right while K/V data remains stationary within the column.
 Each column stage is a two-stage pipeline:
 
   Stage 1 — Lower MAC array (Q·K dot product):
-    lower_mac_count independent serial MACs, shared across all row lanes.
+    lower_mac_count independent serial MACs per PE.
     Each MAC handles one Q vector's full d-cycle dot product, then is
-    immediately available for the next Q vector from a later row.
+    available for the next Q vector on the same row.
     With lower_mac_count MACs and N simultaneous Q vectors in flight,
     effective_macs = min(lower_mac_count, N) MACs fire in parallel and
     the MAC initiation interval (row_stagger) = ceil(d / effective_macs).
@@ -29,20 +29,20 @@ Each column stage is a two-stage pipeline:
         Oout = Oin * exp_old + exp_new * V -- d-wide vector ops, pe_mac_width MACs
     Takes `exp_latency_cycles + ceil(3*d / pe_mac_width)` cycles.
 
-The two stages are sequential within a column: Stage 1 produces the score,
-then Stage 2 consumes it.  A Q packet must wait for BOTH stages before
-moving to the next column — giving two distinct timing parameters:
+The default wavefront estimate charges d once per tile and advances each
+step at max(ceil(d/effective_macs), upper_pe_cycles). The legacy dwell
+estimate instead delays packet movement until both stages finish:
 
     column_dwell = d + exp_latency_cycles + ceil(3 * d / pe_mac_width)
         How long each Q packet occupies a column (independent of MAC count).
 
     row_stagger  = ceil(d / effective_macs)
         Initiation interval: how soon the next Q can start at the same column.
-        Equal to column_dwell only when effective_macs == 1 (single MAC).
 
-Pipeline fill/steady/flush phases are counted in pipeline steps; the
-column-traversal uses column_dwell cycles per step and the vertical-K
-propagation uses row_stagger cycles per step.
+The PE utilization field measures useful lower MACs divided by installed
+lower MACs times compute cycles. It excludes memory stalls and upper-PE work.
+Implicit tiles retain Q and partial results locally. Use the explicit reuse
+model to evaluate pass-by-pass Q reloads and report boundary storage.
 """
 
 from __future__ import annotations
@@ -182,6 +182,7 @@ def simulate_2d_kv_stationary_array(
     debug_cycles: int = 3,
     generate_tokens: int = 0,
     wavefront_fill: bool = True,
+    output_tokens: int | None = None,
 ) -> Dict[str, object]:
     """Simulate a 2D systolic-style KV-stationary attention array.
 
@@ -275,6 +276,9 @@ def simulate_2d_kv_stationary_array(
         Default 1 (decode).
     debug_cycles : int
         Number of first-tile pipeline steps to include in the ASCII trace.
+    output_tokens : int or None
+        Final outputs written in this slice. Unfinished states remain on chip.
+        Defaults to all query tokens. Used by the explicit multi-pass wrapper.
     """
     if min(H, T, d, array_rows, array_cols, bytes_per_element) <= 0:
         raise ValueError("All dimensions and bytes_per_element must be positive.")
@@ -294,6 +298,12 @@ def simulate_2d_kv_stationary_array(
         raise ValueError("merge_extensions must be >= 0.")
     if query_tokens <= 0:
         raise ValueError("query_tokens must be positive.")
+    if output_tokens is None:
+        output_tokens = query_tokens
+    if not 0 <= output_tokens <= query_tokens:
+        raise ValueError("output_tokens must be between zero and query_tokens.")
+    if generate_tokens < 0:
+        raise ValueError("generate_tokens must be nonnegative.")
     # Effective head parallelism: head_parallelism post-pipeline splits plus
     # 2^merge_extensions inline merge-tree splits.  All of these need dedicated rows.
     # batch_size beyond that simply time-multiplexes and is handled separately.
@@ -319,7 +329,7 @@ def simulate_2d_kv_stationary_array(
     merge_cycles_per_result = (head_parallelism - 1) * (
         exp_latency_cycles + math.ceil(2 * d / pe_mac_width)
     )
-    total_merge_cycles = H * batch_size * merge_cycles_per_result
+    total_merge_cycles = H * batch_size * query_tokens * merge_cycles_per_result
 
     # Dedicated-row mapping: each (head, sequence, lane) triple owns a fixed row.
     # Within that row, all query_tokens Q vectors of that head stream through the
@@ -341,8 +351,7 @@ def simulate_2d_kv_stationary_array(
     # handles one Q packet's full d-cycle dot product; all lower_mac_count MACs
     # belong to the same row and are time-interleaved across packets IN THAT ROW.
     #
-    # Each MAC needs its own copy of K[t] (reading different elements simultaneously),
-    # so on-chip K storage per PE = lower_mac_count × d × bytes_per_element.
+    # Each PE has a local K[t] copy with lower_mac_count read ports.
     #
     # column_dwell   : Q packet's dwell time per column = d + upper_pe  (always)
     #                  governs both Q's horizontal progress and inter-row K propagation.
@@ -416,7 +425,7 @@ def simulate_2d_kv_stationary_array(
     # Q reads and output writes scale with query_tokens: prefill reads all Q_T vectors.
     # K/V is still loaded once per sequence regardless of query_tokens.
     query_reads_bytes = H * batch_size * query_tokens * d * bytes_per_element
-    output_writes_bytes = H * batch_size * query_tokens * d * bytes_per_element
+    output_writes_bytes = H * batch_size * output_tokens * d * bytes_per_element
     kv_load_bytes = batch_size * 2 * T * d * bytes_per_element
     total_dram_bytes = query_reads_bytes + kv_load_bytes + output_writes_bytes
 
@@ -492,7 +501,6 @@ def simulate_2d_kv_stationary_array(
     total_steady_steps = 0
     total_flush_steps  = 0
     total_compute_cycles = 0
-    total_active_pe_cycles = 0
     total_memory_cycles = 0
     debug_trace: List[str] = []
 
@@ -506,7 +514,7 @@ def simulate_2d_kv_stationary_array(
     # packet_stagger adds (max_packets_per_row - 1) × packet_stagger extra cycles
     # for rows that carry multiple Q packets — but this does NOT affect latency
     # for single-decode (max_packets_per_row = 1).
-    first_tile_active_cols = min(array_cols, T)
+    first_tile_active_cols = min(array_cols, tokens_per_lane)
     pipeline_depth_steps = first_tile_active_cols + active_query_rows - 1
     pipeline_latency_cycles = (
         d + pipeline_depth_steps * effective_stagger
@@ -516,7 +524,7 @@ def simulate_2d_kv_stationary_array(
 
     global_step_offset = 0
     for tile_idx in range(token_tiles):
-        active_cols = min(array_cols, T - tile_idx * array_cols)
+        active_cols = min(array_cols, tokens_per_lane - tile_idx * array_cols)
         fill_steps, steady_steps, flush_steps = _pipeline_phase_steps(
             max_packets_per_row,
             active_cols,
@@ -552,7 +560,11 @@ def simulate_2d_kv_stationary_array(
                 + (max_packets_per_row - 1) * effective_stagger
             )
 
-        tile_kv_load_bytes = 2 * active_cols * d * bytes_per_element
+        # Lanes cover disjoint KV partitions. Their lengths differ by at most
+        # one, so the last tile may contain fewer entries than active lanes.
+        tile_capacity = array_cols * effective_hp
+        tile_tokens = min(tile_capacity, T - tile_idx * tile_capacity)
+        tile_kv_load_bytes = batch_size * 2 * tile_tokens * d * bytes_per_element
         tile_memory_cycles = math.ceil(
             tile_kv_load_bytes / memory_bandwidth_bytes_per_cycle
         )
@@ -562,9 +574,6 @@ def simulate_2d_kv_stationary_array(
         total_flush_steps  += flush_steps
         total_compute_cycles += tile_compute_cycles
         total_memory_cycles  += tile_memory_cycles
-        # Active PE cycles: each dedicated lane visits each active column once.
-        # Each visit costs column_dwell cycles (the Q's dwell time at the column).
-        total_active_pe_cycles += dedicated_lanes * query_tokens * active_cols * column_dwell
 
         if tile_idx == 0:
             trace_steps = min(tile_total_steps, max(0, debug_cycles))
@@ -593,6 +602,9 @@ def simulate_2d_kv_stationary_array(
     memory_service_cycles = query_io_cycles + total_memory_cycles + output_io_cycles
     # Merge runs after the pipeline drains — sequential with compute.
     total_cycles = max(total_compute_cycles, memory_service_cycles) + total_merge_cycles
+    # Average equivalent PE cycles at full lower-MAC occupancy. Dwell times
+    # overlap in the wavefront, so summing them could exceed physical capacity.
+    total_active_pe_cycles = dot_product_macs / lower_mac_count
     pe_capacity_cycles = total_compute_cycles * array_rows * array_cols
     pe_utilization = (
         total_active_pe_cycles / pe_capacity_cycles if pe_capacity_cycles else 0.0
@@ -602,34 +614,28 @@ def simulate_2d_kv_stationary_array(
     query_throughput = H * batch_size * query_tokens / total_cycles
 
     # ── Autoregressive generation metrics ──────────────────────────────────
-    # KV-stat holds K/V in on-chip SRAM after initial load.  Each decode step
-    # only needs Q (read) and output (write) over DRAM; no KV reload.
-    # kv_load_once = one-time DRAM transfer of the full KV cache for this seq.
+    # Fixed-length decode projection. Retain KV only if all sequences fit
+    # concurrently. Tiled or time-shared arrays reload in the same scan order.
     gen_kv_metrics: Dict[str, object] = {}
     if generate_tokens > 0:
-        # Re-derive decode-step costs with query_tokens=1.
-        dec_q_bytes  = H * batch_size * 1 * d * bytes_per_element
-        dec_out_bytes = H * batch_size * 1 * d * bytes_per_element
-        dec_dram_per_step = dec_q_bytes + dec_out_bytes   # KV already in SRAM
-        dec_mem_cyc = math.ceil(dec_dram_per_step / memory_bandwidth_bytes_per_cycle)
-
-        # Compute cycles for a single decode step — same pipeline, query_tokens=1.
-        # Re-use the already-computed column_dwell; single packet traverses all columns.
-        dec_tile_count = math.ceil(T / array_cols)
-        dec_compute_per_tile = (active_query_rows + min(array_cols, T) - 1) * column_dwell
-        dec_compute_cycles = dec_compute_per_tile * dec_tile_count + total_merge_cycles
-        dec_cycles = max(dec_compute_cycles, dec_mem_cyc)
-
-        kv_load_once = kv_load_bytes          # initial KV DRAM transfer (already in current pass)
+        decode = simulate_2d_kv_stationary_array(
+            H, T, d, array_rows, array_cols, bytes_per_element,
+            memory_bandwidth_bytes_per_cycle, exp_latency_cycles, pe_mac_width,
+            lower_mac_count, batch_size, head_parallelism, merge_extensions,
+            query_tokens=1, debug_cycles=0, wavefront_fill=wavefront_fill,
+        )
+        resident = token_tiles == 1 and lanes_per_row == 1
+        dec_dram_per_step = decode["total_dram_bytes"] - (kv_load_bytes if resident else 0)
+        dec_mem_cyc = decode["memory_service_cycles"] - (total_memory_cycles if resident else 0)
+        dec_cycles = max(decode["compute_cycles"], dec_mem_cyc) + decode["total_merge_cycles"]
         # Total DRAM for a G-token autoregressive run:
         #   prefill_dram  (this pass, already loaded KV)
-        #   + G × per-step decode DRAM (Q + output only)
-        # Note: kv_load_once is already accounted for in total_dram_bytes (current pass).
+        #   + G × per-step decode DRAM
         total_gen_dram  = total_dram_bytes + generate_tokens * dec_dram_per_step
         total_gen_cycles = total_cycles + generate_tokens * dec_cycles
         gen_kv_metrics = {
             "generate_tokens":             generate_tokens,
-            "kv_load_once_bytes":          kv_load_once,
+            "kv_load_once_bytes":          kv_load_bytes if resident else 0,
             "decode_dram_bytes_per_step":  dec_dram_per_step,
             "decode_cycles_per_step":      dec_cycles,
             "total_generate_dram_bytes":   total_gen_dram,
@@ -638,6 +644,10 @@ def simulate_2d_kv_stationary_array(
             "dram_per_token_kb":           dec_dram_per_step / 1024,
         }
 
+    # Charge startup latency once per tile, packet injection at the
+    # initiation interval, and the remaining hops at their selected rate.
+    hop = effective_stagger if wavefront_fill else column_dwell
+    startup = d if wavefront_fill else 0
     return {
         "H": H,
         "T": T,
@@ -678,7 +688,7 @@ def simulate_2d_kv_stationary_array(
         "pipeline_latency_cycles": pipeline_latency_cycles,
         # 2D systolic vertical-K propagation (inter-row rate = column_dwell)
         "vertical_fill_steps_per_tile": vertical_fill_steps_per_tile,
-        "vertical_fill_cycles_total": vertical_fill_steps_per_tile * token_tiles * column_dwell,
+        "vertical_fill_cycles_total": vertical_fill_steps_per_tile * token_tiles * hop,
         # Stage latency breakdown — two-rate model
         #   column_dwell    : Q's dwell time per column = d + upper_pe  (governs latency)
         #   packet_stagger  : within-row initiation interval = ceil(d / effective_macs)
@@ -701,8 +711,7 @@ def simulate_2d_kv_stationary_array(
         "score_buffer_bytes_per_col": score_buffer_bytes_per_col,
         "score_buffer_bytes_total": score_buffer_bytes_total,
         "cycles_per_stage": cycles_per_stage,   # = column_dwell
-        # On-chip K buffer cost: each PE needs lower_mac_count copies of K[t]
-        # so all MACs can read simultaneously (16 K streams per column PE).
+        # On-chip K buffer cost: each PE needs one multiported copy of K[t].
         # DRAM traffic is unchanged; this is local register file area.
         "k_buffer_bytes_per_pe": k_buffer_bytes_per_pe,   # 1× K[t] per PE (not ×lower_mac_count)
         "k_read_ports_per_pe": k_read_ports_per_pe,        # simultaneous K element reads needed
@@ -720,10 +729,10 @@ def simulate_2d_kv_stationary_array(
         "pipeline_fill_steps": total_fill_steps,
         "steady_state_steps": total_steady_steps,
         "flush_steps": total_flush_steps,
-        # Hardware cycle counts (horizontal phases use column_dwell per step)
-        "pipeline_fill_cycles": total_fill_steps * column_dwell,
-        "steady_state_cycles": total_steady_steps * column_dwell,
-        "flush_cycles": total_flush_steps * column_dwell,
+        # One first packet per tile is part of steady_state_steps.
+        "pipeline_fill_cycles": total_fill_steps * effective_stagger + startup * token_tiles,
+        "steady_state_cycles": (total_steady_steps - token_tiles) * effective_stagger + token_tiles * hop,
+        "flush_cycles": total_flush_steps * hop,
         "compute_cycles": total_compute_cycles,
         "memory_service_cycles": memory_service_cycles,
         "total_cycles": total_cycles,
@@ -771,6 +780,7 @@ def kv_stationary_metrics(
         merge_extensions=merge_extensions,
         query_tokens=query_tokens,
         generate_tokens=generate_tokens,
+        debug_cycles=0,
     )
 
 

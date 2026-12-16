@@ -1,0 +1,1017 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)
+
+-- Running command `read_verilog adaptive_select.v prefill_sequencer.v adaptive_prefill.v; synth -top adaptive_prefill -flatten -noabc; check -assert; stat; ltp -noff' --
+
+1. Executing Verilog-2005 frontend: adaptive_select.v
+Parsing Verilog input from `adaptive_select.v' to AST representation.
+Generating RTLIL representation for module `\adaptive_select'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: prefill_sequencer.v
+Parsing Verilog input from `prefill_sequencer.v' to AST representation.
+Generating RTLIL representation for module `\prefill_sequencer'.
+Successfully finished Verilog frontend.
+
+3. Executing Verilog-2005 frontend: adaptive_prefill.v
+Parsing Verilog input from `adaptive_prefill.v' to AST representation.
+Generating RTLIL representation for module `\adaptive_prefill'.
+Successfully finished Verilog frontend.
+
+4. Executing SYNTH pass.
+
+4.1. Executing HIERARCHY pass (managing design hierarchy).
+
+4.1.1. Analyzing design hierarchy..
+Top module:  \adaptive_prefill
+Used module:     \prefill_sequencer
+Used module:     \adaptive_select
+
+4.1.2. Analyzing design hierarchy..
+Top module:  \adaptive_prefill
+Used module:     \prefill_sequencer
+Used module:     \adaptive_select
+Removed 0 unused modules.
+
+4.2. Executing PROC pass (convert processes to netlists).
+
+4.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+4.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 2 switch rules as full_case in process $adaptive_prefill.v:44$proc$171 in module adaptive_prefill.
+Marked 5 switch rules as full_case in process $prefill_sequencer.v:48$proc$49 in module prefill_sequencer.
+Marked 2 switch rules as full_case in process $adaptive_select.v:33$proc$16 in module adaptive_select.
+Removed a total of 0 dead cases.
+
+4.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 0 redundant assignments.
+Promoted 15 assignments to connections.
+
+4.2.4. Executing PROC_INIT pass (extract init attributes).
+
+4.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+4.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~17 debug messages>
+
+4.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\adaptive_prefill.$adaptive_prefill.v:44$proc$171'.
+     1/8: $0\hybrid_cost[63:0]
+     2/8: $0\group_cost[63:0]
+     3/8: $0\pin_slots[31:0]
+     4/8: $0\normal_slots[31:0]
+     5/8: $0\n[31:0]
+     6/8: $0\state[2:0]
+     7/8: $0\cmd_policy[1:0]
+     8/8: $0\width[31:0]
+Creating decoders for process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+     1/69: $5\add_clip$func$prefill_sequencer.v:68$20.$result[31:0]$124
+     2/69: $5\add_clip$func$prefill_sequencer.v:68$20.sum[32:0]$128
+     3/69: $5\add_clip$func$prefill_sequencer.v:68$20.limit[31:0]$127
+     4/69: $5\add_clip$func$prefill_sequencer.v:68$20.b[31:0]$126
+     5/69: $5\add_clip$func$prefill_sequencer.v:68$20.a[31:0]$125
+     6/69: $5\add_clip$func$prefill_sequencer.v:76$21.sum[32:0]$133
+     7/69: $5\add_clip$func$prefill_sequencer.v:76$21.limit[31:0]$132
+     8/69: $5\add_clip$func$prefill_sequencer.v:76$21.b[31:0]$131
+     9/69: $5\add_clip$func$prefill_sequencer.v:76$21.a[31:0]$130
+    10/69: $5\add_clip$func$prefill_sequencer.v:76$21.$result[31:0]$129
+    11/69: $4\add_clip$func$prefill_sequencer.v:76$21.sum[32:0]$123
+    12/69: $4\add_clip$func$prefill_sequencer.v:76$21.limit[31:0]$122
+    13/69: $4\add_clip$func$prefill_sequencer.v:76$21.b[31:0]$121
+    14/69: $4\add_clip$func$prefill_sequencer.v:76$21.a[31:0]$120
+    15/69: $4\add_clip$func$prefill_sequencer.v:76$21.$result[31:0]$119
+    16/69: $4\add_clip$func$prefill_sequencer.v:68$20.sum[32:0]$118
+    17/69: $4\add_clip$func$prefill_sequencer.v:68$20.limit[31:0]$117
+    18/69: $4\add_clip$func$prefill_sequencer.v:68$20.b[31:0]$116
+    19/69: $4\add_clip$func$prefill_sequencer.v:68$20.a[31:0]$115
+    20/69: $4\add_clip$func$prefill_sequencer.v:68$20.$result[31:0]$114
+    21/69: $3\add_clip$func$prefill_sequencer.v:76$21.sum[32:0]$113
+    22/69: $3\add_clip$func$prefill_sequencer.v:76$21.limit[31:0]$112
+    23/69: $3\add_clip$func$prefill_sequencer.v:76$21.b[31:0]$111
+    24/69: $3\add_clip$func$prefill_sequencer.v:76$21.a[31:0]$110
+    25/69: $3\add_clip$func$prefill_sequencer.v:76$21.$result[31:0]$109
+    26/69: $3\add_clip$func$prefill_sequencer.v:68$20.sum[32:0]$108
+    27/69: $3\add_clip$func$prefill_sequencer.v:68$20.limit[31:0]$107
+    28/69: $3\add_clip$func$prefill_sequencer.v:68$20.b[31:0]$106
+    29/69: $3\add_clip$func$prefill_sequencer.v:68$20.a[31:0]$105
+    30/69: $3\add_clip$func$prefill_sequencer.v:68$20.$result[31:0]$104
+    31/69: $2\add_clip$func$prefill_sequencer.v:57$19.$result[31:0]$81
+    32/69: $2\add_clip$func$prefill_sequencer.v:57$19.sum[32:0]$85
+    33/69: $2\add_clip$func$prefill_sequencer.v:57$19.limit[31:0]$84
+    34/69: $2\add_clip$func$prefill_sequencer.v:57$19.b[31:0]$83
+    35/69: $2\add_clip$func$prefill_sequencer.v:57$19.a[31:0]$82
+    36/69: $2\add_clip$func$prefill_sequencer.v:76$21.sum[32:0]$95
+    37/69: $2\add_clip$func$prefill_sequencer.v:76$21.limit[31:0]$94
+    38/69: $2\add_clip$func$prefill_sequencer.v:76$21.b[31:0]$93
+    39/69: $2\add_clip$func$prefill_sequencer.v:76$21.a[31:0]$92
+    40/69: $2\add_clip$func$prefill_sequencer.v:76$21.$result[31:0]$91
+    41/69: $2\add_clip$func$prefill_sequencer.v:68$20.sum[32:0]$90
+    42/69: $2\add_clip$func$prefill_sequencer.v:68$20.limit[31:0]$89
+    43/69: $2\add_clip$func$prefill_sequencer.v:68$20.b[31:0]$88
+    44/69: $2\add_clip$func$prefill_sequencer.v:68$20.a[31:0]$87
+    45/69: $2\add_clip$func$prefill_sequencer.v:68$20.$result[31:0]$86
+    46/69: $1\add_clip$func$prefill_sequencer.v:76$21.sum[32:0]$79
+    47/69: $1\add_clip$func$prefill_sequencer.v:76$21.limit[31:0]$78
+    48/69: $1\add_clip$func$prefill_sequencer.v:76$21.b[31:0]$77
+    49/69: $1\add_clip$func$prefill_sequencer.v:76$21.a[31:0]$76
+    50/69: $1\add_clip$func$prefill_sequencer.v:76$21.$result[31:0]$75
+    51/69: $1\add_clip$func$prefill_sequencer.v:68$20.sum[32:0]$74
+    52/69: $1\add_clip$func$prefill_sequencer.v:68$20.limit[31:0]$73
+    53/69: $1\add_clip$func$prefill_sequencer.v:68$20.b[31:0]$72
+    54/69: $1\add_clip$func$prefill_sequencer.v:68$20.a[31:0]$71
+    55/69: $1\add_clip$func$prefill_sequencer.v:68$20.$result[31:0]$70
+    56/69: $1\add_clip$func$prefill_sequencer.v:57$19.sum[32:0]$69
+    57/69: $1\add_clip$func$prefill_sequencer.v:57$19.limit[31:0]$68
+    58/69: $1\add_clip$func$prefill_sequencer.v:57$19.b[31:0]$67
+    59/69: $1\add_clip$func$prefill_sequencer.v:57$19.a[31:0]$66
+    60/69: $1\add_clip$func$prefill_sequencer.v:57$19.$result[31:0]$65
+    61/69: $0\active[0:0]
+    62/69: $0\capacity[31:0]
+    63/69: $0\total[31:0]
+    64/69: $0\cmd_local[31:0]
+    65/69: $0\cmd_stop[31:0]
+    66/69: $0\cmd_start[31:0]
+    67/69: $0\cmd_hi[31:0]
+    68/69: $0\cmd_lo[31:0]
+    69/69: $0\width[31:0]
+Creating decoders for process `\adaptive_select.$adaptive_select.v:33$proc$16'.
+     1/4: $0\pending[0:0]
+     2/4: $0\partial_valid[0:0]
+     3/4: $0\best_cycles[63:0]
+     4/4: $0\best_id[1:0]
+
+4.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+4.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\adaptive_prefill.\width' using process `\adaptive_prefill.$adaptive_prefill.v:44$proc$171'.
+  created $dff cell `$procdff$912' with positive edge clock.
+Creating register for signal `\adaptive_prefill.\cmd_policy' using process `\adaptive_prefill.$adaptive_prefill.v:44$proc$171'.
+  created $dff cell `$procdff$913' with positive edge clock.
+Creating register for signal `\adaptive_prefill.\state' using process `\adaptive_prefill.$adaptive_prefill.v:44$proc$171'.
+  created $dff cell `$procdff$914' with positive edge clock.
+Creating register for signal `\adaptive_prefill.\n' using process `\adaptive_prefill.$adaptive_prefill.v:44$proc$171'.
+  created $dff cell `$procdff$915' with positive edge clock.
+Creating register for signal `\adaptive_prefill.\normal_slots' using process `\adaptive_prefill.$adaptive_prefill.v:44$proc$171'.
+  created $dff cell `$procdff$916' with positive edge clock.
+Creating register for signal `\adaptive_prefill.\pin_slots' using process `\adaptive_prefill.$adaptive_prefill.v:44$proc$171'.
+  created $dff cell `$procdff$917' with positive edge clock.
+Creating register for signal `\adaptive_prefill.\group_cost' using process `\adaptive_prefill.$adaptive_prefill.v:44$proc$171'.
+  created $dff cell `$procdff$918' with positive edge clock.
+Creating register for signal `\adaptive_prefill.\hybrid_cost' using process `\adaptive_prefill.$adaptive_prefill.v:44$proc$171'.
+  created $dff cell `$procdff$919' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\width' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$920' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\cmd_lo' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$921' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\cmd_hi' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$922' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\cmd_start' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$923' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\cmd_stop' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$924' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\cmd_local' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$925' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\total' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$926' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\capacity' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$927' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\active' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$928' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\add_clip$func$prefill_sequencer.v:57$19.$result' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$929' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\add_clip$func$prefill_sequencer.v:57$19.a' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$930' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\add_clip$func$prefill_sequencer.v:57$19.b' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$931' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\add_clip$func$prefill_sequencer.v:57$19.limit' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$932' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\add_clip$func$prefill_sequencer.v:57$19.sum' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$933' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\add_clip$func$prefill_sequencer.v:68$20.$result' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$934' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\add_clip$func$prefill_sequencer.v:68$20.a' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$935' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\add_clip$func$prefill_sequencer.v:68$20.b' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$936' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\add_clip$func$prefill_sequencer.v:68$20.limit' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$937' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\add_clip$func$prefill_sequencer.v:68$20.sum' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$938' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\add_clip$func$prefill_sequencer.v:76$21.$result' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$939' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\add_clip$func$prefill_sequencer.v:76$21.a' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$940' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\add_clip$func$prefill_sequencer.v:76$21.b' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$941' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\add_clip$func$prefill_sequencer.v:76$21.limit' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$942' with positive edge clock.
+Creating register for signal `\prefill_sequencer.\add_clip$func$prefill_sequencer.v:76$21.sum' using process `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+  created $dff cell `$procdff$943' with positive edge clock.
+Creating register for signal `\adaptive_select.\best_id' using process `\adaptive_select.$adaptive_select.v:33$proc$16'.
+  created $dff cell `$procdff$944' with positive edge clock.
+Creating register for signal `\adaptive_select.\best_cycles' using process `\adaptive_select.$adaptive_select.v:33$proc$16'.
+  created $dff cell `$procdff$945' with positive edge clock.
+Creating register for signal `\adaptive_select.\partial_valid' using process `\adaptive_select.$adaptive_select.v:33$proc$16'.
+  created $dff cell `$procdff$946' with positive edge clock.
+Creating register for signal `\adaptive_select.\pending' using process `\adaptive_select.$adaptive_select.v:33$proc$16'.
+  created $dff cell `$procdff$947' with positive edge clock.
+
+4.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+4.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 7 empty switches in `\adaptive_prefill.$adaptive_prefill.v:44$proc$171'.
+Removing empty process `adaptive_prefill.$adaptive_prefill.v:44$proc$171'.
+Found and cleaned up 6 empty switches in `\prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+Removing empty process `prefill_sequencer.$prefill_sequencer.v:48$proc$49'.
+Found and cleaned up 4 empty switches in `\adaptive_select.$adaptive_select.v:33$proc$16'.
+Removing empty process `adaptive_select.$adaptive_select.v:33$proc$16'.
+Cleaned up 17 empty switches.
+
+4.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module adaptive_prefill.
+<suppressed ~13 debug messages>
+Optimizing module prefill_sequencer.
+<suppressed ~4 debug messages>
+Optimizing module adaptive_select.
+
+4.3. Executing CHECK pass (checking for obvious problems).
+Checking module adaptive_prefill...
+Checking module prefill_sequencer...
+Checking module adaptive_select...
+Found and reported 0 problems.
+
+4.4. Executing FLATTEN pass (flatten design).
+Deleting now unused module prefill_sequencer.
+Deleting now unused module adaptive_select.
+<suppressed ~2 debug messages>
+
+4.5. Executing OPT_EXPR pass (perform const folding).
+Optimizing module adaptive_prefill.
+
+4.6. Executing CHECK pass (checking for obvious problems).
+Checking module adaptive_prefill...
+Found and reported 0 problems.
+
+4.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \adaptive_prefill..
+Removed 180 unused cells and 528 unused wires.
+<suppressed ~193 debug messages>
+
+4.8. Executing OPT pass (performing simple optimizations).
+
+4.8.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module adaptive_prefill.
+
+4.8.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\adaptive_prefill'.
+Computing hashes of 207 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+Computing hashes of 184 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+Computing hashes of 183 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+<suppressed ~72 debug messages>
+Removed a total of 24 cells.
+
+4.8.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \adaptive_prefill..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~114 debug messages>
+
+4.8.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \adaptive_prefill.
+Performed a total of 0 changes.
+
+4.8.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\adaptive_prefill'.
+Computing hashes of 183 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+Removed a total of 0 cells.
+
+4.8.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.8.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \adaptive_prefill..
+Removed 0 unused cells and 24 unused wires.
+<suppressed ~1 debug messages>
+
+4.8.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module adaptive_prefill.
+
+4.8.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.8.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \adaptive_prefill..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~114 debug messages>
+
+4.8.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \adaptive_prefill.
+Performed a total of 0 changes.
+
+4.8.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\adaptive_prefill'.
+Computing hashes of 183 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+Removed a total of 0 cells.
+
+4.8.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.8.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \adaptive_prefill..
+
+4.8.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module adaptive_prefill.
+
+4.8.16. Finished fast OPT passes. (There is nothing left to do.)
+
+4.9. Executing FSM pass (extract and optimize FSM).
+
+4.9.1. Executing FSM_DETECT pass (finding FSMs in design).
+Not marking adaptive_prefill.state as FSM state register:
+    Users of register don't seem to benefit from recoding.
+
+4.9.2. Executing FSM_EXTRACT pass (extracting FSM from design).
+
+4.9.3. Executing FSM_OPT pass (simple optimizations of FSMs).
+
+4.9.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \adaptive_prefill..
+
+4.9.5. Executing FSM_OPT pass (simple optimizations of FSMs).
+
+4.9.6. Executing FSM_RECODE pass (re-assigning FSM state encoding).
+
+4.9.7. Executing FSM_INFO pass (dumping all available information on FSM cells).
+
+4.9.8. Executing FSM_MAP pass (mapping FSMs to basic logic).
+
+4.10. Executing OPT pass (performing simple optimizations).
+
+4.10.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module adaptive_prefill.
+
+4.10.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\adaptive_prefill'.
+Computing hashes of 183 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+Removed a total of 0 cells.
+
+4.10.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \adaptive_prefill..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~114 debug messages>
+
+4.10.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \adaptive_prefill.
+Performed a total of 0 changes.
+
+4.10.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\adaptive_prefill'.
+Computing hashes of 183 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+Removed a total of 0 cells.
+
+4.10.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $procdff$912 ($dff) from module adaptive_prefill (D = \cols, Q = \width).
+Adding EN signal on $procdff$913 ($dff) from module adaptive_prefill (D = \selector.best_id, Q = \cmd_policy).
+Adding SRST signal on $procdff$914 ($dff) from module adaptive_prefill (D = $procmux$242_Y, Q = \state, rval = 3'000).
+Adding EN signal on $auto$ff.cc:337:slice$960 ($sdff) from module adaptive_prefill (D = $procmux$242_Y, Q = \state).
+Adding EN signal on $procdff$915 ($dff) from module adaptive_prefill (D = \tokens, Q = \n).
+Adding EN signal on $procdff$916 ($dff) from module adaptive_prefill (D = \slots, Q = \normal_slots).
+Adding EN signal on $procdff$917 ($dff) from module adaptive_prefill (D = \cached_slots, Q = \pin_slots).
+Adding EN signal on $procdff$918 ($dff) from module adaptive_prefill (D = $adaptive_prefill.v:49$ternary$173_Y, Q = \group_cost).
+Adding EN signal on $procdff$919 ($dff) from module adaptive_prefill (D = $adaptive_prefill.v:50$ternary$174_Y, Q = \hybrid_cost).
+Adding SRST signal on $flatten\selector.$procdff$947 ($dff) from module adaptive_prefill (D = $flatten\selector.$procmux$885_Y, Q = \selector.pending, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$999 ($sdff) from module adaptive_prefill (D = $flatten\selector.$procmux$885_Y, Q = \selector.pending).
+Adding SRST signal on $flatten\selector.$procdff$946 ($dff) from module adaptive_prefill (D = $flatten\selector.$procmux$891_Y, Q = \selector.partial_valid, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1003 ($sdff) from module adaptive_prefill (D = $flatten\selector.$adaptive_select.v:45$logic_not$18_Y, Q = \selector.partial_valid).
+Adding SRST signal on $flatten\selector.$procdff$945 ($dff) from module adaptive_prefill (D = $flatten\selector.$procmux$899_Y, Q = \selector.best_cycles, rval = 64'0000000000000000000000000000000000000000000000000000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$1005 ($sdff) from module adaptive_prefill (D = \selector.in_cycles, Q = \selector.best_cycles).
+Adding SRST signal on $flatten\selector.$procdff$944 ($dff) from module adaptive_prefill (D = $flatten\selector.$procmux$907_Y, Q = \selector.best_id, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$1009 ($sdff) from module adaptive_prefill (D = \state [1:0], Q = \selector.best_id).
+Adding SRST signal on $flatten\commands.$procdff$928 ($dff) from module adaptive_prefill (D = $flatten\commands.$procmux$782_Y, Q = \commands.active, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$1013 ($sdff) from module adaptive_prefill (D = $flatten\commands.$procmux$782_Y, Q = \commands.active).
+Adding EN signal on $flatten\commands.$procdff$927 ($dff) from module adaptive_prefill (D = \chosen_slots, Q = \commands.capacity).
+Adding EN signal on $flatten\commands.$procdff$926 ($dff) from module adaptive_prefill (D = \n, Q = \commands.total).
+Adding EN signal on $flatten\commands.$procdff$925 ($dff) from module adaptive_prefill (D = $flatten\commands.$procmux$809_Y, Q = \commands.cmd_local).
+Adding EN signal on $flatten\commands.$procdff$924 ($dff) from module adaptive_prefill (D = $flatten\commands.$procmux$824_Y, Q = \commands.cmd_stop).
+Adding EN signal on $flatten\commands.$procdff$923 ($dff) from module adaptive_prefill (D = $flatten\commands.$procmux$839_Y, Q = \commands.cmd_start).
+Adding SRST signal on $auto$ff.cc:337:slice$1051 ($dffe) from module adaptive_prefill (D = $flatten\commands.$procmux$836_Y, Q = \commands.cmd_start, rval = 0).
+Adding EN signal on $flatten\commands.$procdff$922 ($dff) from module adaptive_prefill (D = $flatten\commands.$procmux$854_Y, Q = \commands.cmd_hi).
+Adding EN signal on $flatten\commands.$procdff$921 ($dff) from module adaptive_prefill (D = $flatten\commands.$procmux$871_Y, Q = \commands.cmd_lo).
+Adding SRST signal on $auto$ff.cc:337:slice$1072 ($dffe) from module adaptive_prefill (D = $flatten\commands.$procmux$868_Y, Q = \commands.cmd_lo, rval = 0).
+Adding EN signal on $flatten\commands.$procdff$920 ($dff) from module adaptive_prefill (D = \commands.first_stop, Q = \commands.width).
+
+4.10.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \adaptive_prefill..
+Removed 45 unused cells and 45 unused wires.
+<suppressed ~46 debug messages>
+
+4.10.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module adaptive_prefill.
+<suppressed ~11 debug messages>
+
+4.10.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.10.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \adaptive_prefill..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~58 debug messages>
+
+4.10.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \adaptive_prefill.
+Performed a total of 0 changes.
+
+4.10.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\adaptive_prefill'.
+Computing hashes of 193 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+Computing hashes of 168 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+Computing hashes of 159 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+<suppressed ~102 debug messages>
+Removed a total of 34 cells.
+
+4.10.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.10.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \adaptive_prefill..
+Removed 0 unused cells and 34 unused wires.
+<suppressed ~1 debug messages>
+
+4.10.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module adaptive_prefill.
+
+4.10.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.10.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \adaptive_prefill..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~58 debug messages>
+
+4.10.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \adaptive_prefill.
+Performed a total of 0 changes.
+
+4.10.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\adaptive_prefill'.
+Computing hashes of 159 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+Removed a total of 0 cells.
+
+4.10.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.10.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \adaptive_prefill..
+
+4.10.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module adaptive_prefill.
+
+4.10.23. Finished fast OPT passes. (There is nothing left to do.)
+
+4.11. Executing WREDUCE pass (reducing word size of cells).
+Removed top 1 bits (of 2) from port B of cell adaptive_prefill.$auto$simple.cc:214:make_patterns_logic$967 ($ne).
+Removed top 1 bits (of 2) from port B of cell adaptive_prefill.$auto$simple.cc:214:make_patterns_logic$1033 ($ne).
+Removed top 29 bits (of 32) from mux cell adaptive_prefill.$adaptive_prefill.v:57$ternary$176 ($mux).
+Removed top 1 bits (of 3) from port B of cell adaptive_prefill.$procmux$249_CMP0 ($eq).
+Removed top 2 bits (of 3) from port B of cell adaptive_prefill.$procmux$252_CMP0 ($eq).
+Removed top 1 bits (of 3) from port B of cell adaptive_prefill.$procmux$264_CMP0 ($eq).
+Removed top 1 bits (of 33) from port B of cell adaptive_prefill.$flatten\commands.$prefill_sequencer.v:39$gt$139 ($gt).
+Removed top 1 bits (of 33) from port A of cell adaptive_prefill.$flatten\commands.$prefill_sequencer.v:38$add$138 ($add).
+Removed top 1 bits (of 33) from port B of cell adaptive_prefill.$flatten\commands.$prefill_sequencer.v:38$add$138 ($add).
+Removed top 1 bits (of 33) from port B of cell adaptive_prefill.$flatten\commands.$prefill_sequencer.v:39$gt$135 ($gt).
+Removed top 1 bits (of 33) from port A of cell adaptive_prefill.$flatten\commands.$prefill_sequencer.v:38$add$134 ($add).
+Removed top 1 bits (of 33) from port B of cell adaptive_prefill.$flatten\commands.$prefill_sequencer.v:38$add$134 ($add).
+Removed top 1 bits (of 33) from port B of cell adaptive_prefill.$flatten\commands.$prefill_sequencer.v:39$gt$97 ($gt).
+Removed top 1 bits (of 33) from port A of cell adaptive_prefill.$flatten\commands.$prefill_sequencer.v:38$add$96 ($add).
+Removed top 1 bits (of 33) from port B of cell adaptive_prefill.$flatten\commands.$prefill_sequencer.v:38$add$96 ($add).
+Removed top 29 bits (of 32) from wire adaptive_prefill.$adaptive_prefill.v:57$ternary$176_Y.
+
+4.12. Executing PEEPOPT pass (run peephole optimizers).
+
+4.13. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \adaptive_prefill..
+Removed 0 unused cells and 1 unused wires.
+<suppressed ~1 debug messages>
+
+4.14. Executing ALUMACC pass (create $alu and $macc cells).
+Extracting $alu and $macc cells in module adaptive_prefill:
+  creating $macc model for $flatten\commands.$prefill_sequencer.v:44$sub$36 ($sub).
+  creating $macc model for $flatten\commands.$prefill_sequencer.v:38$add$138 ($add).
+  creating $macc model for $flatten\commands.$prefill_sequencer.v:38$add$134 ($add).
+  creating $macc model for $flatten\commands.$prefill_sequencer.v:38$add$96 ($add).
+  creating $alu model for $macc $flatten\commands.$prefill_sequencer.v:38$add$96.
+  creating $alu model for $macc $flatten\commands.$prefill_sequencer.v:38$add$134.
+  creating $alu model for $macc $flatten\commands.$prefill_sequencer.v:38$add$138.
+  creating $alu model for $macc $flatten\commands.$prefill_sequencer.v:44$sub$36.
+  creating $alu model for $flatten\commands.$prefill_sequencer.v:44$ge$35 ($ge): merged with $flatten\commands.$prefill_sequencer.v:44$sub$36.
+  creating $alu model for $flatten\commands.$prefill_sequencer.v:43$lt$33 ($lt): new $alu
+  creating $alu model for $flatten\selector.$adaptive_select.v:25$lt$2 ($lt): new $alu
+  creating $alu model for $flatten\selector.$adaptive_select.v:26$lt$5 ($lt): new $alu
+  creating $alu model for $flatten\commands.$prefill_sequencer.v:39$gt$139 ($gt): new $alu
+  creating $alu model for $flatten\commands.$prefill_sequencer.v:74$lt$137 ($lt): new $alu
+  creating $alu model for $flatten\commands.$prefill_sequencer.v:39$gt$135 ($gt): new $alu
+  creating $alu model for $flatten\commands.$prefill_sequencer.v:61$gt$100 ($gt): new $alu
+  creating $alu model for $flatten\commands.$prefill_sequencer.v:28$ge$22 ($ge): new $alu
+  creating $alu model for $adaptive_prefill.v:36$ge$167 ($ge): merged with $flatten\commands.$prefill_sequencer.v:43$lt$33.
+  creating $alu model for $flatten\commands.$prefill_sequencer.v:39$gt$97 ($gt): new $alu
+  creating $alu model for $adaptive_prefill.v:20$gt$141 ($gt): new $alu
+  creating $alu model for $flatten\selector.$adaptive_select.v:26$eq$4 ($eq): merged with $flatten\selector.$adaptive_select.v:25$lt$2.
+  creating $alu cell for $adaptive_prefill.v:20$gt$141: $auto$alumacc.cc:578:replace_alu$1100
+  creating $alu cell for $flatten\commands.$prefill_sequencer.v:39$gt$97: $auto$alumacc.cc:578:replace_alu$1111
+  creating $alu cell for $flatten\commands.$prefill_sequencer.v:28$ge$22: $auto$alumacc.cc:578:replace_alu$1122
+  creating $alu cell for $flatten\commands.$prefill_sequencer.v:61$gt$100: $auto$alumacc.cc:578:replace_alu$1135
+  creating $alu cell for $flatten\commands.$prefill_sequencer.v:39$gt$135: $auto$alumacc.cc:578:replace_alu$1146
+  creating $alu cell for $flatten\commands.$prefill_sequencer.v:74$lt$137: $auto$alumacc.cc:578:replace_alu$1157
+  creating $alu cell for $flatten\commands.$prefill_sequencer.v:39$gt$139: $auto$alumacc.cc:578:replace_alu$1162
+  creating $alu cell for $flatten\selector.$adaptive_select.v:26$lt$5: $auto$alumacc.cc:578:replace_alu$1173
+  creating $alu cell for $flatten\selector.$adaptive_select.v:25$lt$2, $flatten\selector.$adaptive_select.v:26$eq$4: $auto$alumacc.cc:578:replace_alu$1178
+  creating $alu cell for $flatten\commands.$prefill_sequencer.v:43$lt$33, $adaptive_prefill.v:36$ge$167: $auto$alumacc.cc:578:replace_alu$1185
+  creating $alu cell for $flatten\commands.$prefill_sequencer.v:44$sub$36, $flatten\commands.$prefill_sequencer.v:44$ge$35: $auto$alumacc.cc:578:replace_alu$1198
+  creating $alu cell for $flatten\commands.$prefill_sequencer.v:38$add$138: $auto$alumacc.cc:578:replace_alu$1207
+  creating $alu cell for $flatten\commands.$prefill_sequencer.v:38$add$134: $auto$alumacc.cc:578:replace_alu$1210
+  creating $alu cell for $flatten\commands.$prefill_sequencer.v:38$add$96: $auto$alumacc.cc:578:replace_alu$1213
+  created 14 $alu and 0 $macc cells.
+
+4.15. Executing SHARE pass (SAT-based resource sharing).
+
+4.16. Executing OPT pass (performing simple optimizations).
+
+4.16.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module adaptive_prefill.
+<suppressed ~8 debug messages>
+
+4.16.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\adaptive_prefill'.
+Computing hashes of 193 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+Removed a total of 0 cells.
+
+4.16.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \adaptive_prefill..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~58 debug messages>
+
+4.16.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \adaptive_prefill.
+Performed a total of 0 changes.
+
+4.16.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\adaptive_prefill'.
+Computing hashes of 193 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+Removed a total of 0 cells.
+
+4.16.6. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.16.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \adaptive_prefill..
+Removed 4 unused cells and 17 unused wires.
+<suppressed ~6 debug messages>
+
+4.16.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module adaptive_prefill.
+
+4.16.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.16.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \adaptive_prefill..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~58 debug messages>
+
+4.16.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \adaptive_prefill.
+Performed a total of 0 changes.
+
+4.16.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\adaptive_prefill'.
+Computing hashes of 189 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+Removed a total of 0 cells.
+
+4.16.13. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.16.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \adaptive_prefill..
+
+4.16.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module adaptive_prefill.
+
+4.16.16. Finished fast OPT passes. (There is nothing left to do.)
+
+4.17. Executing MEMORY pass.
+
+4.17.1. Executing OPT_MEM pass (optimize memories).
+Performed a total of 0 transformations.
+
+4.17.2. Executing OPT_MEM_PRIORITY pass (removing unnecessary memory write priority relations).
+Performed a total of 0 transformations.
+
+4.17.3. Executing OPT_MEM_FEEDBACK pass (finding memory read-to-write feedback paths).
+
+4.17.4. Executing MEMORY_BMUX2ROM pass (converting muxes to ROMs).
+
+4.17.5. Executing MEMORY_DFF pass (merging $dff cells to $memrd).
+
+4.17.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \adaptive_prefill..
+
+4.17.7. Executing MEMORY_SHARE pass (consolidating $memrd/$memwr cells).
+
+4.17.8. Executing OPT_MEM_WIDEN pass (optimize memories where all ports are wide).
+Performed a total of 0 transformations.
+
+4.17.9. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \adaptive_prefill..
+
+4.17.10. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+4.18. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \adaptive_prefill..
+
+4.19. Executing OPT pass (performing simple optimizations).
+
+4.19.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module adaptive_prefill.
+<suppressed ~21 debug messages>
+
+4.19.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\adaptive_prefill'.
+Computing hashes of 168 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+Removed a total of 0 cells.
+
+4.19.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.19.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \adaptive_prefill..
+Removed 0 unused cells and 21 unused wires.
+<suppressed ~1 debug messages>
+
+4.19.5. Finished fast OPT passes.
+
+4.20. Executing MEMORY_MAP pass (converting memories to logic and flip-flops).
+
+4.21. Executing OPT pass (performing simple optimizations).
+
+4.21.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module adaptive_prefill.
+<suppressed ~2 debug messages>
+
+4.21.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\adaptive_prefill'.
+Computing hashes of 168 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+Removed a total of 0 cells.
+
+4.21.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \adaptive_prefill..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~33 debug messages>
+
+4.21.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \adaptive_prefill.
+    New ctrl vector for $pmux cell $procmux$242: { $procmux$246_CMP \selector.in_last $adaptive_prefill.v:27$eq$148_Y $adaptive_prefill.v:24$eq$143_Y }
+    Consolidated identical input bits for $mux cell $adaptive_prefill.v:57$ternary$176:
+      Old ports: A=3'000, B=3'100, Y=$adaptive_prefill.v:57$ternary$176_Y
+      New ports: A=1'0, B=1'1, Y=$adaptive_prefill.v:57$ternary$176_Y [2]
+      New connections: $adaptive_prefill.v:57$ternary$176_Y [1:0] = 2'00
+  Optimizing cells in module \adaptive_prefill.
+Performed a total of 2 changes.
+
+4.21.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\adaptive_prefill'.
+Computing hashes of 168 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+Removed a total of 0 cells.
+
+4.21.6. Executing OPT_SHARE pass.
+
+4.21.7. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $auto$ff.cc:337:slice$1060 ($sdffce) from module adaptive_prefill (D = \commands.cmd_stop, Q = \commands.cmd_start, rval = 0).
+
+4.21.8. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \adaptive_prefill..
+Removed 1 unused cells and 1 unused wires.
+<suppressed ~2 debug messages>
+
+4.21.9. Executing OPT_EXPR pass (perform const folding).
+Optimizing module adaptive_prefill.
+<suppressed ~1 debug messages>
+
+4.21.10. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.21.11. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \adaptive_prefill..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~30 debug messages>
+
+4.21.12. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \adaptive_prefill.
+    New input vector for $reduce_or cell $auto$simple.cc:256:combine_resets$1218: { $flatten\commands.$prefill_sequencer.v:51$logic_and$80_Y $auto$rtlil.cc:3197:Not$1132 $auto$rtlil.cc:3200:ReduceAnd$1128 }
+  Optimizing cells in module \adaptive_prefill.
+Performed a total of 1 changes.
+
+4.21.13. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\adaptive_prefill'.
+Computing hashes of 167 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+Removed a total of 0 cells.
+
+4.21.14. Executing OPT_SHARE pass.
+
+4.21.15. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.21.16. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \adaptive_prefill..
+Removed 0 unused cells and 1 unused wires.
+<suppressed ~1 debug messages>
+
+4.21.17. Executing OPT_EXPR pass (perform const folding).
+Optimizing module adaptive_prefill.
+
+4.21.18. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.21.19. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \adaptive_prefill..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~30 debug messages>
+
+4.21.20. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \adaptive_prefill.
+Performed a total of 0 changes.
+
+4.21.21. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\adaptive_prefill'.
+Computing hashes of 167 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+Removed a total of 0 cells.
+
+4.21.22. Executing OPT_SHARE pass.
+
+4.21.23. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.21.24. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \adaptive_prefill..
+
+4.21.25. Executing OPT_EXPR pass (perform const folding).
+Optimizing module adaptive_prefill.
+
+4.21.26. Finished fast OPT passes. (There is nothing left to do.)
+
+4.22. Executing TECHMAP pass (map to technology primitives).
+
+4.22.1. Executing Verilog-2005 frontend: /share/techmap.v
+Parsing Verilog input from `/share/techmap.v' to AST representation.
+Generating RTLIL representation for module `\_90_simplemap_bool_ops'.
+Generating RTLIL representation for module `\_90_simplemap_reduce_ops'.
+Generating RTLIL representation for module `\_90_simplemap_logic_ops'.
+Generating RTLIL representation for module `\_90_simplemap_compare_ops'.
+Generating RTLIL representation for module `\_90_simplemap_various'.
+Generating RTLIL representation for module `\_90_simplemap_registers'.
+Generating RTLIL representation for module `\_90_shift_ops_shr_shl_sshl_sshr'.
+Generating RTLIL representation for module `\_90_shift_shiftx'.
+Generating RTLIL representation for module `\_90_fa'.
+Generating RTLIL representation for module `\_90_lcu_brent_kung'.
+Generating RTLIL representation for module `\_90_alu'.
+Generating RTLIL representation for module `\_90_macc'.
+Generating RTLIL representation for module `\_90_alumacc'.
+Generating RTLIL representation for module `$__div_mod_u'.
+Generating RTLIL representation for module `$__div_mod_trunc'.
+Generating RTLIL representation for module `\_90_div'.
+Generating RTLIL representation for module `\_90_mod'.
+Generating RTLIL representation for module `$__div_mod_floor'.
+Generating RTLIL representation for module `\_90_divfloor'.
+Generating RTLIL representation for module `\_90_modfloor'.
+Generating RTLIL representation for module `\_90_pow'.
+Generating RTLIL representation for module `\_90_demux'.
+Generating RTLIL representation for module `\_90_lut'.
+Generating RTLIL representation for module `$connect'.
+Generating RTLIL representation for module `$input_port'.
+Successfully finished Verilog frontend.
+
+4.22.2. Continuing TECHMAP pass.
+Using extmapper simplemap for cells of type $dffe.
+Using extmapper simplemap for cells of type $not.
+Using extmapper simplemap for cells of type $reduce_and.
+Using extmapper simplemap for cells of type $sdffe.
+Using extmapper simplemap for cells of type $ne.
+Using template $paramod$fbc7873bff55778c0b3173955b7e4bce1d9d6834\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $reduce_bool.
+Using extmapper simplemap for cells of type $or.
+Using extmapper simplemap for cells of type $sdffce.
+Using template $paramod$857150d3a9b7fb38b73bbaa31ff652415e553f98\_90_alu for cells of type $alu.
+Using template $paramod$ba2b8c117ce4915aa78c6334bae512cf5c3ff68e\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $reduce_or.
+Using template $paramod$7e708ae28ab761f11d0fb59d3ffc72f6a4baf5d9\_90_alu for cells of type $alu.
+Using template $paramod$039520c137afc9cd69dd56c3fb11a4e1fbe5f664\_90_alu for cells of type $alu.
+Using extmapper simplemap for cells of type $logic_and.
+Using extmapper simplemap for cells of type $logic_or.
+Using extmapper simplemap for cells of type $mux.
+Using extmapper simplemap for cells of type $eq.
+Using extmapper simplemap for cells of type $pmux.
+Using extmapper simplemap for cells of type $logic_not.
+Using extmapper simplemap for cells of type $and.
+Using extmapper simplemap for cells of type $xor.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000100000 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000100000 for cells of type $lcu.
+Using extmapper simplemap for cells of type $pos.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000100001 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000100001 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000000000010 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000000000010 for cells of type $lcu.
+Using template $paramod\_90_fa\WIDTH=32'00000000000000000000000001000000 for cells of type $fa.
+Using template $paramod\_90_lcu_brent_kung\WIDTH=32'00000000000000000000000001000000 for cells of type $lcu.
+No more expansions possible.
+<suppressed ~3025 debug messages>
+
+4.23. Executing OPT pass (performing simple optimizations).
+
+4.23.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module adaptive_prefill.
+<suppressed ~2204 debug messages>
+
+4.23.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\adaptive_prefill'.
+Computing hashes of 5922 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+Computing hashes of 5537 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+Computing hashes of 5464 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+Computing hashes of 5433 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+Computing hashes of 5422 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+Computing hashes of 5421 cells of `\adaptive_prefill'.
+Finding duplicate cells in `\adaptive_prefill'.
+<suppressed ~1503 debug messages>
+Removed a total of 501 cells.
+
+4.23.3. Executing OPT_DFF pass (perform DFF optimizations).
+
+4.23.4. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \adaptive_prefill..
+Removed 857 unused cells and 1250 unused wires.
+<suppressed ~858 debug messages>
+
+4.23.5. Finished fast OPT passes.
+
+4.24. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `adaptive_prefill'. Setting top module to adaptive_prefill.
+
+4.24.1. Analyzing design hierarchy..
+Top module:  \adaptive_prefill
+
+4.24.2. Analyzing design hierarchy..
+Top module:  \adaptive_prefill
+Removed 0 unused modules.
+
+4.25. Printing statistics.
+
+=== adaptive_prefill ===
+
+        +----------Local Count, excluding submodules.
+        | 
+     1354 wires
+     5837 wire bits
+       82 public wires
+     1745 public wire bits
+       25 ports
+      745 port bits
+     4564 cells
+     1456   $_AND_
+      450   $_DFFE_PP_
+      739   $_MUX_
+      323   $_NOT_
+      820   $_OR_
+       64   $_SDFFCE_PP0P_
+       72   $_SDFFE_PP0P_
+      638   $_XOR_
+        2   $scopeinfo
+
+4.26. Executing CHECK pass (checking for obvious problems).
+Checking module adaptive_prefill...
+Found and reported 0 problems.
+
+5. Executing CHECK pass (checking for obvious problems).
+Checking module adaptive_prefill...
+Found and reported 0 problems.
+
+6. Printing statistics.
+
+=== adaptive_prefill ===
+
+        +----------Local Count, excluding submodules.
+        | 
+     1354 wires
+     5837 wire bits
+       82 public wires
+     1745 public wire bits
+       25 ports
+      745 port bits
+     4564 cells
+     1456   $_AND_
+      450   $_DFFE_PP_
+      739   $_MUX_
+      323   $_NOT_
+      820   $_OR_
+       64   $_SDFFCE_PP0P_
+       72   $_SDFFE_PP0P_
+      638   $_XOR_
+        2   $scopeinfo
+
+7. Executing LTP pass (find longest path).
+
+Longest topological path in adaptive_prefill (length=46):
+    0: \n [0]
+    1: $auto$alumacc.cc:578:replace_alu$1111.BB [0] (via $auto$simplemap.cc:46:simplemap_not$5559)
+    2: $auto$alumacc.cc:578:replace_alu$1185.fa.X [0] (via $auto$simplemap.cc:106:simplemap_bitop$9511)
+    3: $auto$alumacc.cc:578:replace_alu$1185.CO [0] (via $auto$simplemap.cc:106:simplemap_bitop$9716)
+    4: $techmap$auto$alumacc.cc:578:replace_alu$1185.lcu.$/share/techmap.v:240$and$3671_Y (via $auto$simplemap.cc:106:simplemap_bitop$9677)
+    5: $auto$alumacc.cc:578:replace_alu$1185.CO [1] (via $auto$simplemap.cc:106:simplemap_bitop$9715)
+    6: $techmap$auto$alumacc.cc:578:replace_alu$1185.lcu.$/share/techmap.v:240$and$3719_Y (via $auto$simplemap.cc:106:simplemap_bitop$9629)
+    7: $auto$alumacc.cc:578:replace_alu$1185.CO [3] (via $auto$simplemap.cc:106:simplemap_bitop$9714)
+    8: $techmap$auto$alumacc.cc:578:replace_alu$1185.lcu.$/share/techmap.v:240$and$3743_Y (via $auto$simplemap.cc:106:simplemap_bitop$9605)
+    9: $auto$alumacc.cc:578:replace_alu$1185.CO [7] (via $auto$simplemap.cc:106:simplemap_bitop$9712)
+   10: $techmap$auto$alumacc.cc:578:replace_alu$1185.lcu.$/share/techmap.v:240$and$3755_Y (via $auto$simplemap.cc:106:simplemap_bitop$9593)
+   11: $auto$alumacc.cc:578:replace_alu$1185.CO [15] (via $auto$simplemap.cc:106:simplemap_bitop$9711)
+   12: $techmap$auto$alumacc.cc:578:replace_alu$1185.lcu.$/share/techmap.v:240$and$3761_Y (via $auto$simplemap.cc:106:simplemap_bitop$9587)
+   13: $auto$alumacc.cc:578:replace_alu$1185.CO [31] (via $auto$simplemap.cc:106:simplemap_bitop$9710)
+   14: \commands.first_stop [0] (via $auto$simplemap.cc:298:simplemap_mux$3566)
+   15: $auto$alumacc.cc:578:replace_alu$1213.CO [0] (via $auto$simplemap.cc:106:simplemap_bitop$6121)
+   16: $techmap$auto$alumacc.cc:578:replace_alu$1213.lcu.$/share/techmap.v:240$and$3949_Y (via $auto$simplemap.cc:106:simplemap_bitop$6290)
+   17: $auto$alumacc.cc:578:replace_alu$1213.CO [1] (via $auto$simplemap.cc:106:simplemap_bitop$6329)
+   18: $techmap$auto$alumacc.cc:578:replace_alu$1213.lcu.$/share/techmap.v:240$and$3997_Y (via $auto$simplemap.cc:106:simplemap_bitop$6242)
+   19: $auto$alumacc.cc:578:replace_alu$1213.CO [3] (via $auto$simplemap.cc:106:simplemap_bitop$6327)
+   20: $techmap$auto$alumacc.cc:578:replace_alu$1213.lcu.$/share/techmap.v:240$and$4021_Y (via $auto$simplemap.cc:106:simplemap_bitop$6218)
+   21: $auto$alumacc.cc:578:replace_alu$1213.CO [7] (via $auto$simplemap.cc:106:simplemap_bitop$6325)
+   22: $techmap$auto$alumacc.cc:578:replace_alu$1213.lcu.$/share/techmap.v:240$and$4033_Y (via $auto$simplemap.cc:106:simplemap_bitop$6206)
+   23: $auto$alumacc.cc:578:replace_alu$1213.CO [15] (via $auto$simplemap.cc:106:simplemap_bitop$6324)
+   24: $techmap$auto$alumacc.cc:578:replace_alu$1213.lcu.$/share/techmap.v:248$and$4042_Y (via $auto$simplemap.cc:106:simplemap_bitop$6197)
+   25: $auto$alumacc.cc:578:replace_alu$1213.CO [23] (via $auto$simplemap.cc:106:simplemap_bitop$6321)
+   26: $techmap$auto$alumacc.cc:578:replace_alu$1213.lcu.$/share/techmap.v:248$and$4051_Y (via $auto$simplemap.cc:106:simplemap_bitop$6188)
+   27: $auto$alumacc.cc:578:replace_alu$1213.CO [27] (via $auto$simplemap.cc:106:simplemap_bitop$6317)
+   28: $techmap$auto$alumacc.cc:578:replace_alu$1213.lcu.$/share/techmap.v:248$and$4072_Y (via $auto$simplemap.cc:106:simplemap_bitop$6216)
+   29: $auto$alumacc.cc:578:replace_alu$1213.CO [29] (via $auto$simplemap.cc:106:simplemap_bitop$6306)
+   30: $techmap$auto$alumacc.cc:578:replace_alu$1213.lcu.$/share/techmap.v:248$and$4117_Y (via $auto$simplemap.cc:106:simplemap_bitop$6289)
+   31: $auto$alumacc.cc:578:replace_alu$1213.CO [30] (via $auto$simplemap.cc:106:simplemap_bitop$6322)
+   32: $auto$alumacc.cc:578:replace_alu$1111.A [31] (via $auto$simplemap.cc:106:simplemap_bitop$3905)
+   33: $auto$alumacc.cc:578:replace_alu$1111.P [31] (via $auto$simplemap.cc:106:simplemap_bitop$6494)
+   34: $auto$simplemap.cc:148:simplemap_reduce$1795 [15] (via $auto$simplemap.cc:106:simplemap_bitop$6552)
+   35: $auto$simplemap.cc:148:simplemap_reduce$1812 [7] (via $auto$simplemap.cc:106:simplemap_bitop$6528)
+   36: $auto$simplemap.cc:148:simplemap_reduce$1821 [3] (via $auto$simplemap.cc:106:simplemap_bitop$6516)
+   37: $auto$simplemap.cc:148:simplemap_reduce$1826 [1] (via $auto$simplemap.cc:106:simplemap_bitop$6510)
+   38: $techmap$auto$alumacc.cc:578:replace_alu$1111.lcu.$/share/techmap.v:240$and$4039_Y (via $auto$simplemap.cc:106:simplemap_bitop$6509)
+   39: $auto$alumacc.cc:578:replace_alu$1111.CO [31] (via $auto$simplemap.cc:106:simplemap_bitop$6632)
+   40: $techmap$auto$alumacc.cc:578:replace_alu$1111.lcu.$/share/techmap.v:248$and$4120_Y (via $auto$simplemap.cc:106:simplemap_bitop$6603)
+   41: $auto$alumacc.cc:578:replace_alu$1111.CO [32] (via $auto$simplemap.cc:106:simplemap_bitop$6635)
+   42: $auto$rtlil.cc:3197:Not$1115 (via $auto$simplemap.cc:46:simplemap_not$1755)
+   43: $auto$rtlil.cc:3246:Or$1119 (via $auto$simplemap.cc:106:simplemap_bitop$1835)
+   44: $flatten\commands.$prefill_sequencer.v:39$ternary$98_Y [31] (via $auto$simplemap.cc:298:simplemap_mux$3533)
+   45: $flatten\commands.$prefill_sequencer.v:57$ternary$99_Y [31] (via $auto$simplemap.cc:298:simplemap_mux$3501)
+   46: $flatten\commands.$procmux$854_Y [31] (via $auto$simplemap.cc:298:simplemap_mux$3276)
+   ff: \commands.cmd_hi [31] (via $auto$ff.cc:337:slice$1947)
+
+End of script. Logfile hash: 4bb944981a, time: 1.09s, user: 1.12s, system: 0.00s
+Yosys 0.71 (git sha1 b4c586fd3, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)
+Time spent: 22% 26x opt_expr (0 sec), 12% 1x techmap (0 sec), ...

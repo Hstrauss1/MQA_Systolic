@@ -1,0 +1,1313 @@
+{
+  "linked": {
+    "case": "linked",
+    "top": "linked_array",
+    "sha256": "a7c8e24c71f43ef79ed935f1424c52cebe0bcfcaec1312b506ebe5dc7adef550",
+    "ports": {
+      "clk": [
+        "input",
+        1
+      ],
+      "reset": [
+        "input",
+        1
+      ],
+      "start_valid": [
+        "input",
+        1
+      ],
+      "qk_valid": [
+        "input",
+        1
+      ],
+      "uv_valid": [
+        "input",
+        1
+      ],
+      "u_ready": [
+        "input",
+        1
+      ],
+      "done_ready": [
+        "input",
+        1
+      ],
+      "start_ready": [
+        "output",
+        1
+      ],
+      "qk_ready": [
+        "output",
+        1
+      ],
+      "uv_ready": [
+        "output",
+        1
+      ],
+      "u_valid": [
+        "output",
+        1
+      ],
+      "done_valid": [
+        "output",
+        1
+      ],
+      "mismatch": [
+        "output",
+        1
+      ],
+      "load": [
+        "input",
+        2
+      ],
+      "load_addr": [
+        "input",
+        5
+      ],
+      "k_in": [
+        "input",
+        64
+      ],
+      "v_in": [
+        "input",
+        64
+      ],
+      "inject": [
+        "input",
+        1
+      ],
+      "first": [
+        "input",
+        1
+      ],
+      "remaining": [
+        "input",
+        16
+      ],
+      "q_in": [
+        "input",
+        64
+      ],
+      "u_in": [
+        "input",
+        128
+      ],
+      "m_in": [
+        "input",
+        32
+      ],
+      "l_in": [
+        "input",
+        32
+      ],
+      "u_out": [
+        "output",
+        128
+      ],
+      "m_out": [
+        "output",
+        32
+      ],
+      "l_out": [
+        "output",
+        32
+      ],
+      "live": [
+        "output",
+        1
+      ],
+      "left": [
+        "output",
+        16
+      ]
+    },
+    "instances": 102341,
+    "macros": 3,
+    "lef_area_um2": 168075.368,
+    "planned_core_side_um": 840
+  },
+  "cached": {
+    "case": "cached",
+    "top": "cached_array",
+    "sha256": "9371c4a5b8bed0fa7739ee3f511fefac629a745928f284cef7373f8db10ce31a",
+    "ports": {
+      "clk": [
+        "input",
+        1
+      ],
+      "reset": [
+        "input",
+        1
+      ],
+      "start_valid": [
+        "input",
+        1
+      ],
+      "start_ready": [
+        "output",
+        1
+      ],
+      "n_tokens": [
+        "input",
+        16
+      ],
+      "kv_valid": [
+        "input",
+        1
+      ],
+      "kv_ready": [
+        "output",
+        1
+      ],
+      "k_in": [
+        "input",
+        64
+      ],
+      "v_in": [
+        "input",
+        64
+      ],
+      "q_valid": [
+        "input",
+        1
+      ],
+      "q_ready": [
+        "output",
+        1
+      ],
+      "q_in": [
+        "input",
+        64
+      ],
+      "out_valid": [
+        "output",
+        1
+      ],
+      "out_ready": [
+        "input",
+        1
+      ],
+      "out_meta": [
+        "output",
+        1
+      ],
+      "out_last": [
+        "output",
+        1
+      ],
+      "out_index": [
+        "output",
+        16
+      ],
+      "out_m": [
+        "output",
+        32
+      ],
+      "out_l": [
+        "output",
+        32
+      ],
+      "out_u": [
+        "output",
+        128
+      ],
+      "done": [
+        "output",
+        1
+      ]
+    },
+    "instances": 70421,
+    "macros": 22,
+    "lef_area_um2": 139385.71,
+    "planned_core_side_um": 840
+  },
+  "linked_smoke": {
+    "case": "linked_smoke",
+    "top": "linked_array",
+    "sha256": "705440bac916fc35a9cb400573e1d3335b48bf3810a3446703d409d77cf2132e",
+    "ports": {
+      "clk": [
+        "input",
+        1
+      ],
+      "reset": [
+        "input",
+        1
+      ],
+      "start_valid": [
+        "input",
+        1
+      ],
+      "qk_valid": [
+        "input",
+        1
+      ],
+      "uv_valid": [
+        "input",
+        1
+      ],
+      "u_ready": [
+        "input",
+        1
+      ],
+      "done_ready": [
+        "input",
+        1
+      ],
+      "start_ready": [
+        "output",
+        1
+      ],
+      "qk_ready": [
+        "output",
+        1
+      ],
+      "uv_ready": [
+        "output",
+        1
+      ],
+      "u_valid": [
+        "output",
+        1
+      ],
+      "done_valid": [
+        "output",
+        1
+      ],
+      "mismatch": [
+        "output",
+        1
+      ],
+      "load": [
+        "input",
+        2
+      ],
+      "load_addr": [
+        "input",
+        5
+      ],
+      "k_in": [
+        "input",
+        64
+      ],
+      "v_in": [
+        "input",
+        64
+      ],
+      "inject": [
+        "input",
+        1
+      ],
+      "first": [
+        "input",
+        1
+      ],
+      "remaining": [
+        "input",
+        16
+      ],
+      "q_in": [
+        "input",
+        64
+      ],
+      "u_in": [
+        "input",
+        128
+      ],
+      "m_in": [
+        "input",
+        32
+      ],
+      "l_in": [
+        "input",
+        32
+      ],
+      "u_out": [
+        "output",
+        128
+      ],
+      "m_out": [
+        "output",
+        32
+      ],
+      "l_out": [
+        "output",
+        32
+      ],
+      "live": [
+        "output",
+        1
+      ],
+      "left": [
+        "output",
+        16
+      ]
+    },
+    "instances": 46499,
+    "macros": 3,
+    "lef_area_um2": 104331.926,
+    "planned_core_side_um": 490
+  },
+  "cached_smoke": {
+    "case": "cached_smoke",
+    "top": "cached_array",
+    "sha256": "5c2899a51cd57d8a705de72df033ca32abf0c774613ab9e919f3d4fbb66825ed",
+    "ports": {
+      "clk": [
+        "input",
+        1
+      ],
+      "reset": [
+        "input",
+        1
+      ],
+      "start_valid": [
+        "input",
+        1
+      ],
+      "start_ready": [
+        "output",
+        1
+      ],
+      "n_tokens": [
+        "input",
+        16
+      ],
+      "kv_valid": [
+        "input",
+        1
+      ],
+      "kv_ready": [
+        "output",
+        1
+      ],
+      "k_in": [
+        "input",
+        64
+      ],
+      "v_in": [
+        "input",
+        64
+      ],
+      "q_valid": [
+        "input",
+        1
+      ],
+      "q_ready": [
+        "output",
+        1
+      ],
+      "q_in": [
+        "input",
+        64
+      ],
+      "out_valid": [
+        "output",
+        1
+      ],
+      "out_ready": [
+        "input",
+        1
+      ],
+      "out_meta": [
+        "output",
+        1
+      ],
+      "out_last": [
+        "output",
+        1
+      ],
+      "out_index": [
+        "output",
+        16
+      ],
+      "out_m": [
+        "output",
+        32
+      ],
+      "out_l": [
+        "output",
+        32
+      ],
+      "out_u": [
+        "output",
+        128
+      ],
+      "done": [
+        "output",
+        1
+      ]
+    },
+    "instances": 14880,
+    "macros": 22,
+    "lef_area_um2": 76046.322,
+    "planned_core_side_um": 490
+  },
+  "probe": {
+    "case": "probe",
+    "top": "flow_probe",
+    "sha256": "a97298f1c134dbbf210998c22138c7249ae662716cdc1ff9316b4b464a2fa68e",
+    "ports": {
+      "clk": [
+        "input",
+        1
+      ],
+      "reset": [
+        "input",
+        1
+      ],
+      "enable": [
+        "input",
+        1
+      ],
+      "wr": [
+        "input",
+        1
+      ],
+      "address": [
+        "input",
+        5
+      ],
+      "data": [
+        "input",
+        64
+      ],
+      "mask": [
+        "input",
+        64
+      ],
+      "rd": [
+        "output",
+        64
+      ],
+      "sampled": [
+        "output",
+        8
+      ]
+    },
+    "instances": 11,
+    "macros": 1,
+    "lef_area_um2": 2323.092,
+    "planned_core_side_um": 168
+  },
+  "banked": {
+    "case": "banked",
+    "top": "banked_array",
+    "sha256": "fb49919fc07b5d50cf4287cf3381409e13dd513d39fe965fbdf258f370ab9fe0",
+    "ports": {
+      "clk": [
+        "input",
+        1
+      ],
+      "reset": [
+        "input",
+        1
+      ],
+      "start_valid": [
+        "input",
+        1
+      ],
+      "qk_valid": [
+        "input",
+        1
+      ],
+      "uv_valid": [
+        "input",
+        1
+      ],
+      "u_ready": [
+        "input",
+        1
+      ],
+      "done_ready": [
+        "input",
+        1
+      ],
+      "start_ready": [
+        "output",
+        1
+      ],
+      "qk_ready": [
+        "output",
+        1
+      ],
+      "uv_ready": [
+        "output",
+        1
+      ],
+      "u_valid": [
+        "output",
+        1
+      ],
+      "done_valid": [
+        "output",
+        1
+      ],
+      "mismatch": [
+        "output",
+        1
+      ],
+      "load": [
+        "input",
+        2
+      ],
+      "load_addr": [
+        "input",
+        5
+      ],
+      "k_in": [
+        "input",
+        64
+      ],
+      "v_in": [
+        "input",
+        64
+      ],
+      "inject": [
+        "input",
+        1
+      ],
+      "first": [
+        "input",
+        1
+      ],
+      "remaining": [
+        "input",
+        16
+      ],
+      "q_in": [
+        "input",
+        64
+      ],
+      "u_in": [
+        "input",
+        128
+      ],
+      "m_in": [
+        "input",
+        32
+      ],
+      "l_in": [
+        "input",
+        32
+      ],
+      "u_out": [
+        "output",
+        128
+      ],
+      "m_out": [
+        "output",
+        32
+      ],
+      "l_out": [
+        "output",
+        32
+      ],
+      "live": [
+        "output",
+        1
+      ],
+      "left": [
+        "output",
+        16
+      ]
+    },
+    "instances": 71650,
+    "macros": 7,
+    "lef_area_um2": 110848.584,
+    "planned_core_side_um": 840
+  },
+  "rolling": {
+    "case": "rolling",
+    "top": "cached_roll",
+    "sha256": "fa94619a167432aa7a20106b278b249ed3c9a3a07ac90ce828b6a54eca6dc611",
+    "ports": {
+      "clk": [
+        "input",
+        1
+      ],
+      "reset": [
+        "input",
+        1
+      ],
+      "start_valid": [
+        "input",
+        1
+      ],
+      "start_ready": [
+        "output",
+        1
+      ],
+      "n_tokens": [
+        "input",
+        16
+      ],
+      "kv_valid": [
+        "input",
+        1
+      ],
+      "kv_ready": [
+        "output",
+        1
+      ],
+      "k_in": [
+        "input",
+        64
+      ],
+      "v_in": [
+        "input",
+        64
+      ],
+      "q_valid": [
+        "input",
+        1
+      ],
+      "q_ready": [
+        "output",
+        1
+      ],
+      "q_index": [
+        "output",
+        16
+      ],
+      "q_in": [
+        "input",
+        64
+      ],
+      "out_valid": [
+        "output",
+        1
+      ],
+      "out_ready": [
+        "input",
+        1
+      ],
+      "out_meta": [
+        "output",
+        1
+      ],
+      "out_last": [
+        "output",
+        1
+      ],
+      "out_index": [
+        "output",
+        16
+      ],
+      "out_m": [
+        "output",
+        32
+      ],
+      "out_l": [
+        "output",
+        32
+      ],
+      "out_u": [
+        "output",
+        128
+      ],
+      "done": [
+        "output",
+        1
+      ]
+    },
+    "instances": 137990,
+    "macros": 28,
+    "lef_area_um2": 239253.168,
+    "planned_core_side_um": 840
+  },
+  "paired": {
+    "case": "paired",
+    "top": "cached_pair",
+    "sha256": "5ddaadd41fe820f7f3d80fee4d165cf799068db072131c618de00cea845e678b",
+    "ports": {
+      "clk": [
+        "input",
+        1
+      ],
+      "reset": [
+        "input",
+        1
+      ],
+      "start_valid": [
+        "input",
+        1
+      ],
+      "start_ready": [
+        "output",
+        1
+      ],
+      "n_tokens": [
+        "input",
+        16
+      ],
+      "kv_valid": [
+        "input",
+        1
+      ],
+      "kv_ready": [
+        "output",
+        1
+      ],
+      "k_in": [
+        "input",
+        64
+      ],
+      "v_in": [
+        "input",
+        64
+      ],
+      "q_valid": [
+        "input",
+        1
+      ],
+      "q_ready": [
+        "output",
+        1
+      ],
+      "q_index": [
+        "output",
+        16
+      ],
+      "q_in": [
+        "input",
+        64
+      ],
+      "out_valid": [
+        "output",
+        1
+      ],
+      "out_ready": [
+        "input",
+        1
+      ],
+      "out_meta": [
+        "output",
+        1
+      ],
+      "out_last": [
+        "output",
+        1
+      ],
+      "out_index": [
+        "output",
+        16
+      ],
+      "out_m": [
+        "output",
+        32
+      ],
+      "out_l": [
+        "output",
+        32
+      ],
+      "out_u": [
+        "output",
+        128
+      ],
+      "done": [
+        "output",
+        1
+      ]
+    },
+    "instances": 143815,
+    "macros": 34,
+    "lef_area_um2": 261716.488,
+    "planned_core_side_um": 840
+  },
+  "rolling2": {
+    "case": "rolling2",
+    "top": "cached_many_roll",
+    "sha256": "6cf450f51527830b5e7c2c42a8c4ef2866c680b98e95ede0386cc7aab53c7c08",
+    "ports": {
+      "clk": [
+        "input",
+        1
+      ],
+      "reset": [
+        "input",
+        1
+      ],
+      "start_valid": [
+        "input",
+        1
+      ],
+      "start_ready": [
+        "output",
+        1
+      ],
+      "n_tokens": [
+        "input",
+        16
+      ],
+      "kv_valid": [
+        "input",
+        1
+      ],
+      "kv_ready": [
+        "output",
+        1
+      ],
+      "k_in": [
+        "input",
+        64
+      ],
+      "v_in": [
+        "input",
+        64
+      ],
+      "q_valid": [
+        "input",
+        1
+      ],
+      "q_ready": [
+        "output",
+        1
+      ],
+      "q_index": [
+        "output",
+        16
+      ],
+      "q_in": [
+        "input",
+        64
+      ],
+      "out_valid": [
+        "output",
+        1
+      ],
+      "out_ready": [
+        "input",
+        1
+      ],
+      "out_meta": [
+        "output",
+        1
+      ],
+      "out_last": [
+        "output",
+        1
+      ],
+      "out_index": [
+        "output",
+        16
+      ],
+      "out_m": [
+        "output",
+        32
+      ],
+      "out_l": [
+        "output",
+        32
+      ],
+      "out_u": [
+        "output",
+        128
+      ],
+      "done": [
+        "output",
+        1
+      ]
+    },
+    "instances": 70932,
+    "macros": 22,
+    "lef_area_um2": 140526.318,
+    "planned_core_side_um": 840
+  },
+  "paired2": {
+    "case": "paired2",
+    "top": "cached_many",
+    "sha256": "07426071bb60f737cd7c9988b67472dc6a57ce2cc2b953328276beef80027f44",
+    "ports": {
+      "clk": [
+        "input",
+        1
+      ],
+      "reset": [
+        "input",
+        1
+      ],
+      "start_valid": [
+        "input",
+        1
+      ],
+      "start_ready": [
+        "output",
+        1
+      ],
+      "n_tokens": [
+        "input",
+        16
+      ],
+      "kv_valid": [
+        "input",
+        1
+      ],
+      "kv_ready": [
+        "output",
+        1
+      ],
+      "k_in": [
+        "input",
+        64
+      ],
+      "v_in": [
+        "input",
+        64
+      ],
+      "q_valid": [
+        "input",
+        1
+      ],
+      "q_ready": [
+        "output",
+        1
+      ],
+      "q_index": [
+        "output",
+        16
+      ],
+      "q_in": [
+        "input",
+        64
+      ],
+      "out_valid": [
+        "output",
+        1
+      ],
+      "out_ready": [
+        "input",
+        1
+      ],
+      "out_meta": [
+        "output",
+        1
+      ],
+      "out_last": [
+        "output",
+        1
+      ],
+      "out_index": [
+        "output",
+        16
+      ],
+      "out_m": [
+        "output",
+        32
+      ],
+      "out_l": [
+        "output",
+        32
+      ],
+      "out_u": [
+        "output",
+        128
+      ],
+      "done": [
+        "output",
+        1
+      ]
+    },
+    "instances": 75298,
+    "macros": 26,
+    "lef_area_um2": 155393.78,
+    "planned_core_side_um": 840
+  },
+  "direct": {
+    "case": "direct",
+    "top": "cached_direct",
+    "sha256": "b87a3732b2cbc62ff5ca73218d57290f28f8266ff3d282fe25af9e351c9aa64b",
+    "ports": {
+      "clk": [
+        "input",
+        1
+      ],
+      "reset": [
+        "input",
+        1
+      ],
+      "start_valid": [
+        "input",
+        1
+      ],
+      "start_ready": [
+        "output",
+        1
+      ],
+      "n_tokens": [
+        "input",
+        16
+      ],
+      "kv_valid": [
+        "input",
+        1
+      ],
+      "kv_ready": [
+        "output",
+        1
+      ],
+      "k_in": [
+        "input",
+        64
+      ],
+      "v_in": [
+        "input",
+        64
+      ],
+      "q_valid": [
+        "input",
+        1
+      ],
+      "q_ready": [
+        "output",
+        1
+      ],
+      "q_index": [
+        "output",
+        16
+      ],
+      "q_in": [
+        "input",
+        64
+      ],
+      "out_valid": [
+        "output",
+        1
+      ],
+      "out_ready": [
+        "input",
+        1
+      ],
+      "out_meta": [
+        "output",
+        1
+      ],
+      "out_last": [
+        "output",
+        1
+      ],
+      "out_index": [
+        "output",
+        16
+      ],
+      "out_m": [
+        "output",
+        32
+      ],
+      "out_l": [
+        "output",
+        32
+      ],
+      "out_u": [
+        "output",
+        128
+      ],
+      "done": [
+        "output",
+        1
+      ]
+    },
+    "instances": 139868,
+    "macros": 28,
+    "lef_area_um2": 241605.406,
+    "planned_core_side_um": 840
+  },
+  "cluster": {
+    "case": "cluster",
+    "top": "cached_cluster",
+    "sha256": "fa39da2e25404c56b042adc0eced8efb6f628dad6dd668ccf3772e131c7ff2a1",
+    "ports": {
+      "clk": [
+        "input",
+        1
+      ],
+      "reset": [
+        "input",
+        1
+      ],
+      "start_valid": [
+        "input",
+        1
+      ],
+      "start_ready": [
+        "output",
+        1
+      ],
+      "n_tokens": [
+        "input",
+        16
+      ],
+      "kv_valid": [
+        "input",
+        1
+      ],
+      "kv_ready": [
+        "output",
+        1
+      ],
+      "k_in": [
+        "input",
+        64
+      ],
+      "v_in": [
+        "input",
+        64
+      ],
+      "q_valid": [
+        "input",
+        1
+      ],
+      "q_ready": [
+        "output",
+        1
+      ],
+      "q_index": [
+        "output",
+        16
+      ],
+      "q_in": [
+        "input",
+        64
+      ],
+      "out_valid": [
+        "output",
+        1
+      ],
+      "out_ready": [
+        "input",
+        1
+      ],
+      "out_meta": [
+        "output",
+        1
+      ],
+      "out_last": [
+        "output",
+        1
+      ],
+      "out_index": [
+        "output",
+        16
+      ],
+      "out_m": [
+        "output",
+        32
+      ],
+      "out_l": [
+        "output",
+        32
+      ],
+      "out_u": [
+        "output",
+        128
+      ],
+      "done": [
+        "output",
+        1
+      ]
+    },
+    "instances": 143838,
+    "macros": 34,
+    "lef_area_um2": 261059.202,
+    "planned_core_side_um": 840
+  },
+  "dual": {
+    "case": "dual",
+    "top": "cached_dual",
+    "sha256": "6c6f8fdd1d5de25bf7b2d93de6954570640e469b8ce87d0e5d3377235373ffb9",
+    "ports": {
+      "clk": [
+        "input",
+        1
+      ],
+      "reset": [
+        "input",
+        1
+      ],
+      "start_valid": [
+        "input",
+        1
+      ],
+      "start_ready": [
+        "output",
+        1
+      ],
+      "n_tokens": [
+        "input",
+        16
+      ],
+      "kv_valid": [
+        "input",
+        1
+      ],
+      "kv_ready": [
+        "output",
+        1
+      ],
+      "k_in": [
+        "input",
+        64
+      ],
+      "v_in": [
+        "input",
+        64
+      ],
+      "q_valid": [
+        "input",
+        1
+      ],
+      "q_ready": [
+        "output",
+        1
+      ],
+      "q_index": [
+        "output",
+        16
+      ],
+      "q_in": [
+        "input",
+        64
+      ],
+      "out_valid": [
+        "output",
+        1
+      ],
+      "out_ready": [
+        "input",
+        1
+      ],
+      "out_meta": [
+        "output",
+        1
+      ],
+      "out_last": [
+        "output",
+        1
+      ],
+      "out_index": [
+        "output",
+        16
+      ],
+      "out_m": [
+        "output",
+        32
+      ],
+      "out_l": [
+        "output",
+        32
+      ],
+      "out_u": [
+        "output",
+        128
+      ],
+      "done": [
+        "output",
+        1
+      ]
+    },
+    "instances": 140145,
+    "macros": 28,
+    "lef_area_um2": 242494.112,
+    "planned_core_side_um": 840
+  }
+}
