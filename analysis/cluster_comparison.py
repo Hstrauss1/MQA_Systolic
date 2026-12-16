@@ -104,8 +104,8 @@ def compare(a,b,kind):
     rate=(ca/cb)*(fb/fa)
     timing='unverified'
     if kind=='spef':
-        timing='pass' if all(float(r['hold_ns'])>=0 and float(r['setup_ns'])>=0
-                     and r['unconstrained'] in ('na','0') for r in (a,b)) else 'violations'
+        timing='nonnegative_on_timed_paths' if all(float(r['hold_ns'])>=0 and
+                     float(r['setup_ns'])>=0 for r in (a,b)) else 'violations'
     return dict(method=kind,reference=a['design'],candidate=b['design'],
         reference_run=a['run'],candidate_run=b['run'],reference_cycles=ca,candidate_cycles=cb,
         cycles_saved_pct=100*(1-cb/ca),uncapped_rate=ca/cb,
@@ -123,6 +123,8 @@ def main():
     rows=[]
     for kind,records in [('gated',energy),('spef',physical)]:
         for a,b in PAIRS:
+            if (kind=='gated' and not a.startswith('gated_')) or (kind=='spef' and 'h4_' in a):
+                continue
             if a not in records or b not in records:
                 print('Missing',kind,a,b)
                 continue

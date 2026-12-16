@@ -59,7 +59,8 @@ def audit(case,native=None):
     expected_low={f'out_index[{i}]' for i in range(5,16)} if case=='cached' else set()
     if gated:
         first=4 if case in ('gated_dual16','gated_compact','gated_compact_swap','gated_compact_direct') else 3
-        expected_low={f'{p}[{i}]' for p in ('out_index','q_index') for i in range(first,16)}
+        ports=('out_index',) if case=='gated_fused' else ('out_index','q_index')
+        expected_low={f'{p}[{i}]' for p in ports for i in range(first,16)}
         need(re.search(r'(?m)^  output \[15:0\] q_index;',v),'missing q_index')
     need(set(low)==expected_low,'unexpected tie-low connection')
     if low:

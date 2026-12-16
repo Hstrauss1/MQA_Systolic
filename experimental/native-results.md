@@ -42,12 +42,12 @@ All counts in this table include resident state as well as KV access. The [rolli
 
 OpenROAD 2.0-17598-ga008522d8 targets the same [pinned Nangate45 platform](asic/platform.sha256) with synthetic 32 × 64 single-port memories and [6 ns constraints](asic/constraints.sdc). The [Tcl flow](asic/flow.tcl) builds the power grid, places cells and memories, synthesizes clocks, repairs setup and hold, routes and extracts parasitics. The public summaries require a routed flag, zero detailed-router violations and completed SPEF extraction before admitting a power row. The vectorless comparison assumes 10% activity and 50% duty on inputs with reset inactive. Clock gates receive propagated activity, not workload-specific CE traces.
 
-This snapshot contains **0 complete extracted implementations** out of 14 one-head cases. **0** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
+This snapshot contains **1 complete extracted implementations** out of 14 one-head cases. **0** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
 
 | Design | Stage | Area µm² | Router DRVs | Setup ns | Hold ns | Unconstrained | Total mW |
 |---|---|---:|---:|---:|---:|---:|---:|
 | Stationary, registers | No complete report | — | — | — | — | — | — |
-| Cached tile | No complete report | — | — | — | — | — | — |
+| [Cached tile](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49860101503/job/153642388607) | SPEF | 176560 | 0 | 1.1565 | -0.0235 | 1419 | 353.082 |
 | Stationary, SRAM | No complete report | — | — | — | — | — | — |
 | Direct N8 | No complete report | — | — | — | — | — | — |
 | Rolling N8 | No complete report | — | — | — | — | — | — |
@@ -60,6 +60,8 @@ This snapshot contains **0 complete extracted implementations** out of 14 one-he
 | Wave N16 | No complete report | — | — | — | — | — | — |
 | Swapped wave N16 | No complete report | — | — | — | — | — | — |
 | Direct wave N16 | No complete report | — | — | — | — | — | — |
+
+The [endpoint audit](../results/cluster/native_endpoints.csv) reconciles the number of constant ties with the initial warning count for each available implementation. The cached tile's 1,419 warnings match 1,408 high mask bits and 11 zero upper index bits. The audit inspects the mapped connectivity directly, including clock sources and one consumer per tied mask bit. Count agreement is supporting evidence. A timing tool's per-endpoint path listing is still needed for full coverage.
 
 ### Matched routed power estimates
 

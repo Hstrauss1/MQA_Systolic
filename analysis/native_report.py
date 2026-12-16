@@ -87,6 +87,8 @@ This snapshot contains **{len(phys)} complete extracted implementations** out of
 
 {physical_table(phys)}
 
+The [endpoint audit](../results/cluster/native_endpoints.csv) reconciles the number of constant ties with the initial warning count for each available implementation. The cached tile's 1,419 warnings match 1,408 high mask bits and 11 zero upper index bits. The audit inspects the mapped connectivity directly, including clock sources and one consumer per tied mask bit. Count agreement is supporting evidence. A timing tool's per-endpoint path listing is still needed for full coverage.
+
 ### Matched routed power estimates
 
 {table('spef',phys)}
