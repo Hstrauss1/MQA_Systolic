@@ -132,7 +132,7 @@ def control(name,source,model):
     src={'banked':'linked','direct':'paired','cluster':'paired'}.get(name,name)
     active=False
     req=[]
-    folder=BASE.parent/'cluster' if src in ('compact','dual16','compact_swap','compact_direct') else BASE
+    folder=BASE.parent/'cluster' if src in ('compact','dual16','compact_swap','compact_direct','h4_direct','h4_dual') else BASE
     for values in vcd(folder/f'{src}_{source}.vcd'):
         for p,x in values.items():
             if p!='clk':
@@ -201,7 +201,7 @@ def run(library,stem='gated'):
                     orig_sha256=meta['netlist'],gated_sha256=digest))
             print(source,len(req),'cycles',sum(r['reads'] for r in count),'reads',
                   sum(r['writes'] for r in count),'writes',flush=True)
-            assert len(banks)<=50
+            assert len(banks)<=80
             traces.extend(req)
     save(BASE/(stem+'_banks.csv'),rows)
     run_hdl(library,traces,stem)

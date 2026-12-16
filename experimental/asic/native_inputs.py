@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'results/asic'
 HERE=Path(__file__).resolve().parent
 DEST=HERE/'netlists'
-CASES=('linked','cached','banked','gated_direct','gated_rolling','gated_cluster','gated_dual','gated_overlap','gated_fused','gated_dual_fused','gated_compact','gated_dual16','gated_compact_swap','gated_compact_direct')
+CASES=('linked','cached','banked','gated_direct','gated_rolling','gated_cluster','gated_dual','gated_overlap','gated_fused','gated_dual_fused','gated_compact','gated_dual16','gated_compact_swap','gated_compact_direct','gated_h4_direct','gated_h4_dual')
 
 
 def pack(name):

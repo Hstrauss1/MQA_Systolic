@@ -4,6 +4,7 @@ import csv
 import json
 from pathlib import Path
 import re
+import time
 from urllib.request import Request,urlopen
 
 REPO='Hstrauss1/MQA_Systolic'
@@ -13,7 +14,8 @@ OUT=ROOT/'results/cluster'
 
 
 def get(api):
-    with urlopen(Request(API+api,headers={'Accept':'application/vnd.github+json','User-Agent':'MQA-Systolic-results'}),timeout=30) as f:
+    url=API+api+('&' if '?' in api else '?')+'poll='+str(int(time.time()//60))
+    with urlopen(Request(url,headers={'Accept':'application/vnd.github+json','User-Agent':'MQA-Systolic-results'}),timeout=30) as f:
         return json.load(f)
 
 
@@ -72,6 +74,12 @@ def report(run):
         assert len(set(r['design'] for r in rows))==len(rows)
         OUT.mkdir(exist_ok=True,parents=True)
         path=OUT/f'{prefix}_{run}.csv'
+        if path.exists():
+            with path.open() as f:
+                saved={r['design'] for r in csv.DictReader(f)}
+            if saved-set(r['design'] for r in rows):
+                print('Ignoring a partial reply for',path.name)
+                continue
         with path.open('w',newline='') as f:
             w=csv.DictWriter(f,fieldnames=list(rows[0]))
             w.writeheader()

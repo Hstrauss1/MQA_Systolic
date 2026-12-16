@@ -146,6 +146,7 @@ class Simulator:
         name=self.name
         trace=variant or {'banked':'linked','direct':'paired','cluster':'paired'}.get(name,name)
         tokens=int(expected['tokens'])
+        heads=int(expected.get('heads',1))
         folder=OUT.parent/'cluster' if tokens==16 else OUT
         path=folder/f'{trace}_{label}.vcd'
         cells=[dict() for r in self.rom]
@@ -183,13 +184,15 @@ class Simulator:
                         if get('out_meta'):
                             assert not beat
                             ids.append(get('out_index'))
-                            beat=[get('out_m'),get('out_l')]
+                            m,l=get('out_m'),get('out_l')
+                            beat=[[(m>>(32*h))&0xffffffff,(l>>(32*h))&0xffffffff] for h in range(heads)]
                         else:
                             u=get('out_u')
-                            beat.extend((u>>(32*i))&0xffffffff for i in range(4))
+                            for h in range(heads):
+                                beat[h].extend((u>>(128*h+32*i))&0xffffffff for i in range(4))
                             if get('out_last'):
-                                assert len(beat)==130
-                                out.append(beat)
+                                assert all(len(row)==130 for row in beat)
+                                out.append([word for row in beat for word in row])
                                 beat=[]
                 else:
                     if get('live') and get('u_valid') and get('u_ready'):
@@ -285,8 +288,17 @@ if __name__=='__main__':
                     ref=large.setdefault(r['source'],r)
                     assert ref['output_sha256']==r['output_sha256']
                     ref.update(r)
+    multi={}
+    if {'h4_direct','h4_dual'}.intersection(args.names):
+        for top in ('h4_direct','h4_dual'):
+            with (OUT.parent/'cluster'/(top+'.csv')).open() as f:
+                for r in csv.DictReader(f):
+                    assert r['tokens']=='16' and r['window_start']=='2032' and r['heads']=='4'
+                    ref=multi.setdefault(r['source'],r)
+                    assert ref['output_sha256']==r['output_sha256']
+                    ref.update(r)
     for name in args.names:
-        expected=large if name in ('compact','dual16','compact_swap','compact_direct') else reference
+        expected=multi if name.startswith('h4_') else large if name in ('compact','dual16','compact_swap','compact_direct') else reference
         model=Simulator(name.removesuffix('_serial'))
         rows=[]
         for label in ('baseline','reuse'):

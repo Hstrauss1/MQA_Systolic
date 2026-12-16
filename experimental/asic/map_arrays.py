@@ -18,6 +18,8 @@ TOPS={'linked':('linked_array','payload_sram linked_pe linked_array','-set SRAM 
       'compact':('cached_compact','cluster_fused_pe cached_pair cached_compact','-set N 16 -set F 4'),
       'compact_direct':('cached_compact_direct','cluster_fused_pe cached_compact_direct','-set N 16 -set F 4'),
       'compact_swap':('cached_compact_swap','cluster_fused_pe cached_pair cached_compact cached_compact_swap','-set N 16 -set F 4'),
+      'h4_direct':('cached_compact_direct','cluster_fused_pe cached_compact_direct','-set N 16 -set F 4'),
+      'h4_dual':('compact_dual_h4','cluster_fused_pe compact_dual_h4','-set N 16 -set F 4 -set K 2'),
       'dual16':('compact_dual16','cluster_fused_pe compact_dual16','-set N 16 -set F 4 -set K 2'),
       'cluster':('cached_cluster','cached_store cached_pe cached_pair cached_cluster','-set N 8 -set F 4 -set K 2'),
       'overlap':('cached_cluster_overlap','cached_store cached_pe cached_pair cached_cluster cached_cluster_overlap','-set N 8 -set F 4 -set K 2'),
@@ -36,12 +38,13 @@ def run(case,prefix,finish=False):
     if case=='banked':
         from banked import generate
         files.append(generate().relative_to(ROOT).as_posix())
-    columns=4 if case in ('paired','rolling','direct','cluster','dual','overlap','fused','dual_fused','compact','dual16','compact_swap','compact_direct') else 2
+    columns=4 if case in ('paired','rolling','direct','cluster','dual','overlap','fused','dual_fused','compact','dual16','compact_swap','compact_direct','h4_direct','h4_dual') else 2
+    heads=4 if case.startswith('h4_') else 1
     lib='results/asic/platform/lib/NangateOpenCellLibrary_typical.lib'
     sig={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in files+[lib,'experimental/rtl/map.constr']}
     target='results/asic/'+case
     script=(f'read_liberty -lib -ignore_miss_func {lib}; read_verilog {" ".join(files)}; '
-            f'chparam -set W 4 -set H 1 -set C {columns} {extra} {top}; '
+            f'chparam -set W 4 -set H {heads} -set C {columns} {extra} {top}; '
             f'synth -top {top} -flatten -noabc; dfflibmap -liberty {lib}; '
             f'abc -nocleanup -liberty {lib} -constr experimental/rtl/map.constr; '
             f'clean; check -assert; hilomap -hicell LOGIC1_X1 Z -locell LOGIC0_X1 Z; '
@@ -75,7 +78,7 @@ def run(case,prefix,finish=False):
     log=(OUT/(case+'.log')).read_text()
     area=float(re.findall(r'Chip area for module .*?:\s*([0-9.]+)',log)[-1])
     count=len(re.findall(r'^\s*fakeram45_32x64\s+',data,re.M))
-    assert count==dict(linked=3,cached=22,banked=7,rolling=28,paired=34,rolling2=22,paired2=26,direct=28,cluster=34,dual=28,overlap=34,fused=34,dual_fused=28,compact=50,dual16=44,compact_swap=50,compact_direct=44)[case],count
+    assert count==dict(linked=3,cached=22,banked=7,rolling=28,paired=34,rolling2=22,paired2=26,direct=28,cluster=34,dual=28,overlap=34,fused=34,dual_fused=28,compact=50,dual16=44,compact_swap=50,compact_direct=44,h4_direct=80,h4_dual=80)[case],count
     manifest=dict(top=top,script=script,inputs=sig,logic_um2=area,macros=count,
                   area_um2=area+count*36.86*62,
                   netlist=hashlib.sha256((OUT/(case+'.v')).read_bytes()).hexdigest())

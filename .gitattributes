@@ -1,0 +1,9 @@
+# Keep source checksums and published text evidence portable.
+experimental/** text=auto eol=lf
+experimental/asic/netlists/*.gz binary
+results/**/*.csv text eol=lf
+# Preserve simulator formatting, including padded terminal output.
+results/**/*.log text eol=lf whitespace=-blank-at-eol,-blank-at-eof
+results/**/*.json text eol=lf
+results/**/*.vcd text eol=lf
+results/**/*.svg text eol=lf

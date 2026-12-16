@@ -19,6 +19,20 @@ def strip_dead_aliases(text):
             raise ValueError('Cannot demonstrate an unused X alias: '+name)
         return ''
     result, count = aliases.subn(remove, text)
+    # The swapping controller also has unused bits of ordinary vector
+    # names. Only drop such a bit when every other use is a different,
+    # constant bit-select. A slice, port connection or full use fails shut.
+    plain = re.compile(r"(?m)^  assign (\w+)\[(\d+)\] = 1'bx;[ \t]*\n")
+    def remove_bit(match):
+        name, index = match.groups()
+        decl = re.compile(r'(?m)^  wire \[\d+:\d+\] '+name+r';$')
+        body, ndecl = decl.subn('', text)
+        uses = re.findall(r'\b'+name+r'\b(?:\s*\[(\d+)\])?', body)
+        if ndecl != 1 or '' in uses or uses.count(index) != 1:
+            raise ValueError('X drives a potentially used vector bit: '+name)
+        return ''
+    result, bits = plain.subn(remove_bit, result)
+    count += bits
     if re.search(r"\d+'[bB][01xX]*[xX]", result):
         raise ValueError('Additional unresolved bits in mapped Verilog')
     return result, count

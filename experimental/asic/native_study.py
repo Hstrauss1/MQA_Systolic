@@ -15,7 +15,7 @@ from equal_power import save
 from activity_net import translate
 
 HERE=Path(__file__).resolve().parent
-MAP_CASES=('cluster','overlap','dual','fused','dual_fused','compact','dual16','compact_swap','compact_direct')
+MAP_CASES=('cluster','overlap','dual','fused','dual_fused','compact','dual16','compact_swap','compact_direct','h4_direct','h4_dual')
 WASM='861c8e43c8732a30a0dcfa356ebdc9a7fff90e82b01fc937995597dd372da95f'
 
 

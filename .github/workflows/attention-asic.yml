@@ -49,7 +49,18 @@ jobs:
       - name: Verify the mapped top and Nangate45 views
         run: |
           python3 -B experimental/asic/platform_files.py
-          if test -f "experimental/asic/netlists/$ASIC_CASE.v.gz"; then
+          if [[ $ASIC_CASE == gated_h4_* ]]; then
+            sudo apt-get -o Acquire::Retries=4 -qq update
+            sudo apt-get -qq install -y iverilog yosys
+            python3 -m pip install --quiet numpy
+            yosys -V
+            python3 -B experimental/asic/native_study.py map "${ASIC_CASE#gated_}" || {
+              echo "::warning title=Map::$(tail -10 "results/asic/${ASIC_CASE#gated_}.stdout" | tr '\n' ' ' | cut -c 1-900)"
+              exit 1
+            }
+            echo "REPLAY=1" >> "$GITHUB_ENV"
+            exit 0
+          elif test -f "experimental/asic/netlists/$ASIC_CASE.v.gz"; then
             python3 -B experimental/asic/native_inputs.py unpack "$ASIC_CASE"
           else
             sudo apt-get -o Acquire::Retries=4 -qq update
@@ -71,7 +82,9 @@ jobs:
         id: activity
         continue-on-error: true
         run: |
-          python3 -B experimental/asic/native_study.py replay "${ASIC_CASE#gated_}" --portable "$RUNNER_TEMP" > "$RUNNER_TEMP/replay.log" 2>&1 || {
+          opts=(--portable "$RUNNER_TEMP")
+          if [[ $ASIC_CASE == gated_h4_* ]]; then opts=(); fi
+          python3 -B experimental/asic/native_study.py replay "${ASIC_CASE#gated_}" "${opts[@]}" > "$RUNNER_TEMP/replay.log" 2>&1 || {
             tail -40 "$RUNNER_TEMP/replay.log"
             echo "::warning title=Replay::$(tail -12 "$RUNNER_TEMP/replay.log" | tr '\n' ' ' | cut -c 1-950)"
             exit 1
@@ -90,8 +103,13 @@ jobs:
             results/asic/*_gated_banks.csv
             results/asic/*_map.json
       - name: Place, synthesize clocks, route and extract
+        if: "!startsWith(matrix.design, 'gated_h4_')"
         run: |
-          python3 -B experimental/asic/physical_netlist.py "$ASIC_CASE"
+          python3 -B experimental/asic/physical_netlist.py "$ASIC_CASE" 2>&1 | tee "$RUNNER_TEMP/alias.log"
+          if test ! -s "results/asic/$ASIC_CASE-physical.v"; then
+            echo "::warning title=Aliases::$(tail -5 "$RUNNER_TEMP/alias.log" | tr '\n' ' ' | cut -c 1-900)"
+            exit 1
+          fi
           mkdir -p results/asic/runs
           docker run --rm --ulimit stack=67108864:67108864 \
             -v "$PWD/experimental/asic:/work/experimental/asic:ro" \
@@ -111,10 +129,10 @@ jobs:
               openroad -threads 3 -no_init -no_splash -exit experimental/asic/flow.tcl
             ' 2>&1 | tee "results/asic/$ASIC_CASE-native.log"
       - id: status
-        if: always()
+        if: always() && !startsWith(matrix.design, 'gated_h4_')
         run: python3 -B experimental/asic/native_result.py "$ASIC_CASE"
       - name: Retain timing, power, placement and detailed routing evidence
-        if: always()
+        if: always() && !startsWith(matrix.design, 'gated_h4_')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: pnr-${{ matrix.design }}-${{ steps.status.outputs.tag }}
@@ -129,5 +147,5 @@ jobs:
       - name: Check completion
         if: always()
         run: |
-          test "${{ steps.status.outputs.ok }}" = 1
+          if [[ $ASIC_CASE != gated_h4_* ]]; then test "${{ steps.status.outputs.ok }}" = 1; fi
           if test "$REPLAY" = 1; then test "${{ steps.activity.outcome }}" = success; fi
