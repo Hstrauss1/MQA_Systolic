@@ -1,0 +1,3 @@
+source,window_start,tokens,head,heads,positions,protocol,stalls,compact_swap_cycles,compact_swap_error,output_sha256,raw_words,active_head_keys,slots,peak_live,link_reads,link_writes,original_writes,write_reduction,source_reads,two_source_slots,external_wait,slot_wait,uv_hold,macros
+baseline,2032,16,0,1,4,independent,0,4170,1.7216671586647858e-08,94beebbaf259b7710abe5944970c11b5354c2103a4188e4bf3d3171be8247a46,2080,136,34,3,5568,3840,5568,0.31034482758620685,2752,9,0,0,0,50
+reuse,2032,16,0,1,4,independent,0,4170,1.0997661684108984e-08,9c23985021e1f7921d27488ef41446074845e77f4de07f5ee48d79b3cb65bc85,2080,136,34,3,5568,3840,5568,0.31034482758620685,2752,9,0,0,0,50
