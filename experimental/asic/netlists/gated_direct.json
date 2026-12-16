@@ -1,0 +1,8 @@
+{
+  "name": "gated_direct",
+  "top": "cached_direct",
+  "sha256": "a3533be590e74e67326bc03d8ddcb4546e2999650eceb82e3f13e30a0527fe27",
+  "macros": 28,
+  "ungated_sha256": "b87a3732b2cbc62ff5ca73218d57290f28f8266ff3d282fe25af9e351c9aa64b",
+  "area_before_gating": 241605.406
+}

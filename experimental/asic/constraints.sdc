@@ -1,0 +1,11 @@
+# One synchronous clock. Same budgets for both public interfaces.
+create_clock -name core -period 6.0 [get_ports clk]
+set_clock_uncertainty -setup 0.10 [get_clocks core]
+set_clock_uncertainty -hold 0.03 [get_clocks core]
+set_clock_transition 0.030 [get_clocks core]
+set_input_transition 0.030 [all_inputs -no_clock]
+set_input_delay -clock core -max 0.60 [all_inputs -no_clock]
+set_input_delay -clock core -min 0.10 [all_inputs -no_clock]
+set_output_delay -clock core -max 0.60 [all_outputs]
+set_output_delay -clock core -min -0.05 [all_outputs]
+set_load 5.0 [all_outputs]

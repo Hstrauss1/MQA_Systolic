@@ -1,0 +1,64 @@
+"""Prepare only verified mapped inputs for the native implementation job."""
+from pathlib import Path
+import argparse
+import csv
+import gzip
+import hashlib
+import json
+import re
+import sys
+
+ROOT=Path(__file__).resolve().parents[2]
+OUT=ROOT/'results/asic'
+HERE=Path(__file__).resolve().parent
+DEST=HERE/'netlists'
+CASES=('linked','cached','banked','gated_direct','gated_rolling','gated_cluster','gated_dual','gated_overlap')
+
+
+def pack(name):
+    content=(OUT/(name+'.v')).read_bytes()
+    digest=hashlib.sha256(content).hexdigest()
+    base=name.removeprefix('gated_')
+    meta=json.loads((OUT/(base+'_map.json')).read_text())
+    if base==name:
+        assert digest==meta['netlist']
+    else:
+        with (OUT/'gated_banks.csv').open() as f:
+            rows=[r for r in csv.DictReader(f) if r['design']==base]
+        assert len(rows)==meta['macros']*2
+        assert all(r['gated_sha256']==digest and r['orig_sha256']==meta['netlist'] for r in rows)
+        assert content.count(b'CLKGATE_X1 mqa_gate_icg')==meta['macros']
+    assert len(re.findall(rb'(?m)^  fakeram45_32x64 ',content))==meta['macros']
+    assert b':\\Users\\' not in content and b'/Users/' not in content
+    DEST.mkdir(exist_ok=True)
+    # Deterministic archives keep the exact Yosys and gated structural maps
+    # available to an independent runner. No PDK data or VCD is transferred.
+    (DEST/(name+'.v.gz')).write_bytes(gzip.compress(content,compresslevel=6,mtime=0))
+    info=dict(name=name,top=meta['top'],sha256=digest,macros=meta['macros'],
+              ungated_sha256=meta['netlist'],area_before_gating=meta['area_um2'])
+    (DEST/(name+'.json')).write_text(json.dumps(info,indent=2)+'\n',newline='\n')
+    print(name,digest,flush=True)
+
+
+def unpack(name):
+    meta=json.loads((DEST/(name+'.json')).read_text())
+    assert meta['name']==name
+    data=gzip.decompress((DEST/(name+'.v.gz')).read_bytes())
+    assert hashlib.sha256(data).hexdigest()==meta['sha256']
+    assert (b'module '+meta['top'].encode()+b' ') in data
+    OUT.mkdir(exist_ok=True,parents=True)
+    target=OUT/(name+'.v')
+    if target.exists():
+        assert target.read_bytes()==data,'preserve existing map'
+    else:
+        target.write_bytes(data)
+    print(name,meta['sha256'],flush=True)
+
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser()
+    p.add_argument('mode',choices=['pack','unpack'])
+    p.add_argument('names',choices=CASES,nargs='+')
+    args=p.parse_args()
+    for name in args.names:
+        (pack if args.mode=='pack' else unpack)(name)

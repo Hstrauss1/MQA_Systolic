@@ -1,0 +1,8 @@
+{
+  "name": "linked",
+  "top": "linked_array",
+  "sha256": "a7c8e24c71f43ef79ed935f1424c52cebe0bcfcaec1312b506ebe5dc7adef550",
+  "macros": 3,
+  "ungated_sha256": "a7c8e24c71f43ef79ed935f1424c52cebe0bcfcaec1312b506ebe5dc7adef550",
+  "area_before_gating": 168075.368
+}

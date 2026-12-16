@@ -1,0 +1,88 @@
+name: Attention physical implementation
+on:
+  push:
+    branches: [research/clustered-attention]
+    paths: [experimental/asic/native-batch.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cases:
+    runs-on: ubuntu-latest
+    outputs:
+      names: ${{ steps.batch.outputs.names }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          submodules: false
+      - id: batch
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, sys
+          sys.path.insert(0,'experimental/asic')
+          from native_inputs import CASES
+          items=json.loads(pathlib.Path('experimental/asic/native-batch.json').read_text())
+          assert items and len(items)==len(set(items)) and set(items)<=set(CASES)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              print('names='+json.dumps(items),file=f)
+          PY
+
+  physical:
+    needs: cases
+    name: OpenROAD ${{ matrix.design }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        design: ${{ fromJSON(needs.cases.outputs.names) }}
+    env:
+      ASIC_CASE: ${{ matrix.design }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          submodules: false
+      - name: Verify the mapped top and Nangate45 views
+        run: |
+          python3 -B experimental/asic/native_inputs.py unpack "$ASIC_CASE"
+          python3 -B experimental/asic/platform_files.py
+          curl -fsSL --retry 4 -o results/asic/openroad.deb https://github.com/Precision-Innovations/OpenROAD/releases/download/2024-12-14/openroad_2.0-17598-ga008522d8_amd64-ubuntu-22.04.deb
+          echo "40ed178396b0276a5d5dfbbe695c9de9aac9088157a6655be02b39a0cef07207  results/asic/openroad.deb" | sha256sum -c -
+      - name: Place, synthesize clocks, route and extract
+        run: |
+          mkdir -p results/asic/runs
+          docker run --rm --ulimit stack=67108864:67108864 \
+            -v "$PWD/experimental/asic:/work/experimental/asic:ro" \
+            -v "$PWD/results/asic:/work/results/asic" -w /work \
+            -e ASIC_CASE -e ASIC_STOP=power -e ASIC_SKIP_EARLY_POWER=1 \
+            -e OMP_NUM_THREADS=3 -e OPENBLAS_NUM_THREADS=1 -e DEBIAN_FRONTEND=noninteractive \
+            ubuntu:22.04 bash -eu -c '
+              apt-get -qq update
+              apt-get -qq install -y --no-install-recommends ./results/asic/openroad.deb
+              export LD_LIBRARY_PATH=/opt/or-tools/lib
+              openroad -version
+              openroad -threads 3 -no_init -no_splash -exit experimental/asic/flow.tcl
+            ' 2>&1 | tee "results/asic/$ASIC_CASE-native.log"
+      - id: status
+        if: always()
+        run: python3 -B experimental/asic/native_result.py "$ASIC_CASE"
+      - name: Retain timing, power, placement and detailed routing evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pnr-${{ matrix.design }}-${{ steps.status.outputs.tag }}
+          retention-days: 30
+          path: |
+            results/asic/*-native.log
+            results/asic/*-native.csv
+            results/asic/runs/*/drc.rpt
+            results/asic/runs/*/*.def
+            results/asic/runs/*/routed.spef
+            results/asic/runs/*/routed.v
+      - name: Check completion
+        if: always()
+        run: test "${{ steps.status.outputs.ok }}" = 1

@@ -1,0 +1,8 @@
+{
+  "name": "gated_rolling",
+  "top": "cached_roll",
+  "sha256": "09bc3e956446a4e4e7fc6eb131d4b780592189e3ff8e519228939d067a9c012d",
+  "macros": 28,
+  "ungated_sha256": "fa94619a167432aa7a20106b278b249ed3c9a3a07ac90ce828b6a54eca6dc611",
+  "area_before_gating": 239253.168
+}

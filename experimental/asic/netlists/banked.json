@@ -1,0 +1,8 @@
+{
+  "name": "banked",
+  "top": "banked_array",
+  "sha256": "fb49919fc07b5d50cf4287cf3381409e13dd513d39fe965fbdf258f370ab9fe0",
+  "macros": 7,
+  "ungated_sha256": "fb49919fc07b5d50cf4287cf3381409e13dd513d39fe965fbdf258f370ab9fe0",
+  "area_before_gating": 110848.584
+}

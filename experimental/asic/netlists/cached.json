@@ -1,0 +1,8 @@
+{
+  "name": "cached",
+  "top": "cached_array",
+  "sha256": "9371c4a5b8bed0fa7739ee3f511fefac629a745928f284cef7373f8db10ce31a",
+  "macros": 22,
+  "ungated_sha256": "9371c4a5b8bed0fa7739ee3f511fefac629a745928f284cef7373f8db10ce31a",
+  "area_before_gating": 139385.71
+}
