@@ -23,9 +23,9 @@ jobs:
           python3 - <<'PY'
           import json, os, pathlib, sys
           sys.path.insert(0,'experimental/asic')
-          from native_inputs import CASES, FEEDBACK
+          from native_inputs import CASES, FEEDBACK, ROOM
           items=json.loads(pathlib.Path('experimental/asic/native-batch.json').read_text())
-          assert items and len(items)==len(set(items)) and set(items)<=set(CASES+FEEDBACK)
+          assert items and len(items)==len(set(items)) and set(items)<=set(CASES+FEEDBACK+ROOM)
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               print('names='+json.dumps(items),file=f)
           PY
@@ -34,7 +34,7 @@ jobs:
     needs: cases
     name: OpenROAD ${{ matrix.design }}
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
@@ -60,7 +60,7 @@ jobs:
             }
             echo "REPLAY=1" >> "$GITHUB_ENV"
             exit 0
-          elif test -f "experimental/asic/netlists/$ASIC_CASE.v.gz"; then
+          elif test -f "experimental/asic/netlists/${ASIC_CASE#core1050_}.v.gz"; then
             python3 -B experimental/asic/native_inputs.py unpack "$ASIC_CASE"
           else
             sudo apt-get -o Acquire::Retries=4 -qq update
@@ -117,13 +117,18 @@ jobs:
             -e ASIC_CASE -e ASIC_STOP=power -e ASIC_SKIP_EARLY_POWER=1 -e ASIC_PHYSICAL_INPUT=1 \
             -e OMP_NUM_THREADS=3 -e OPENBLAS_NUM_THREADS=1 -e DEBIAN_FRONTEND=noninteractive \
             ubuntu:22.04 bash -eu -c '
-              apt-get -o Acquire::Retries=4 -qq update || {
-                # Ubuntu mirror sync can temporarily invalidate a mutable index.
-                # Retry with only signed base-release packages.
-                sed -i "/ jammy-/d" /etc/apt/sources.list
-                apt-get -o Acquire::Retries=4 -qq update
-              }
-              apt-get -qq install -y --no-install-recommends ./results/asic/openroad.deb
+              # Retry a full signed index. Keep the updates suite so the
+              # dependencies match the versions already in the container.
+              for mirror in archive.ubuntu.com us.archive.ubuntu.com mirrors.edge.kernel.org; do
+                for suite in jammy jammy-updates jammy-security; do
+                  echo "deb http://$mirror/ubuntu $suite main universe"
+                done >/etc/apt/sources.list
+                if apt-get -o Acquire::Retries=3 -o APT::Update::Error-Mode=any -qq update &&
+                   apt-get -o Acquire::Retries=3 -qq install -y --no-install-recommends ./results/asic/openroad.deb; then
+                  break
+                fi
+              done
+              command -v openroad
               export LD_LIBRARY_PATH=/opt/or-tools/lib
               openroad -version
               openroad -threads 3 -no_init -no_splash -exit experimental/asic/flow.tcl

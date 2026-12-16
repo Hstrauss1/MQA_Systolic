@@ -12,7 +12,8 @@ set cases [dict create linked linked_array cached cached_array banked banked_arr
            score4 wave_array stripe4 wave_array linked_smoke linked_array cached_smoke cached_array probe flow_probe]
 if {![info exists ::env(ASIC_CASE)]} {error "Set ASIC_CASE to one of [dict keys $cases]"}
 set design $::env(ASIC_CASE)
-set top [dict get $cases $design]
+set variant [regsub {^core1050_} $design {}]
+set top [dict get $cases $variant]
 set stop power
 if {[info exists ::env(ASIC_STOP)]} {set stop $::env(ASIC_STOP)}
 if {$stop ni {load floorplan place cts global route power}} {error "Unknown ASIC_STOP"}
@@ -21,6 +22,7 @@ file mkdir $out
 set netlist $base/$design.v
 if {[info exists ::env(ASIC_PHYSICAL_INPUT)]} {set netlist $base/$design-physical.v}
 set side 840
+if {$variant ne $design} {set side 1050}
 if {[string match *_smoke $design]} {set side 490}
 if {$design eq "probe"} {set netlist $here/probe.v; set side 168}
 set die [expr {$side+20}]
@@ -121,6 +123,8 @@ milestone floorplan
 place_pins -random -hor_layers metal5 -ver_layers metal6
 if {$design eq "probe"} {
     global_placement -density 0.56 -overflow 0.40
+} elseif {$side==1050} {
+    global_placement -density 0.39
 } else {
     global_placement -density 0.56
 }
@@ -157,7 +161,7 @@ early_power cts_before_repair
 # buffer limit on hold repair. Still report both setup and hold in that run.
 if {$design eq "probe"} {
     repair_timing -setup
-} elseif {$design in {score4 stripe4 cached}} {
+} elseif {$variant in {score4 stripe4 cached}} {
     # The circulating implementation exhausted the 20 percent hold-buffer
     # limit (RSZ-0060). Keep all inserted cells in the final area report.
     # Only the resizer's stopping condition changes, never the clock or SDC.
@@ -178,8 +182,11 @@ early_power cts_placed
 milestone cts
 
 pin_access
+puts "ASIC_STAGE $design pins"
+flush stdout
 global_route -congestion_iterations 60 -guide_file $out/route.guide
 estimate_parasitics -global_routing
+puts "ASIC_GLOBAL_TIMING"
 report_worst_slack -max -digits 4
 report_worst_slack -min -digits 4
 milestone global

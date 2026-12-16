@@ -5,11 +5,11 @@ import os
 import re
 import sys
 from pathlib import Path
-from native_inputs import CASES,FEEDBACK,OUT,HERE
+from native_inputs import CASES,FEEDBACK,ROOM,OUT,HERE
 from equal_power import parse,SLACK
 
 def summarize(name,path):
-    assert name in CASES+FEEDBACK
+    assert name in CASES+FEEDBACK+ROOM
     log=path.read_text(errors='replace') if path.exists() else ''
     stages=re.findall(r'(?m)^ASIC_STAGE '+name+r' (\w+)',log)
     route=re.findall(r'ASIC_ROUTE (\d+) DRVS (\d+)',log)
@@ -25,7 +25,7 @@ def summarize(name,path):
               error=errors[-1][:220] if errors else '')
     warnings=re.findall(r'(\d+) unconstrained endpoints',log)
     data['unconstrained']=warnings[0] if warnings else ''
-    timing=re.split(r'ASIC_EARLY_TIMING |ASIC_EXTRACTED_TIMING',log)
+    timing=re.split(r'ASIC_EARLY_TIMING |ASIC_GLOBAL_TIMING|ASIC_EXTRACTED_TIMING',log)
     for section in reversed(timing[1:]):
         vals=[float(m[1]) for line in section.splitlines() if (m:=SLACK.match(line.strip()))]
         if len(vals)>=2:

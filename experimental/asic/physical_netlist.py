@@ -40,7 +40,8 @@ def strip_dead_aliases(text):
 
 if __name__ == '__main__':
     for name in sys.argv[1:]:
-        assert name in CASES+FEEDBACK
+        from native_inputs import ROOM
+        assert name in CASES+FEEDBACK+ROOM
         src = OUT/(name+'.v')
         if name in ('score4','stripe4'):
             import json
