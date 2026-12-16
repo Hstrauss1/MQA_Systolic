@@ -1,0 +1,119 @@
+`timescale 1ns/1ps
+// One d=128 head. Supply one start per key, last marks the end of the row.
+// LANES is a power-of-two divisor of 128 (tested at 4 and 8), BLOCK >= 1.
+// Each key consumes 128/LANES QK beats then as many V beats.
+// After last, emit 128 scalar FP32 numerators with constant max and sum.
+module block_attention_pe #(parameter LANES=4, BLOCK=32) (
+    input wire clk, reset,
+    input wire start_valid, output wire start_ready, input wire last,
+    input wire qk_valid, output wire qk_ready,
+    input wire [16*LANES-1:0] q, k,
+    input wire v_valid, output wire v_ready,
+    input wire [16*LANES-1:0] v,
+    output wire out_valid, input wire out_ready, output wire out_last,
+    output wire [31:0] out_m, out_l, out_u
+);
+    localparam BEATS=128/LANES, ADDR=(BEATS>1 ? $clog2(BEATS) : 1);
+    localparam COUNT=(BLOCK>1 ? $clog2(BLOCK) : 1);
+    localparam KEY=0, RUN=1, COMPARE=2, DIFF=3, WAIT_EXP=4, MERGE=5, EMIT=6;
+    reg [2:0] phase;
+    reg [COUNT-1:0] position;
+    reg [ADDR-1:0] read_beat, write_beat;
+    reg [31:0] local_m, local_l, total_m, total_l;
+    reg [32*LANES-1:0] local_u [0:BEATS-1];
+    reg [31:0] total_u [0:127];
+    reg ending, have_total, larger_local;
+    reg [7:0] index;
+    reg [2:0] delay_count;
+    wire pe_ready, pe_done, write_valid;
+    wire [31:0] pe_m, pe_l;
+    wire [32*LANES-1:0] pe_u;
+    wire [ADDR-1:0] local_address = (phase==MERGE) ? index[6:0]/LANES : read_beat;
+    wire [32*LANES-1:0] read_word = local_u[local_address];
+    assign start_ready = phase==KEY && pe_ready;
+    attention_pe #(.PIPE_EXP(1),.LANES(LANES),.DOT_LANES(LANES),.OVERLAP(1)) pe(
+        .clk(clk),.reset(reset),.start_valid(phase==KEY && start_valid),
+        .start_ready(pe_ready),.first(position==0),.m_in(local_m),.l_in(local_l),
+        .qk_valid(qk_valid),.qk_ready(qk_ready),.q(q),.k(k),
+        .uv_valid(v_valid),.uv_ready(v_ready),.u_in(read_word),.v(v),
+        .u_valid(write_valid),.u_ready(1'b1),.u_out(pe_u),
+        .done_valid(pe_done),.done_ready(1'b1),.m_out(pe_m),.l_out(pe_l),.score()
+    );
+
+    // Merge one denominator and 128 numerator words through the same
+    // three stages. The state with larger maximum has unit scale.
+    wire [31:0] local_key = local_m[31] ? ~local_m : (local_m ^ 32'h80000000);
+    wire [31:0] total_key = total_m[31] ? ~total_m : (total_m ^ 32'h80000000);
+    wire [31:0] low_m = larger_local ? total_m : local_m;
+    wire [31:0] high_m = larger_local ? local_m : total_m;
+    reg [31:0] delta, scale, low, high, product, bypass;
+    wire [31:0] factor, sum, scaled;
+    fp32_add plus(phase==DIFF ? low_m : product,
+                  phase==DIFF ? high_m ^ 32'h80000000 : bypass, sum);
+    fp32_exp_pipe exponential(clk,delta,factor);
+    fp32_mul times_scale(low,scale,scaled);
+    wire [31:0] local_word = index==128 ? local_l :
+                          read_word[(index[6:0]%LANES)*32+:32];
+    wire [31:0] total_word = index==128 ? total_l : total_u[index[6:0]];
+    wire [31:0] merged_word = have_total ? sum : bypass;
+    wire [6:0] destination = index[6:0]-7'd2;
+    assign out_valid = !reset && phase==EMIT;
+    assign out_last = out_valid && index==127;
+    assign out_m = total_m;
+    assign out_l = total_l;
+    assign out_u = total_u[index[6:0]];
+
+    // No clearing RAM on reset. First-key and first-block bypasses
+    // guarantee no stale state can affect output after reset or a new row.
+    always @(posedge clk) begin
+        if (reset) begin
+            phase<=KEY; position<=0; have_total<=0;
+        end else case (phase)
+            KEY: if (start_valid && pe_ready) begin
+                phase<=RUN; ending<=last; read_beat<=0; write_beat<=0;
+            end
+            RUN: begin
+                if (v_valid && v_ready) read_beat<=read_beat+1'b1;
+                if (write_valid) begin
+                    local_u[write_beat]<=pe_u;
+                    write_beat<=write_beat+1'b1;
+                end
+                if (pe_done) begin
+                    local_m<=pe_m; local_l<=pe_l;
+                    if (ending || position==BLOCK-1) begin
+                        position<=0; index<=0;
+                        if (have_total) phase<=COMPARE;
+                        else begin larger_local<=1; phase<=MERGE; end
+                    end else begin position<=position+1'b1; phase<=KEY; end
+                end
+            end
+            COMPARE: begin
+                larger_local<=local_key>total_key;
+                phase<=DIFF;
+            end
+            DIFF: begin
+                delta<=sum; delay_count<=5; phase<=WAIT_EXP;
+            end
+            WAIT_EXP: if (delay_count!=0) delay_count<=delay_count-1'b1;
+                      else begin scale<=factor; phase<=MERGE; end
+            MERGE: begin
+                if (index<=128) begin
+                    low<=larger_local ? total_word : local_word;
+                    high<=larger_local ? local_word : total_word;
+                end
+                product<=scaled;
+                bypass<=high;
+                if (index>=2 && index<130) total_u[destination]<=merged_word;
+                if (index==130) begin
+                    total_l<=merged_word; total_m<=high_m; have_total<=1;
+                    index<=0; phase<=ending ? EMIT : KEY;
+                end else index<=index+1'b1;
+            end
+            EMIT: if (out_ready) begin
+                if (index==127) begin have_total<=0; phase<=KEY; end
+                else index<=index+1'b1;
+            end
+            default: phase<=KEY;
+        endcase
+    end
+endmodule

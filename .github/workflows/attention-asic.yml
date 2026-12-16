@@ -30,6 +30,26 @@ jobs:
               print('names='+json.dumps(items),file=f)
           PY
 
+  previous-diagnostics:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Display the preceding router failures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 49857347180 --repo "$GITHUB_REPOSITORY" --pattern 'pnr-*' --dir previous
+          python3 - <<'PY'
+          from pathlib import Path
+          for log in Path('previous').rglob('*-native.log'):
+              lines=log.read_text(errors='replace').strip().splitlines()
+              print(log.name,'\n','\n'.join(lines[-12:]))
+              if not any('ASIC_DONE ' in x for x in lines):
+                  print('::warning title='+log.name+'::'+' '.join(lines[-5:])[:850])
+          PY
+
   physical:
     needs: cases
     name: OpenROAD ${{ matrix.design }}
@@ -48,11 +68,40 @@ jobs:
           submodules: false
       - name: Verify the mapped top and Nangate45 views
         run: |
-          python3 -B experimental/asic/native_inputs.py unpack "$ASIC_CASE"
           python3 -B experimental/asic/platform_files.py
+          if test -f "experimental/asic/netlists/$ASIC_CASE.v.gz"; then
+            python3 -B experimental/asic/native_inputs.py unpack "$ASIC_CASE"
+          else
+            sudo apt-get -qq update
+            sudo apt-get -qq install -y iverilog
+            python3 -m pip install --quiet numpy
+            curl -fsSL --retry 4 -o "$RUNNER_TEMP/yosys.zip" https://files.pythonhosted.org/packages/71/f5/a2e03271457aa2a824bf3d2af681f82e46896b6fc001702afc4710b3fa5f/yowasp_yosys-0.71.0.0.post1285-py3-none-any.whl
+            echo "29cbdacef195850d80b06293a390584060d07a396b08b92061aedb3221c089ba  $RUNNER_TEMP/yosys.zip" | sha256sum -c -
+            unzip -qo "$RUNNER_TEMP/yosys.zip" -d "$RUNNER_TEMP/synth"
+            python3 -B experimental/asic/native_study.py map "${ASIC_CASE#gated_}" --portable "$RUNNER_TEMP"
+            echo "REPLAY=1" >> "$GITHUB_ENV"
+          fi
           curl -fsSL --retry 4 -o results/asic/openroad.deb https://github.com/Precision-Innovations/OpenROAD/releases/download/2024-12-14/openroad_2.0-17598-ga008522d8_amd64-ubuntu-22.04.deb
           echo "40ed178396b0276a5d5dfbbe695c9de9aac9088157a6655be02b39a0cef07207  results/asic/openroad.deb" | sha256sum -c -
+      - name: Replay both numerical gate traces and verify RAM clock pulses
+        if: env.REPLAY == '1'
+        id: activity
+        continue-on-error: true
+        run: python3 -B experimental/asic/native_study.py replay "${ASIC_CASE#gated_}" --portable "$RUNNER_TEMP"
+      - name: Save gate evidence
+        if: steps.activity.outputs.energy != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: energy-${{ matrix.design }}-${{ steps.activity.outputs.energy }}
+          retention-days: 30
+          path: |
+            results/asic/*_activity.csv
+            results/asic/*_gated_power.csv
+            results/asic/*_gated_icarus.log
+            results/asic/*_gated_banks.csv
+            results/asic/*_map.json
       - name: Place, synthesize clocks, route and extract
+        if: env.REPLAY != '1'
         run: |
           mkdir -p results/asic/runs
           docker run --rm --ulimit stack=67108864:67108864 \
@@ -68,10 +117,10 @@ jobs:
               openroad -threads 3 -no_init -no_splash -exit experimental/asic/flow.tcl
             ' 2>&1 | tee "results/asic/$ASIC_CASE-native.log"
       - id: status
-        if: always()
+        if: always() && env.REPLAY != '1'
         run: python3 -B experimental/asic/native_result.py "$ASIC_CASE"
       - name: Retain timing, power, placement and detailed routing evidence
-        if: always()
+        if: always() && env.REPLAY != '1'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: pnr-${{ matrix.design }}-${{ steps.status.outputs.tag }}
@@ -85,4 +134,6 @@ jobs:
             results/asic/runs/*/routed.v
       - name: Check completion
         if: always()
-        run: test "${{ steps.status.outputs.ok }}" = 1
+        run: |
+          if test "$REPLAY" != 1; then test "${{ steps.status.outputs.ok }}" = 1; fi
+          if test "$REPLAY" = 1; then test "${{ steps.activity.outcome }}" = success; fi

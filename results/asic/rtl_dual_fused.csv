@@ -1,0 +1,3 @@
+source,window_start,tokens,head,output_sha256,dual_fused_cycles,dual_fused_error,dual_fused_serial_cycles,dual_fused_serial_error
+baseline,2040,8,0,0e671a3850d62bba615f156a9483934aa0fdf5afec9c4ebf7b64ef91a55e0584,1311,4.070977076275906e-09,1567,4.070977076275906e-09
+reuse,2040,8,0,d5ebb0c34d39dab97184d769c3bdc53d2896690c7b37b7b4b260b68360bd5933,1311,4.1881506734897656e-09,1567,4.1881506734897656e-09

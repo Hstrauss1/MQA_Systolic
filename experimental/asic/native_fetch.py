@@ -1,0 +1,75 @@
+"""Read public CI evidence for this repository without credentials or log scraping."""
+import argparse
+import csv
+import json
+from pathlib import Path
+import re
+from urllib.request import Request,urlopen
+
+REPO='Hstrauss1/MQA_Systolic'
+ROOT=Path(__file__).resolve().parents[2]
+API='https://api.github.com/repos/'+REPO+'/actions/'
+OUT=ROOT/'results/cluster'
+
+
+def get(api):
+    with urlopen(Request(API+api,headers={'Accept':'application/vnd.github+json','User-Agent':'MQA-Systolic-results'}),timeout=30) as f:
+        return json.load(f)
+
+
+def report(run):
+    base='runs/'+str(run)
+    jobs=get(base+'/jobs?per_page=60')['jobs']
+    by_name={}
+    for job in jobs:
+        if job['name']=='cases':
+            continue
+        name=job['name'].split(' ')[-1]
+        assert re.fullmatch('[a-z0-9_]+',name)
+        steps=job['steps']
+        marker=next((s['name'] for s in steps if s['conclusion']=='failure'),None)
+        current=next((s['name'] for s in steps if s['status']=='in_progress'),None)
+        print(name,job['conclusion'] or job['status'],marker or current or '')
+        by_name[name]=job
+    artifacts=get(base+'/artifacts?per_page=60')['artifacts']
+    rows=[]
+    for item in artifacts:
+        ident=item['name']
+        if not ident.startswith('pnr-'):
+            continue
+        _,name,values=ident.split('-',2)
+        if name not in by_name:
+            continue
+        data=values.split('_')
+        keys=('stage','complete','area_um2','routed','drvs','setup_ns','hold_ns',
+              'internal_w','switching_w','leakage_w','total_w','unconstrained')
+        if len(data)!=len(keys):
+            raise ValueError(ident)
+        row=dict(zip(keys,data))
+        job=by_name[name]
+        row.update(design=name,commit=job['head_sha'],run=run,job_url=job['html_url'],
+                   artifact=item['id'],conclusion=job['conclusion'] or job['status'])
+        print(ident)
+        if row['complete']=='1':
+            assert row['stage']=='power' and row['routed']=='1' and row['drvs']=='0'
+            assert abs(sum(float(row[f+'_w']) for f in ('internal','switching','leakage'))-
+                       float(row['total_w']))<float(row['total_w'])*0.0001
+        rows.append(row)
+    if rows:
+        OUT.mkdir(exist_ok=True,parents=True)
+        path=OUT/f'native_{run}.csv'
+        with path.open('w',newline='') as f:
+            w=csv.DictWriter(f,fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(sorted(rows,key=lambda r:r['design']))
+
+
+if __name__=='__main__':
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('runs',type=int,nargs='*')
+    args=cli.parse_args()
+    if not args.runs:
+        for r in get('workflows/attention-asic.yml/runs?per_page=8')['workflow_runs']:
+            print(r['id'],r['status'],r['conclusion'],r['head_sha'][:10])
+    for run in args.runs:
+        report(run)
