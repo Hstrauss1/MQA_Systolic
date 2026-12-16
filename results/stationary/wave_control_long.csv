@@ -1,0 +1,2 @@
+source,tokens,heads,cycles,stalls,output_sha256,columns,lanes,pairs_per_beat,kv_cycles,q_cycles,output_cycles,prime_cycles,key_steps,compute_cycles,active_head_keys,kv_wait,q_wait,out_wait,max_abs_raw,max_abs_error,software_fp32_words,serial_software_sha256,max_abs_vs_serial
+baseline,32,2,34400,0,14dfccb1624f7da73977af9b191f994ec0ac7bafa31a25b1f6bfbc6a40f1545b,2,4,4,1024,1024,1056,16,272,31280,1056,0,0,0,3.0329763447412006e-06,2.0347817555887993e-08,8320,be21e865db925498df61db7f19cd56620f6f2f59b21c3737d15485664f958ad9,2.4932916675712846e-08

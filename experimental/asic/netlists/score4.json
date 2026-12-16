@@ -1,0 +1,8 @@
+{
+  "name": "score4",
+  "top": "wave_array",
+  "sha256": "df19ea8497bc3e0e7334c7b55056e770fa2f4cbefce4520440b8036f2165caf2",
+  "macros": 40,
+  "ungated_sha256": "7726d2910af6ce4a578b943306d791586a72289596394d316a607efa55774a3a",
+  "area_before_gating": 301740.33
+}

@@ -1,5 +1,11 @@
 # KV-Stationary MQA Accelerator
 
+**[Interleaved MACs below streaming attention VPUs](INTERLEAVED_ATTENTION.md)** · [RTL](experimental/rtl/wave_array.v) · [32-token results](results/stationary/wave_long.csv) · [Power](results/stationary/score4_comparison.csv) · [28,185 prompt lengths](experimental/wave-scale.md)
+
+The two-head, 16-context prototype takes 5,633 clocks for 32 isolated causal tokens versus 34,400 for cached W4 at the same clock. This 6.11× ratio uses more arithmetic. On the smaller eight-token, one-head design with four contexts, throughput per mapped area rises only 1.05%. Gate replay estimates 23% more energy per job and 0.49× throughput under the cached control's power cap.
+
+## First split MAC and VPU prototype
+
 **[Original systolic design and RTL results](STATIONARY_ATTENTION.md)** · [June report](report/report.pdf) · [MAC and VPU drawing](documentation/resources/mqa-designs/FinalOutVector.png) · [Cycle trace](results/stationary/score_events.csv)
 
 Q travels right, K and V stream down through the heads, and each MAC sends a scalar score up to its own VPU. The VPUs pass online attention state right. On the next KV block each unfinished query re-enters the first column with its saved state.

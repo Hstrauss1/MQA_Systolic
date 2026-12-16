@@ -7,7 +7,8 @@ NAMES={'linked':'Stationary, registers','cached':'Cached tile','banked':'Station
        'gated_dual_fused':'Fused dual N8','gated_dual16':'Dual N16','gated_compact':'Wave N16',
        'gated_compact_swap':'Swapped wave N16','gated_compact_direct':'Direct wave N16',
        'gated_h4_dual':'Dual N16 H4','gated_h4_direct':'Direct N16 H4',
-       'carry0':'Serial feedback','carry2':'Staggered feedback','paired2':'Paired cached tile'}
+       'carry0':'Serial feedback','carry2':'Staggered feedback','paired2':'Paired cached tile',
+       'score4':'Split MAC and VPU L4'}
 
 
 def table(method,records):
@@ -67,11 +68,24 @@ def render():
                   f"respectively. The ratio at the lower vectorless power is {pair['capped_rate']:.4f}×. "
                   f"Timing status on the modeled paths is **{pair['timing_at_6ns'].replace('_',' ')}**. "
                   "A workload-specific routed activity comparison remains open.")
+    split='No complete extracted report for the split MAC and VPU array is available yet.'
+    if 'score4' in phys:
+        r=phys['score4']
+        split=(f"The split array reached extraction at {r['area_um2']} µm². "
+               f"Setup slack is {r['setup_ns']} ns and hold slack is {r['hold_ns']} ns.")
+        for name in ('cached','paired2'):
+            if name not in phys:
+                continue
+            a=phys[name]
+            ratio=int(a['cycles'])/int(r['cycles'])*float(a['area_um2'])/float(r['area_um2'])
+            split+=f" At a common clock its throughput per reported cell area is {ratio:.3f}× {NAMES[name]}."
     return f"""# ASIC evidence for the matched tiles
 
 [Research report](../CLUSTERED_ATTENTION.md) · [RTL results](compact.md) · [Numerical comparison](../results/cluster/matched_tiles.csv) · [Implementation workflow](../.github/workflows/attention-asic.yml)
 
-The [two-stage MAC and VPU mesh](../STATIONARY_ATTENTION.md) has no physical result in this table. The feedback comparison uses one head and shares arithmetic between dot products and value updates.
+{split}
+
+The [interleaved MAC and VPU mesh](../INTERLEAVED_ATTENTION.md) uses four serial dot product contexts per column. Its summation order differs from the four-lane cached controls. Each has an independent numerical reference. The earlier feedback comparison below uses one head and shares arithmetic between dot products and value updates.
 
 {feedback}
 
@@ -99,7 +113,7 @@ All counts in this table include resident state as well as KV access. The [rolli
 
 OpenROAD 2.0-17598-ga008522d8 targets the same [pinned Nangate45 platform](asic/platform.sha256) with synthetic 32 × 64 single-port memories and [6 ns constraints](asic/constraints.sdc). The [Tcl flow](asic/flow.tcl) builds the power grid, places cells and memories, synthesizes clocks, repairs setup and hold, routes and extracts parasitics. The public summaries require a routed flag, zero detailed-router violations and completed SPEF extraction before admitting a power row. The vectorless comparison assumes 10% activity and 50% duty on inputs with reset inactive. Clock gates receive propagated activity, not workload-specific CE traces.
 
-This snapshot contains **{len(phys)} complete extracted implementations** out of 17 one-head cases. **{len(eligible)}** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
+This snapshot contains **{len(phys)} complete extracted implementations** out of 18 one-head cases. **{len(eligible)}** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
 
 {physical_table(phys)}
 

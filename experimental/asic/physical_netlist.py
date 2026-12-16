@@ -41,7 +41,15 @@ def strip_dead_aliases(text):
 if __name__ == '__main__':
     for name in sys.argv[1:]:
         assert name in CASES+FEEDBACK
-        data = (OUT/(name+'.v')).read_text()
+        src = OUT/(name+'.v')
+        if name=='score4':
+            import json
+            from native_inputs import DEST
+            meta=json.loads((DEST/'score4.json').read_text())
+            if (OUT/'score4-pins.v').exists():
+                src=OUT/'score4-pins.v'
+            assert hashlib.sha256(src.read_bytes()).hexdigest()==meta['sha256']
+        data=src.read_text()
         clean, count = strip_dead_aliases(data)
         dest = OUT/(name+'-physical.v')
         dest.write_text(clean, newline='\n')

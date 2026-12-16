@@ -13,7 +13,7 @@ OUT=ROOT/'results/asic'
 HERE=Path(__file__).resolve().parent
 DEST=HERE/'netlists'
 FEEDBACK=('carry0','carry2','paired2')
-CASES=('linked','cached','banked','gated_direct','gated_rolling','gated_cluster','gated_dual','gated_overlap','gated_fused','gated_dual_fused','gated_compact','gated_dual16','gated_compact_swap','gated_compact_direct','gated_h4_direct','gated_h4_dual')
+CASES=('linked','cached','banked','gated_direct','gated_rolling','gated_cluster','gated_dual','gated_overlap','gated_fused','gated_dual_fused','gated_compact','gated_dual16','gated_compact_swap','gated_compact_direct','gated_h4_direct','gated_h4_dual','score4')
 
 
 def pack(name):
@@ -23,6 +23,14 @@ def pack(name):
     meta=json.loads((OUT/(base+'_map.json')).read_text())
     if base==name:
         assert digest==meta['netlist']
+        if name=='score4':
+            with (OUT.parent/'stationary/score4_graph.csv').open() as f:
+                [record]=csv.DictReader(f)
+            assert record['mapped_graph']==record['reimported_graph']
+            assert record['mapped_sha256']==digest
+            content=(OUT/'score4-pins.v').read_bytes()
+            digest=hashlib.sha256(content).hexdigest()
+            assert digest==record['physical_sha256']
     else:
         with (OUT/'gated_banks.csv').open() as f:
             rows=[r for r in csv.DictReader(f) if r['design']==base]
@@ -49,6 +57,11 @@ def unpack(name):
     assert re.findall(rb'^module\s+(\S+?)\s*\(',data,re.M)==[meta['top'].encode()]
     OUT.mkdir(exist_ok=True,parents=True)
     target=OUT/(name+'.v')
+    if name=='score4' and target.exists() and target.read_bytes()!=data:
+        # A developer may have both the replay source and the audited
+        # physical representation locally. Retain the former unchanged.
+        assert hashlib.sha256(target.read_bytes()).hexdigest()==meta['ungated_sha256']
+        target=OUT/'score4-pins.v'
     if target.exists():
         assert target.read_bytes()==data,'preserve existing map'
     else:

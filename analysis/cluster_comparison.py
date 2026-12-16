@@ -31,6 +31,11 @@ def write(name, rows):
 
 
 def reference(name):
+    if name=='score4':
+        rows=read(ROOT/'results/stationary/score4_reference.csv')
+        assert {r['source'] for r in rows}=={'baseline','reuse'}
+        assert all(r['tokens']=='8' and r['heads']=='1' and r['cycles']=='1408' for r in rows)
+        return 1408,{r['source']:r['output_sha256'] for r in rows}
     if name in ('carry0','carry2'):
         mode='serial' if name=='carry0' else 'stagger'
         rows=read(ROOT/'results/stationary/refill.csv')

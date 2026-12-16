@@ -2,7 +2,9 @@
 
 [Research report](../CLUSTERED_ATTENTION.md) · [RTL results](compact.md) · [Numerical comparison](../results/cluster/matched_tiles.csv) · [Implementation workflow](../.github/workflows/attention-asic.yml)
 
-The [two-stage MAC and VPU mesh](../STATIONARY_ATTENTION.md) has no physical result in this table. The feedback comparison uses one head and shares arithmetic between dot products and value updates.
+No complete extracted report for the split MAC and VPU array is available yet.
+
+The [interleaved MAC and VPU mesh](../INTERLEAVED_ATTENTION.md) uses four serial dot product contexts per column. Its summation order differs from the four-lane cached controls. Each has an independent numerical reference. The earlier feedback comparison below uses one head and shares arithmetic between dot products and value updates.
 
 The three feedback comparison jobs have no complete matched set in this snapshot.
 
@@ -51,7 +53,7 @@ All counts in this table include resident state as well as KV access. The [rolli
 
 OpenROAD 2.0-17598-ga008522d8 targets the same [pinned Nangate45 platform](asic/platform.sha256) with synthetic 32 × 64 single-port memories and [6 ns constraints](asic/constraints.sdc). The [Tcl flow](asic/flow.tcl) builds the power grid, places cells and memories, synthesizes clocks, repairs setup and hold, routes and extracts parasitics. The public summaries require a routed flag, zero detailed-router violations and completed SPEF extraction before admitting a power row. The vectorless comparison assumes 10% activity and 50% duty on inputs with reset inactive. Clock gates receive propagated activity, not workload-specific CE traces.
 
-This snapshot contains **6 complete extracted implementations** out of 17 one-head cases. **0** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
+This snapshot contains **7 complete extracted implementations** out of 18 one-head cases. **0** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
 
 | Design | Stage | Area µm² | Router DRVs | Setup ns | Hold ns | Unconstrained | Total mW |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -62,7 +64,7 @@ This snapshot contains **6 complete extracted implementations** out of 17 one-he
 | [Rolling N8](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49861139111/job/153646032496) | SPEF | 301920 | 0 | 1.0612 | -0.0678 | 1818 | 25.953 |
 | Cluster N8 | No complete report | — | — | — | — | — | — |
 | Dual N8 | No complete report | — | — | — | — | — | — |
-| Overlap N8 | No complete report | — | — | — | — | — | — |
+| [Overlap N8](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49861816407/job/153648526569) | SPEF | 326326 | 0 | 1.1584 | -0.1055 | 2202 | 29.220 |
 | [Fused cluster N8](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49860101503/job/153642388718) | SPEF | 325827 | 0 | 1.002 | -0.0713 | 2189 | 500.697 |
 | Fused dual N8 | No complete report | — | — | — | — | — | — |
 | Dual N16 | No complete report | — | — | — | — | — | — |
@@ -72,6 +74,7 @@ This snapshot contains **6 complete extracted implementations** out of 17 one-he
 | Serial feedback | No complete report | — | — | — | — | — | — |
 | Staggered feedback | No complete report | — | — | — | — | — | — |
 | Paired cached tile | No complete report | — | — | — | — | — | — |
+| Split MAC and VPU L4 | No complete report | — | — | — | — | — | — |
 
 The [endpoint audit](../results/cluster/native_endpoints.csv) reconciles the number of constant ties with the initial warning count for each available implementation. The cached tile's 1,419 warnings match 1,408 high mask bits and 11 zero upper index bits. The audit inspects the mapped connectivity directly, including clock sources and one consumer per tied mask bit. Count agreement is supporting evidence. A timing tool's per-endpoint path listing is still needed for full coverage.
 

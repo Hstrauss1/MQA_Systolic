@@ -1,6 +1,7 @@
 stage,complete,area_um2,routed,drvs,setup_ns,hold_ns,internal_w,switching_w,leakage_w,total_w,unconstrained,design,commit,run,job_url,artifact,conclusion
 init,0,na,na,na,na,na,na,na,na,na,na,banked,2233408751d222621637205272c6b8573b986611,49860101503,https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49860101503/job/153642388766,17027663565,failure
 power,1,176560,1,0,1.1565,-0.0235,0.1829123,0.1650922,0.005077225,0.3530818,1419,cached,2233408751d222621637205272c6b8573b986611,49860101503,https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49860101503/job/153642388607,17030833401,success
+cts,0,326436,na,na,1.2068,0.0448,na,na,na,na,2202,gated_cluster,2233408751d222621637205272c6b8573b986611,49860101503,https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49860101503/job/153642388715,17037460393,failure
 power,1,305448,1,0,0.9292,-0.0268,0.2670928,0.2565489,0.008513691,0.5321554,1818,gated_direct,2233408751d222621637205272c6b8573b986611,49860101503,https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49860101503/job/153642388683,17032883402,success
 cts,0,307277,na,na,1.1228,0.0446,na,na,na,na,1818,gated_dual,2233408751d222621637205272c6b8573b986611,49860101503,https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49860101503/job/153642388702,17035430334,failure
 cts,0,308341,na,na,1.0728,0.0397,na,na,na,na,1818,gated_dual_fused,2233408751d222621637205272c6b8573b986611,49860101503,https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49860101503/job/153642388821,17033122861,failure
