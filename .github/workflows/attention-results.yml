@@ -1,4 +1,4 @@
-name: Finish the six attention runs
+name: Finish the eight attention runs
 on:
   push:
     branches: [research/clustered-attention]
@@ -20,7 +20,7 @@ jobs:
     if: >-
       github.repository == 'Hstrauss1/MQA_Systolic' &&
       (github.event_name == 'push' ||
-       contains(fromJSON('[49860101503,49861139111,49861816407,49862441673,49864837987,49872836831]'),
+       contains(fromJSON('[49860101503,49861139111,49861816407,49862441673,49864837987,49872836831,49886009719,49888354889]'),
                 github.event.workflow_run.id))
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -37,7 +37,7 @@ jobs:
         id: revision
         run: |
           set -eu
-          base=767cab06f13c254eabfeee774c053d169b021cd4
+          base=596ca5f632cbf4be376292bab188e8528145d140
           test "$(git rev-parse HEAD^)" = "$base" || exit 0
           test "$(git diff --name-only "$base" HEAD)" = .github/workflows/attention-results.yml
           for ref in main research/clustered-attention; do
