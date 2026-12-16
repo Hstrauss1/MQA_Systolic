@@ -4,6 +4,8 @@
 
 The one-head direct wave needs 3.05% fewer clocks than aligned dual broadcast on 16 tokens. At a shared **34.476 mW gate-replay cap** it instead delivers **1.93% less throughput**. The direct design draws 35.873 mW in its higher-power activation window. It would need to stay below 35.008 mW at the reference frequency to win under this cap and leakage model. Cutting bank writes helps the relay implementation, but leaves it behind the direct version.
 
+With four heads the direct wave leads by **0.38%** under a shared **120.992 mW** gate-replay cap. At 166.67 MHz an extra 0.389 mW on direct alone would erase this lead. Each column now shares a KV read among four processing elements. Mapped areas differ by less than 0.02%. Neither four-head design has a routed timing or power result here.
+
 ## Method
 
 Each comparison uses one copy of each design and a common capacity to fit the larger. The one-head layouts use a fixed 840 × 840 µm core within an 860 × 860 µm die. The raw rate is candidate throughput divided by reference throughput at equal frequency. The capped rate assumes fixed leakage, voltage and dynamic energy per clock. With power $P$ measured or estimated at $f_0=1000/6$ MHz, leakage $L$, and common limit $B=\min(P_A,P_B)$, the candidate runs at $f_0(B-L)/(P-L)$. Rate is frequency divided by clocks per tile. The comparison CSV also reports rate per unit cell area at the reference clock. Unused core area receives no fractional throughput credit.
@@ -25,6 +27,8 @@ Both public-code activation windows start at 2,040 for N8 and 2,032 for N16. The
 | [Wave N16](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49861139111/job/153646032544) | 50 | 301,747.1 | 21,376 | 15,808 | 36.863 | 37.524 |
 | [Swapped wave N16](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49864837987/job/153659238041) | 50 | 301,661.9 | 21,376 | 14,080 | 36.623 | 37.289 |
 | [Direct wave N16](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49862441673/job/153650666855) | 44 | 283,479.9 | 21,376 | 10,240 | 35.212 | 35.873 |
+| [Dual N16 H4](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49864837987/job/153659237915) | 80 | 874,258.6 | 56,832 | 37,888 | 120.312 | 120.992 |
+| [Direct N16 H4](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49864837987/job/153659238006) | 80 | 874,121.3 | 60,544 | 37,888 | 122.990 | 123.728 |
 
 All counts in this table include resident state as well as KV access. The [rolling and direct N8 inputs](../results/asic/gated_power.csv) predate the separate Linux replays. The H4 cases are synthesis and activity experiments only, with 80 banks and four times the Q and output interface widths. They use the native Ubuntu Yosys package for both designs. Compare within each pair, since the H1 cases use a pinned portable Yosys build. The H4 cells are outside the one-head physical floorplan.
 
@@ -37,18 +41,19 @@ All counts in this table include resident state as well as KV access. The [rolli
 | Dual N16 | Wave N16 | 4301 / 4170 | 34.476 / 37.524 | 34.476 | 166.67 / 149.44 | 1.0314× | 0.9248× |
 | Dual N16 | Swapped wave N16 | 4301 / 4170 | 34.476 / 37.289 | 34.476 | 166.67 / 150.63 | 1.0314× | 0.9322× |
 | Dual N16 | Direct wave N16 | 4301 / 4170 | 34.476 / 35.873 | 34.476 | 166.67 / 158.47 | 1.0314× | 0.9807× |
+| Dual N16 H4 | Direct N16 H4 | 4301 / 4170 | 120.992 / 123.728 | 120.992 | 166.67 / 162.21 | 1.0314× | 1.0038× |
 
 ## Physical implementation
 
 OpenROAD 2.0-17598-ga008522d8 targets the same [pinned Nangate45 platform](asic/platform.sha256) with synthetic 32 × 64 single-port memories and [6 ns constraints](asic/constraints.sdc). The [Tcl flow](asic/flow.tcl) builds the power grid, places cells and memories, synthesizes clocks, repairs setup and hold, routes and extracts parasitics. The public summaries require a routed flag, zero detailed-router violations and completed SPEF extraction before admitting a power row. The vectorless comparison assumes 10% activity and 50% duty on inputs with reset inactive. Clock gates receive propagated activity, not workload-specific CE traces.
 
-This snapshot contains **1 complete extracted implementations** out of 14 one-head cases. **0** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
+This snapshot contains **3 complete extracted implementations** out of 14 one-head cases. **0** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
 
 | Design | Stage | Area µm² | Router DRVs | Setup ns | Hold ns | Unconstrained | Total mW |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Stationary, registers | No complete report | — | — | — | — | — | — |
+| [Stationary, registers](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49860101503/job/153642388659) | SPEF | 207058 | 0 | 1.0675 | -0.0209 | 192 | 544.266 |
 | [Cached tile](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49860101503/job/153642388607) | SPEF | 176560 | 0 | 1.1565 | -0.0235 | 1419 | 353.082 |
-| Stationary, SRAM | No complete report | — | — | — | — | — | — |
+| [Stationary, SRAM](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49861139111/job/153646032465) | SPEF | 142646 | 0 | 1.1783 | -0.028 | 448 | 347.037 |
 | Direct N8 | No complete report | — | — | — | — | — | — |
 | Rolling N8 | No complete report | — | — | — | — | — | — |
 | Cluster N8 | No complete report | — | — | — | — | — | — |
@@ -65,7 +70,10 @@ The [endpoint audit](../results/cluster/native_endpoints.csv) reconciles the num
 
 ### Matched routed power estimates
 
-No complete matched pair in this snapshot.
+| Reference | Candidate | Clocks A / B | Power A / B (mW) | Cap (mW) | MHz A / B | Raw rate | Capped rate |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Stationary, registers | Cached tile | 3016 / 3080 | 544.266 / 353.082 | 353.082 | 107.56 / 166.67 | 0.9792× | 1.5174× |
+| Stationary, SRAM | Cached tile | 3016 / 3080 | 347.037 / 353.082 | 347.037 | 166.67 / 163.77 | 0.9792× | 0.9622× |
 
 Treat a capped rate as a sensitivity estimate wherever either setup or hold slack is negative or endpoint coverage is unresolved. Reducing frequency cannot repair a hold failure. Area is the OpenROAD design-area report after repair. Earlier mapped areas count standard cells and macros before physical buffering.
 
@@ -75,7 +83,7 @@ The [first native run](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49
 
 Some runner attempts stopped before physical work because an Ubuntu mirror was updating. The swap design also required checking two unused vector bits separately. Failed attempts remain in the evidence. A failed physical attempt can still have a verified, separate activity result. The comparison takes the latest complete physical result per design and checks that repeated activity results agree on hashes and measurements.
 
-[native_49857347180](../results/cluster/native_49857347180.csv) · [native_49860101503](../results/cluster/native_49860101503.csv) · [native_49861816407](../results/cluster/native_49861816407.csv) · [energy_49858963221](../results/cluster/energy_49858963221.csv) · [energy_49860101503](../results/cluster/energy_49860101503.csv) · [energy_49861139111](../results/cluster/energy_49861139111.csv) · [energy_49861816407](../results/cluster/energy_49861816407.csv) · [energy_49862441673](../results/cluster/energy_49862441673.csv) · [energy_49864837987](../results/cluster/energy_49864837987.csv)
+[native_49857347180](../results/cluster/native_49857347180.csv) · [native_49860101503](../results/cluster/native_49860101503.csv) · [native_49861139111](../results/cluster/native_49861139111.csv) · [native_49861816407](../results/cluster/native_49861816407.csv) · [energy_49858963221](../results/cluster/energy_49858963221.csv) · [energy_49860101503](../results/cluster/energy_49860101503.csv) · [energy_49861139111](../results/cluster/energy_49861139111.csv) · [energy_49861816407](../results/cluster/energy_49861816407.csv) · [energy_49862441673](../results/cluster/energy_49862441673.csv) · [energy_49864837987](../results/cluster/energy_49864837987.csv)
 
 ## Reproduction
 

@@ -4,7 +4,7 @@
 
 [Mobile inference and prior work](experimental/mobile-inference.md) · [RTL](experimental/compact.md) · [28,185 requests](experimental/cluster-pipeline.md) · [Power](experimental/power-frontier.md) · [ASIC results](experimental/native-results.md)
 
-The alternating schedule reaches the arithmetic work bound for lengths divisible by twice the column count. Four-column RTL takes 4,170 clocks versus 4,301 for aligned dual broadcast on a 16-token tile. The one-head direct-read implementation trails dual by 1.93% under the smaller gate-replay power ceiling.
+The alternating schedule reaches the arithmetic work bound for lengths divisible by twice the column count. Four-column RTL takes 4,170 clocks versus 4,301 for aligned dual broadcast on a 16-token tile. Under the lower power ceiling in each pair, gate replay estimates that direct read trails dual by 1.93% with one head and leads by **0.38% with four**. Only 0.389 mW of extra cost at the reference clock would erase the four-head lead. That pair has yet to be routed.
 
 At 32 heads the eight-lane model projects 3.6356 versus 3.7062 ms per causal prefill layer across 28,185 Azure prompt lengths. The 1.94% throughput advantage at a 120 W ceiling falls to 0.16% at 90 W. These numbers rely on projected hardware budgets. The [one-head physical runs](experimental/native-results.md) use a different size, activity model and clock.
 

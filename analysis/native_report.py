@@ -63,6 +63,8 @@ def render():
 
 The one-head direct wave needs 3.05% fewer clocks than aligned dual broadcast on 16 tokens. At a shared **34.476 mW gate-replay cap** it instead delivers **1.93% less throughput**. The direct design draws 35.873 mW in its higher-power activation window. It would need to stay below 35.008 mW at the reference frequency to win under this cap and leakage model. Cutting bank writes helps the relay implementation, but leaves it behind the direct version.
 
+With four heads the direct wave leads by **0.38%** under a shared **120.992 mW** gate-replay cap. At 166.67 MHz an extra 0.389 mW on direct alone would erase this lead. Each column now shares a KV read among four processing elements. Mapped areas differ by less than 0.02%. Neither four-head design has a routed timing or power result here.
+
 ## Method
 
 Each comparison uses one copy of each design and a common capacity to fit the larger. The one-head layouts use a fixed 840 × 840 µm core within an 860 × 860 µm die. The raw rate is candidate throughput divided by reference throughput at equal frequency. The capped rate assumes fixed leakage, voltage and dynamic energy per clock. With power $P$ measured or estimated at $f_0=1000/6$ MHz, leakage $L$, and common limit $B=\\min(P_A,P_B)$, the candidate runs at $f_0(B-L)/(P-L)$. Rate is frequency divided by clocks per tile. The comparison CSV also reports rate per unit cell area at the reference clock. Unused core area receives no fractional throughput credit.

@@ -57,6 +57,19 @@ class Report(unittest.TestCase):
                 seen+=1
         self.assertGreaterEqual(seen,7)
 
+    def test_four_head_margin(self):
+        energy,_=collect()
+        a,b=energy['gated_h4_dual'],energy['gated_h4_direct']
+        result=compare(a,b,'gated')
+        self.assertAlmostEqual(result['capped_gain_pct'],0.38,places=2)
+        self.assertEqual(int(b['reads'])-int(a['reads']),3712)
+        self.assertEqual(b['writes'],a['writes'])
+        leak=float(b['leakage_w'])
+        limit=leak+(result['cap_mw']/1000-leak)*int(a['cycles'])/int(b['cycles'])
+        self.assertAlmostEqual(limit*1000-result['candidate_mw'],0.389,places=3)
+        tied=dict(b,baseline_w=limit,reuse_w=limit)
+        self.assertAlmostEqual(compare(a,tied,'gated')['capped_rate'],1)
+
     def test_mobile(self):
         for name,m in MODELS.items():
             for task in TASKS:

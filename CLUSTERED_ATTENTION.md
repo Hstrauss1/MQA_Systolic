@@ -155,6 +155,19 @@ For one head at 16 tokens, the best gate-replay result among the wave variants s
 
 The four-head [direct](results/cluster/h4_direct.csv) and [dual](results/cluster/h4_dual.csv) RTLs also take 4,170 and 4,301 clocks. All 8,320 words per fixture agree. Each uses 80 macros. The Q and output interfaces are four times wider than the one-head versions. Under injected stalls direct takes 4,558 clocks and dual 4,479.
 
+### Does sharing the read cost change the result?
+
+The [four-head replays](results/cluster/energy_49864837987.csv) give a narrow **0.38% throughput lead** to direct read under the common gate-level cap. Each of the four columns now feeds four processing elements. The extra 3,712 KV word reads per window are shared across 544 useful head–key evaluations, up from 136 with one head. The extra reads per useful evaluation therefore fall from 27.29 to 6.82.
+
+| Four heads, 16 tokens | Dual broadcast | Direct wave |
+|---|---:|---:|
+| Mapped area, µm² | 874,259 | 874,121 |
+| Higher window power at 166.67 MHz, mW | 120.992 | 123.728 |
+| Estimated MHz at 120.992 mW | 166.67 | 162.21 |
+| Time per window at that cap, µs | 25.806 | 25.708 |
+
+The lead is about 98 ns. With the dual estimate and direct leakage fixed, direct breaks even at 124.117 mW at the reference clock. Its margin is only **0.389 mW**. Routing, clock distribution or a different activity window could easily change the answer. The comparison uses the same synthesis tool within each pair. The one-head and four-head pairs used different builds, so the sign change alone cannot isolate head count as the cause. The next discriminating test is to route both four-head designs at a common footprint and replay the same activations with wire parasitics.
+
 ## 6. Interpretation and next experiments
 
 The strongest result is a constructive way to eliminate idle arithmetic slots for aligned lengths while preserving increasing key order. The hardest part of turning that into a chip advantage is paying for distribution. A small tile amortizes each link over one head. In the 32-head projection many arithmetic units share each transferred KV token. Whether those long wires and their clock trees remain cheap enough is the central unresolved question.
