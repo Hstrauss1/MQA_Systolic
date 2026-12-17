@@ -6,13 +6,13 @@
 
 **Split L4, striped K** reached extraction at 352410 µm². Setup slack is 1.238 ns and hold slack is 0.0644 ns. At a common clock its throughput per reported cell area is 1.134× cached W4.
 
-**Striped, shared scalar** has no complete extracted report in this snapshot.
+**Striped, shared scalar** reached extraction at 296323 µm². Setup slack is 1.0943 ns and hold slack is 0.1028 ns. At a common clock its throughput per reported cell area is 1.348× cached W4.
 
 **Split L4, circulating K (1050 µm)** reached extraction at 395777 µm². Setup slack is 1.2679 ns and hold slack is 0.0878 ns. At a common clock its throughput per reported cell area is 1.037× cached W4.
 
 **Split L4, striped K (1050 µm)** reached extraction at 358523 µm². Setup slack is 1.2389 ns and hold slack is 0.0915 ns. At a common clock its throughput per reported cell area is 1.144× cached W4.
 
-**Striped, shared scalar (1050 µm)** has no complete extracted report in this snapshot.
+**Striped, shared scalar (1050 µm)** reached extraction at 302772 µm². Setup slack is 1.1129 ns and hold slack is 0.0759 ns. At a common clock its throughput per reported cell area is 1.355× cached W4.
 
 The [interleaved MAC and VPU mesh](../INTERLEAVED_ATTENTION.md) uses four serial dot product contexts per column. Its summation order differs from the four-lane cached controls. Each has an independent numerical reference. The earlier feedback comparison below uses one head and shares arithmetic between dot products and value updates.
 
@@ -63,7 +63,7 @@ All counts in this table include resident state as well as KV access. The [rolli
 
 OpenROAD 2.0-17598-ga008522d8 targets the same [pinned Nangate45 platform](asic/platform.sha256) with synthetic 32 × 64 single-port memories and [6 ns constraints](asic/constraints.sdc). The [Tcl flow](asic/flow.tcl) builds the power grid, places cells and memories, synthesizes clocks, repairs setup and hold, routes and extracts parasitics. The public summaries require a routed flag, zero detailed-router violations and completed SPEF extraction before admitting a power row. The vectorless comparison assumes 10% activity and 50% duty on inputs with reset inactive. Clock gates receive propagated activity, not workload-specific CE traces.
 
-This snapshot contains **13 complete extracted implementations** out of 30 one-head cases. **7** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
+This snapshot contains **21 complete extracted implementations** out of 30 one-head cases. **15** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
 
 | Design | Stage | Area µm² | Router DRVs | Setup ns | Hold ns | Unconstrained | Total mW |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -86,23 +86,30 @@ This snapshot contains **13 complete extracted implementations** out of 30 one-h
 | [Paired cached tile](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49872836831/job/153687490099) | SPEF | 198675 | 0 | 1.1102 | 0.1067 | 1664 | 43.002 |
 | Split L4, circulating K | No complete report | — | — | — | — | — | — |
 | [Split L4, striped K](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49889536474/job/153746572932) | SPEF | 352410 | 0 | 1.238 | 0.0644 | 2560 | 692.173 |
-| Striped, shared scalar | No complete report | — | — | — | — | — | — |
-| Rolling W4, two columns | No complete report | — | — | — | — | — | — |
+| [Striped, shared scalar](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49946288280/job/153946859924) | SPEF | 296323 | 0 | 1.0943 | 0.1028 | 2560 | 39.780 |
+| [Rolling W4, two columns](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49946288280/job/153946859835) | SPEF | 183241 | 0 | 1.2119 | 0.1016 | 1431 | 23.623 |
 | [Cached tile (1050 µm)](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49894354966/job/153763585513) | SPEF | 187579 | 0 | 1.054 | 0.0588 | 1419 | 371.823 |
 | [Split L4, circulating K (1050 µm)](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49894354966/job/153763585666) | SPEF | 395777 | 0 | 1.2679 | 0.0878 | 2560 | 57.894 |
 | [Split L4, striped K (1050 µm)](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49894354966/job/153763585544) | SPEF | 358523 | 0 | 1.2389 | 0.0915 | 2560 | 711.846 |
-| Striped, shared scalar (1050 µm) | No complete report | — | — | — | — | — | — |
-| Striped, shared scalar (DFF and RAM gates) | No complete report | — | — | — | — | — | — |
-| Cached tile (DFF and RAM gates) | No complete report | — | — | — | — | — | — |
-| Rolling W4, two columns (DFF and RAM gates) | No complete report | — | — | — | — | — | — |
-| Paired cached tile (DFF and RAM gates) | No complete report | — | — | — | — | — | — |
-| Rolling W4, four columns (DFF and RAM gates) | No complete report | — | — | — | — | — | — |
+| [Striped, shared scalar (1050 µm)](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49946288280/job/153946859889) | SPEF | 302772 | 0 | 1.1129 | 0.0759 | 2560 | 40.679 |
+| [Striped, shared scalar (DFF and RAM gates)](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49948576509/job/153954556830) | SPEF | 289589 | 0 | 1.2926 | 0.1103 | 2560 | 14.001 |
+| [Cached tile (DFF and RAM gates)](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49948576509/job/153954556710) | SPEF | 175954 | 0 | 1.2192 | 0.0957 | 1419 | 103.825 |
+| [Rolling W4, two columns (DFF and RAM gates)](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49948576509/job/153954556716) | SPEF | 176417 | 0 | 1.2071 | 0.0853 | 1431 | 13.282 |
+| [Paired cached tile (DFF and RAM gates)](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49948576509/job/153954556728) | SPEF | 191537 | 0 | 1.087 | 0.0711 | 1664 | 13.385 |
+| [Rolling W4, four columns (DFF and RAM gates)](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49948576509/job/153954557782) | SPEF | 300477 | 0 | 1.1286 | 0.0452 | 1818 | 67.548 |
 
 ### Clock-gated layouts at 15 mW
 
 The [five additional routes](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49948576509) include actual replicated register gates and one clock gate per SRAM. Each [physical input](asic/clocked_physical.py) is checked by reimporting the structural netlist. The [15 mW study](../STRIPED_ATTENTION.md) defines the activity profiles and their limitations.
 
-Awaiting complete extraction for Striped, shared scalar (DFF and RAM gates), Cached tile (DFF and RAM gates), Rolling W4, two columns (DFF and RAM gates), Rolling W4, four columns (DFF and RAM gates), Paired cached tile (DFF and RAM gates).
+Substituting routed area and leakage into mapped activity yields **0.927×** the best of the four routed controls on eight tokens (Rolling W4, two columns (DFF and RAM gates)). The cell area budget is 351,908 µm², twice routed cached. The table uses the reuse input, 15 mW average, 1.1 V and a 166.67 MHz ceiling. Dynamic energy still comes from the pre-layout replay. This sensitivity excludes extracted clock and interconnect switching. The long-prompt model covers cached and the two rolling schedules.
+
+| Active window | Lean MHz | Fastest ideal control | Rate vs ideal | Rate vs finite single C2 |
+|---|---:|---|---:|---:|
+| whole | 76.35 | 1 × cached | 1.174× | 1.175× |
+| page_dense | 46.71 | 1 × rolling2 | 0.902× | 0.903× |
+| drain_late | 45.41 | 1 × rolling2 | 0.877× | 0.878× |
+| page_late | 42.20 | 1 × rolling2 | 0.815× | 0.816× |
 
 The [endpoint audit](../results/cluster/native_endpoints.csv) reconciles the number of constant ties with the initial warning count for each available implementation. The cached tile's 1,419 warnings match 1,408 high mask bits and 11 zero upper index bits. The audit inspects the mapped connectivity directly, including clock sources and one consumer per tied mask bit. Count agreement is supporting evidence. A timing tool's per-endpoint path listing is still needed for full coverage.
 
@@ -136,7 +143,7 @@ The [first native run](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49
 
 Some runner attempts stopped before physical work because an Ubuntu mirror was updating. The swap design also required checking two unused vector bits separately. Failed attempts remain in the evidence. A failed physical attempt can still have a verified, separate activity result. The comparison takes the latest complete physical result per design and checks that repeated activity results agree on hashes and measurements.
 
-[native_49857347180](../results/cluster/native_49857347180.csv) · [native_49860101503](../results/cluster/native_49860101503.csv) · [native_49861139111](../results/cluster/native_49861139111.csv) · [native_49861816407](../results/cluster/native_49861816407.csv) · [native_49862441673](../results/cluster/native_49862441673.csv) · [native_49864837987](../results/cluster/native_49864837987.csv) · [native_49872836831](../results/cluster/native_49872836831.csv) · [native_49886009719](../results/cluster/native_49886009719.csv) · [native_49888354889](../results/cluster/native_49888354889.csv) · [native_49889536474](../results/cluster/native_49889536474.csv) · [native_49894354966](../results/cluster/native_49894354966.csv) · [energy_49858963221](../results/cluster/energy_49858963221.csv) · [energy_49860101503](../results/cluster/energy_49860101503.csv) · [energy_49861139111](../results/cluster/energy_49861139111.csv) · [energy_49861816407](../results/cluster/energy_49861816407.csv) · [energy_49862441673](../results/cluster/energy_49862441673.csv) · [energy_49864837987](../results/cluster/energy_49864837987.csv)
+[native_49857347180](../results/cluster/native_49857347180.csv) · [native_49860101503](../results/cluster/native_49860101503.csv) · [native_49861139111](../results/cluster/native_49861139111.csv) · [native_49861816407](../results/cluster/native_49861816407.csv) · [native_49862441673](../results/cluster/native_49862441673.csv) · [native_49864837987](../results/cluster/native_49864837987.csv) · [native_49872836831](../results/cluster/native_49872836831.csv) · [native_49886009719](../results/cluster/native_49886009719.csv) · [native_49888354889](../results/cluster/native_49888354889.csv) · [native_49889536474](../results/cluster/native_49889536474.csv) · [native_49894354966](../results/cluster/native_49894354966.csv) · [native_49946288280](../results/cluster/native_49946288280.csv) · [native_49948576509](../results/cluster/native_49948576509.csv) · [energy_49858963221](../results/cluster/energy_49858963221.csv) · [energy_49860101503](../results/cluster/energy_49860101503.csv) · [energy_49861139111](../results/cluster/energy_49861139111.csv) · [energy_49861816407](../results/cluster/energy_49861816407.csv) · [energy_49862441673](../results/cluster/energy_49862441673.csv) · [energy_49864837987](../results/cluster/energy_49864837987.csv)
 
 ## Reproduction
 
