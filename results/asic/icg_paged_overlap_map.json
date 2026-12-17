@@ -1,0 +1,29 @@
+{
+  "top": "paged_overlap",
+  "graph_top": "paged_overlap",
+  "script": "read_liberty -lib -ignore_miss_func results/asic/platform/lib/NangateOpenCellLibrary_typical.lib; read_verilog experimental/rtl/paged_overlap.v experimental/rtl/paged_wave.v experimental/rtl/interleaved_scores.v experimental/rtl/systolic_scores.v experimental/rtl/fp32_math.v experimental/rtl/fp32_exp_pipe.v experimental/rtl/fast_vpu.v experimental/rtl/wave_banks.v experimental/rtl/sram_blackbox.v experimental/rtl/lean_upper.v; synth -top paged_overlap -flatten -noabc; clockgate -pos CLKGATE_X1 E:CK:GCK -min_net_size 12; dfflibmap -liberty results/asic/platform/lib/NangateOpenCellLibrary_typical.lib; abc -nocleanup -liberty results/asic/platform/lib/NangateOpenCellLibrary_typical.lib -constr experimental/rtl/map.constr; clean; check -assert; hilomap -hicell LOGIC1_X1 Z -locell LOGIC0_X1 Z; clean; stat -liberty results/asic/platform/lib/NangateOpenCellLibrary_typical.lib; write_verilog -noattr -noexpr -nohex -nodec results/asic/icg_paged_overlap.v; write_json results/asic/icg_paged_overlap_gates.json",
+  "inputs": {
+    "experimental/rtl/paged_overlap.v": "f96a7d9dba8f23d0e34fe405ddc83518e9f42df74bde1c70dc8f3d9203b6218a",
+    "experimental/rtl/paged_wave.v": "a45ca1039d4a4ca1e12c33b28e95999221e41d2e339105495480d002a5820df2",
+    "experimental/rtl/interleaved_scores.v": "24af76392f458b158ca69caed53fd50b1d2a80e82f609300e7165868b9ee0ddb",
+    "experimental/rtl/systolic_scores.v": "b73a17dfe1e2e03e6cf7273109253a32e75ed18ce2e25bd5cae8135d030b8926",
+    "experimental/rtl/fp32_math.v": "cde2c1607737ca213bf8e1ad3812b87322e4633f54e87ab491b3271c1a2c51db",
+    "experimental/rtl/fp32_exp_pipe.v": "4cf739879ab4541c59aa0e37b48bb5612cc57196d98820922c514d07631275ae",
+    "experimental/rtl/fast_vpu.v": "736d73fa7e91f8056ec67c5ede59a5d70fa1af6a5dd5cb11e9cb9eb6d3713b42",
+    "experimental/rtl/wave_banks.v": "df52d5e565b8cf65f625a1f7265745275fea7050f0a6dc793816171ce486a975",
+    "experimental/rtl/sram_blackbox.v": "342ca84c0e080b864ab00aa6144ef646d3504c0477219113f4f3ef5bf62c9f6f",
+    "experimental/rtl/lean_upper.v": "24803826c76f6cca68b067a3fe3f6d3b1ffbf91181df6cf2cfc1fab7a77cc6e7",
+    "results/asic/platform/lib/NangateOpenCellLibrary_typical.lib": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+    "experimental/rtl/map.constr": "8709f17887f7a05414b02b12d36555a500e939f7554634e9ec8401515fe6fa49"
+  },
+  "logic_um2": 138341.812,
+  "area_um2": 229754.61200000002,
+  "macros": 40,
+  "netlist": "0e58962c44f1661ff5e42ca7a7f034bc82d1c803f288a26abfd49cc836d46072",
+  "graph_sha256": "09da6a8db60cfaa95ecc48593c0c10bed41157cb7025b61c4ac93801983a057d",
+  "counts": {
+    "fakeram45_32x64": 40,
+    "DFF_X1": 4953,
+    "CLKGATE_X1": 51
+  }
+}

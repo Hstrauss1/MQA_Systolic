@@ -1,0 +1,16 @@
+{
+  "name": "cg_paged_overlap",
+  "top": "paged_overlap",
+  "sha256": "181dfc4b64f719805b1b0fd3ff115792db3cea1e56b548c39be1ae49796039ba",
+  "source_sha256": "0e58962c44f1661ff5e42ca7a7f034bc82d1c803f288a26abfd49cc836d46072",
+  "original_graph": "3e13dac2d0c91611f438c50fa0dc96c4c954d24406744bbf3c40335310c87947",
+  "replicated_graph": "e58fe5ad8c208c3b92f60c87a469c46d505048a5f66dfa6bc8b1ace27deec343",
+  "reimported_graph": "e58fe5ad8c208c3b92f60c87a469c46d505048a5f66dfa6bc8b1ace27deec343",
+  "direct_clock_dffs": 1109,
+  "replicated_icgs": 183,
+  "gated_dffs": 3844,
+  "max_fanout": 24,
+  "macros": 40,
+  "mask_bit_ties": 2560,
+  "output_ties": 13
+}

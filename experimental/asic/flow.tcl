@@ -13,6 +13,7 @@ set cases [dict create linked linked_array cached cached_array banked banked_arr
 if {![info exists ::env(ASIC_CASE)]} {error "Set ASIC_CASE to one of [dict keys $cases]"}
 set design $::env(ASIC_CASE)
 dict set cases paged_wave paged_wave
+dict set cases paged_overlap paged_overlap
 dict set cases expanded_cache expanded_cache
 set variant [regsub {^core1050_} $design {}]
 set top [dict get $cases [regsub {^cg_} $variant {}]]

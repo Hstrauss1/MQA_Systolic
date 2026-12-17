@@ -15,7 +15,7 @@ DEST=HERE/'netlists'
 FEEDBACK=('carry0','carry2','paired2')
 SPLIT=('score4','stripe4','lean4')
 ROOM=tuple('core1050_'+case for case in ('cached',*SPLIT))
-CG=('cg_lean4','cg_rolling2','cg_cached','cg_paired2','cg_rolling','cg_paged_wave','cg_expanded_cache')
+CG=('cg_lean4','cg_rolling2','cg_cached','cg_paired2','cg_rolling','cg_paged_wave','cg_expanded_cache','cg_paged_overlap')
 CASES=('linked','rolling2','cached','banked','gated_direct','gated_rolling','gated_cluster','gated_dual','gated_overlap','gated_fused','gated_dual_fused','gated_compact','gated_dual16','gated_compact_swap','gated_compact_direct','gated_h4_direct','gated_h4_dual')+SPLIT+CG
 
 

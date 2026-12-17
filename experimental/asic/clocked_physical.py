@@ -11,7 +11,7 @@ import subprocess
 from native_inputs import DEST, ROOT, OUT
 from wave_physical import design_id, digest, emit
 
-PAGED=('paged_wave','expanded_cache')
+PAGED=('paged_wave','expanded_cache','paged_overlap')
 CASES=('lean4','rolling2','cached','paired2','rolling')+PAGED
 GATE='CLKGATE_X1'
 RAM='fakeram45_32x64'

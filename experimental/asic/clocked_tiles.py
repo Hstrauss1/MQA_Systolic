@@ -14,6 +14,7 @@ PAGED={
     'paged_wave':'paged_wave interleaved_scores systolic_scores fp32_math fp32_exp_pipe fast_vpu wave_banks sram_blackbox lean_upper',
     'expanded_cache':'fp32_math fp32_exp fp32_exp_pipe attention_pe sram_blackbox cached_store expanded_cache',
 }
+PAGED["paged_overlap"]="paged_overlap "+PAGED["paged_wave"]
 CASES=('lean4','rolling2','cached','rolling','direct','paired2','paired','stripe4')+tuple(PAGED)
 STUDY=OUT.parent/'stationary'
 LIB='results/asic/platform/lib/NangateOpenCellLibrary_typical.lib'
