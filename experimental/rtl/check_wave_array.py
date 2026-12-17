@@ -12,13 +12,13 @@ from check_cached import pack,unpack,build,software,check_numeric
 from check_wave_control import inputs, OUT
 
 RTL=['sram_model.sv','fp32_math.v','fp32_exp_pipe.v','systolic_scores.v',
-     'interleaved_scores.v','fast_vpu.v','wave_banks.v','wave_array.v','tb_wave_array.sv']
+     'interleaved_scores.v','fast_vpu.v','wave_banks.v','lean_upper.v','wave_array.v','tb_wave_array.sv']
 
 
 def prepare(work,lib,n,h,l,w,barrier,stream=0,stripe=0):
     top=work/'top.sv'
     top.write_text(f'module top; tb_wave_array #(.N({n}),.H({h}),.L({l}),.W({w}),'
-                   f'.BARRIER({barrier}),.QSTREAM({stream}),.STRIPE({stripe})) t(); endmodule\n')
+                   f'.BARRIER({barrier}),.QSTREAM({stream}),.STRIPE({int(stripe>0)}),.LEAN({int(stripe==2)})) t(); endmodule\n')
     return build(work,lib,'top',RTL+[str(top)])
 
 
@@ -200,12 +200,12 @@ def long_window(lib,jobs):
         writer.writerows(rows)
 
 
-def check_stripe(lib,jobs):
+def check_stripe(lib,jobs,mode=1):
     # Repeat all stored L4 W4 rows, including reset, stalls, and the long pass.
     configs=[(n,h,4,4,b,s) for n,h in [(32,2),(8,1),(8,2),(16,1),(16,2)]
              for b,s in [(0,1),(0,0),(1,0)] if (n!=32 or s) and (not b or h==2)]
     with ThreadPoolExecutor(max_workers=jobs) as pool:
-        rows=[r for result in pool.map(lambda c:group(c,lib,c[0]==32,1),configs) for r in result]
+        rows=[r for result in pool.map(lambda c:group(c,lib,c[0]==32,mode),configs) for r in result]
     keys=('tokens','heads','barrier','stream','source','stalls')
     def key(r):
         return tuple(str(r[k]) for k in keys)
@@ -222,7 +222,7 @@ def check_stripe(lib,jobs):
             for k,v in row.items():
                 if k!='k_reads':
                     assert str(v)==prior[k],(key(row),k,v,prior[k])
-    with (OUT/('wave_stripe4'+suffix+'.csv')).open('w',newline='') as f:
+    with (OUT/(('wave_lean4' if mode==2 else 'wave_stripe4')+suffix+'.csv')).open('w',newline='') as f:
         w=csv.DictWriter(f,fieldnames=rows[0],lineterminator='\n')
         w.writeheader()
         w.writerows(rows)
@@ -237,8 +237,11 @@ if __name__=='__main__':
     cli.add_argument('--stripe',action='store_true')
     cli.add_argument('--long',action='store_true')
     cli.add_argument('--jobs',type=int,default=2)
+    cli.add_argument('--lean',action='store_true')
     args=cli.parse_args()
-    if args.stripe:
+    if args.lean:
+        check_stripe(args.windows_library,args.jobs,2)
+    elif args.stripe:
         check_stripe(args.windows_library,args.jobs)
     elif args.long:
         long_window(args.windows_library,args.jobs)

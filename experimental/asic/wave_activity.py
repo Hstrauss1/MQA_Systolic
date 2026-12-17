@@ -33,19 +33,19 @@ def read(path):
 
 def capture(lib):
     results=[]
-    stripe=int(NAME=='stripe4')
+    stripe=int(NAME in ('stripe4','lean4'))
     with tempfile.TemporaryDirectory() as tmp:
         work=Path(tmp)
         top=work/'top.sv'
         top.write_text('''module top;
-            tb_wave_array #(.H(1),.N(8),.W(4),.L(4),.QSTREAM(1),.STRIPE(K_MODE)) t();
+            tb_wave_array #(.H(1),.N(8),.W(4),.L(4),.QSTREAM(1),.STRIPE(K_MODE),.LEAN(L_MODE)) t();
             initial begin
                 $dumpfile("inputs.vcd");
                 $dumpvars(0,t.dut.clk,t.dut.reset,t.dut.start_valid,t.dut.kv_valid,
                     t.dut.k_in,t.dut.v_in,t.dut.q_valid,t.dut.q_in,t.dut.out_ready);
             end
         endmodule
-        '''.replace('K_MODE',str(stripe)))
+        '''.replace('K_MODE',str(stripe)).replace('L_MODE',str(int(NAME=='lean4'))))
         sim=build(work,lib,'top',RTL+[str(top)])
         for label in SOURCES:
             tensors,lines=simulate(work,sim,8,1,label,0)
@@ -129,9 +129,10 @@ if __name__=='__main__':
     cli.add_argument('--windows-library',type=Path)
     cli.add_argument('--portable',type=Path)
     cli.add_argument('--stripe',action='store_true',help='use direct segmented K banks')
+    cli.add_argument('--lean',action='store_true')
     args=cli.parse_args()
-    if args.stripe:
-        NAME='stripe4'
+    if args.stripe or args.lean:
+        NAME='lean4' if args.lean else 'stripe4'
         TOPS[NAME]=('wave_array','','')
     if args.action=='capture':
         capture(args.windows_library)

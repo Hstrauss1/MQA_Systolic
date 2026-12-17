@@ -1,0 +1,8 @@
+{
+  "name": "rolling2",
+  "top": "cached_many_roll",
+  "sha256": "6cf450f51527830b5e7c2c42a8c4ef2866c680b98e95ede0386cc7aab53c7c08",
+  "macros": 22,
+  "ungated_sha256": "6cf450f51527830b5e7c2c42a8c4ef2866c680b98e95ede0386cc7aab53c7c08",
+  "area_before_gating": 140526.318
+}

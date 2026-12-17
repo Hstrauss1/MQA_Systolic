@@ -24,9 +24,9 @@ def parse(text,name):
     identity='probe flow_probe 168' if name=='probe' else f'{name} {name}_array 840'
     if name in ('carry0','carry2'):
         identity=f'{name} carry_loop 840'
-    if name in ('score4','stripe4'):
+    if name in ('score4','stripe4','lean4'):
         identity=f'{name} wave_array 840'
-    if name in ('core1050_score4','core1050_stripe4','core1050_cached'):
+    if name in ('core1050_score4','core1050_stripe4','core1050_lean4','core1050_cached'):
         top='cached_array' if name=='core1050_cached' else 'wave_array'
         identity=f'{name} {top} 1050'
     if name.removeprefix('gated_') in ('rolling','paired','rolling2','paired2','direct','cluster','dual','overlap','fused','dual_fused','compact','dual16','compact_swap','compact_direct'):

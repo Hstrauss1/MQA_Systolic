@@ -13,9 +13,9 @@ OUT=ROOT/'results/asic'
 HERE=Path(__file__).resolve().parent
 DEST=HERE/'netlists'
 FEEDBACK=('carry0','carry2','paired2')
-SPLIT=('score4','stripe4')
+SPLIT=('score4','stripe4','lean4')
 ROOM=tuple('core1050_'+case for case in ('cached',*SPLIT))
-CASES=('linked','cached','banked','gated_direct','gated_rolling','gated_cluster','gated_dual','gated_overlap','gated_fused','gated_dual_fused','gated_compact','gated_dual16','gated_compact_swap','gated_compact_direct','gated_h4_direct','gated_h4_dual')+SPLIT
+CASES=('linked','rolling2','cached','banked','gated_direct','gated_rolling','gated_cluster','gated_dual','gated_overlap','gated_fused','gated_dual_fused','gated_compact','gated_dual16','gated_compact_swap','gated_compact_direct','gated_h4_direct','gated_h4_dual')+SPLIT
 
 
 def pack(name):

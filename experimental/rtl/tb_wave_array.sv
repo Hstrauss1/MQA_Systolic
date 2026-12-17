@@ -1,4 +1,4 @@
-module tb_wave_array #(parameter N=8,H=2,L=4,W=4,BARRIER=0,QSTREAM=0,STRIPE=0);
+module tb_wave_array #(parameter N=8,H=2,L=4,W=4,BARRIER=0,QSTREAM=0,STRIPE=0,LEAN=0);
     localparam B=128/W;
     reg clk=0,reset=1,start_valid=0,kv_valid=0,q_valid=0,out_ready=0;
     reg [63:0] k_in,v_in;
@@ -10,7 +10,7 @@ module tb_wave_array #(parameter N=8,H=2,L=4,W=4,BARRIER=0,QSTREAM=0,STRIPE=0);
     wire [192*H+17:0] packet={out_index,out_meta,out_last,out_m,out_l,out_u};
     reg [192*H+17:0] held;
     reg locked;
-    wave_array #(.N(N),.H(H),.L(L),.W(W),.BARRIER(BARRIER),.QSTREAM(QSTREAM),.STRIPE(STRIPE)) dut(.*);
+    wave_array #(.N(N),.H(H),.L(L),.W(W),.BARRIER(BARRIER),.QSTREAM(QSTREAM),.STRIPE(STRIPE),.LEAN(LEAN)) dut(.*);
     always #3 clk=!clk;
     integer fd,o,i,j,t=0,ik,iq,io,stall,origin,trial,d,seed;
     integer qr,kr,vr,ur,uw,waits,overlap_lost;

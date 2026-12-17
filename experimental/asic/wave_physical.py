@@ -100,5 +100,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--portable',type=Path)
     parser.add_argument('--stripe',action='store_true')
+    parser.add_argument('--lean',action='store_true')
     args=parser.parse_args()
-    run(args.portable,'stripe4' if args.stripe else 'score4')
+    run(args.portable,'lean4' if args.lean else 'stripe4' if args.stripe else 'score4')

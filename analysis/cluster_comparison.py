@@ -14,7 +14,7 @@ PAIRS = (('linked','cached'), ('banked','cached'), ('gated_rolling','gated_direc
          ('gated_dual16','gated_compact_swap'), ('gated_dual16','gated_compact_direct'),
          ('gated_h4_dual','gated_h4_direct'), ('carry0','carry2'), ('paired2','carry2'))
 REFERENCE = dict(cluster='pair',direct='pair',rolling='pair',overlap='overlap',
-                 fused='fused',dual='dual',dual_fused='dual_fused',paired2='many')
+                 fused='fused',dual='dual',dual_fused='dual_fused',rolling2='many',paired2='many')
 
 
 def read(path):
@@ -31,7 +31,8 @@ def write(name, rows):
 
 
 def reference(name):
-    if name in ('score4','stripe4'):
+    name=name.removeprefix('core1050_')
+    if name in ('score4','stripe4','lean4'):
         rows=read(ASIC/f'{name}_reference.csv')
         assert {r['source'] for r in rows}=={'baseline','reuse'}
         assert all(r['tokens']=='8' and r['heads']=='1' and r['cycles']=='1408' for r in rows)

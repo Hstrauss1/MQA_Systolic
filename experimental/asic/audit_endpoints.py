@@ -24,7 +24,7 @@ def audit(case,native=None):
     if native is None:
         log=(BASE/(case+suffix)).read_text(encoding='utf8',errors='replace')
     src=BASE/f'{case}.v'
-    if case in ('score4','stripe4') and native is not None:
+    if case in ('score4','stripe4','lean4') and native is not None:
         src=BASE/f'{case}-pins.v'
         with (BASE.parent/f'stationary/{case}_graph.csv').open() as f:
             [mapped]=csv.DictReader(f)

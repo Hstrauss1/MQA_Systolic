@@ -43,7 +43,7 @@ if __name__ == '__main__':
         from native_inputs import ROOM
         assert name in CASES+FEEDBACK+ROOM
         src = OUT/(name+'.v')
-        if name in ('score4','stripe4'):
+        if name in ('score4','stripe4','lean4'):
             import json
             from native_inputs import DEST
             meta=json.loads((DEST/f'{name}.json').read_text())

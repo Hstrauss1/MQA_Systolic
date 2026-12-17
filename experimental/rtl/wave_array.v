@@ -1,7 +1,7 @@
 // A fixed-length causal command. K and V install once, then the same two
 // columns visit successively shorter query suffixes. All external words
 // contain four elements per stream, independent of the arithmetic width.
-module wave_array #(parameter N=8,H=2,L=4,W=4,BARRIER=0,QSTREAM=0,STRIPE=0) (
+module wave_array #(parameter N=8,H=2,L=4,W=4,BARRIER=0,QSTREAM=0,STRIPE=0,LEAN=0) (
     input wire clk,reset,start_valid,output wire start_ready,
     input wire kv_valid,output wire kv_ready,input wire [63:0] k_in,v_in,
     input wire q_valid,output wire q_ready,input wire [64*H-1:0] q_in,
@@ -97,6 +97,7 @@ module wave_array #(parameter N=8,H=2,L=4,W=4,BARRIER=0,QSTREAM=0,STRIPE=0) (
     if(N<4 || (N&(N-1))!=0 || L>W || L<1 || 128%L || (W!=4 && W!=8 && W!=16))
         unsupported_wave_array bad();
     if(STRIPE && (L!=4 || N<8)) unsupported_key_striping bad_stripe();
+    if(LEAN && (!STRIPE || W!=4)) unsupported_lean_array bad_lean();
     for(i=0;i<L;i=i+1) begin : context_lane
         localparam PREV=(i+L-1)%L;
         reg [6:0] index;
@@ -206,6 +207,18 @@ module wave_array #(parameter N=8,H=2,L=4,W=4,BARRIER=0,QSTREAM=0,STRIPE=0) (
             score_boundary_delay #(.WIDTH(16*W),.DELAY(1)) v0(clk,reset,value0[h-1],value0[h]);
             score_boundary_delay #(.WIDTH(16*W),.DELAY(1)) v1(clk,reset,value1[h-1],value1[h]);
         end
+        wire [15:0] mq,mk,wq,wk;
+        wire [4:0] wb;
+        wire expected_meta,commit,restore;
+        wire [31:0] final_m,final_l;
+        wire [32*W-1:0] result,incoming;
+        assign complete[h]=commit && wq==N-1 && wk==N-1 && wb==B-1;
+        if(LEAN) begin : shared
+            lean_upper #(.N(N)) vpu(clk,reset,valid[J+:2],score[32*J+:64],qi[16*J+:16],ki[16*J+:16],
+                value0[h],value1[h],extract,pos,next_word,get0[h],get1[h],key0[h],key1[h],
+                beat0[h],beat1[h],restore,commit,expected_meta,mq,mk,wq,wk,wb,final_m,final_l,
+                result,out_m[32*h+:32],out_l[32*h+:32],incoming);
+        end else begin : separate
         wire [15:0] q0=qi[16*J+:16],k0=ki[16*J+:16];
         wire [32:0] second;
         wire [31:0] score1;
@@ -236,22 +249,16 @@ module wave_array #(parameter N=8,H=2,L=4,W=4,BARRIER=0,QSTREAM=0,STRIPE=0) (
         score_boundary_delay #(.WIDTH(38),.DELAY(9)) follow(clk,reset,
             {get0[h],rq,next_key,beat0[h]}, {read1,rq1,key1[h],beat1[h]});
         assign get1[h]=read1 && key1[h]<=rq1;
-        wire [15:0] mq,mk;
-        wire expected_meta;
         score_boundary_delay #(.WIDTH(33),.DELAY(1)) mark(clk,reset,
             {read1 && beat1[h]==0,rq1,key1[h]}, {expected_meta,mq,mk});
-        wire [15:0] wq,wk;
-        wire [4:0] wb;
-        wire commit;
         score_boundary_delay #(.WIDTH(38),.DELAY(4)) tag(clk,reset,
             {read1,rq1,key1[h],beat1[h]}, {commit,wq,wk,wb});
-        assign complete[h]=commit && wq==N-1 && wk==N-1 && wb==B-1;
         wire [31:0] m0,l0,m1,l1,prior_m,prior_l;
         reg [31:0] maxima[0:N-1],sums[0:N-1];
         wire ready0,ready1,meta0,meta1,take0,take1,send0,send1;
-        wire [32*W-1:0] incoming,u0,u1,link,bypass;
-        wire [32*W-1:0] result=wk>wq ? bypass : u1;
-        wire restore=get0[h] && key0[h]!=0;
+        wire [32*W-1:0] u0,u1,link,bypass;
+        assign result=wk>wq ? bypass : u1;
+        assign restore=get0[h] && key0[h]!=0;
         wire [4:0] read_beat=extract ? next_word/R : beat0[h];
         wave_carry #(.N(N),.W(W)) carry(clk,reset,restore || extract,
             extract ? pos : rq,read_beat,commit,wq,wb,result,incoming);
@@ -267,17 +274,13 @@ module wave_array #(parameter N=8,H=2,L=4,W=4,BARRIER=0,QSTREAM=0,STRIPE=0) (
             ready1,take1,send1,u1,meta1,m1,l1);
         score_boundary_delay #(.WIDTH(32*W),.DELAY(3)) masked_vector(clk,reset,link,bypass);
         score_boundary_delay #(.WIDTH(64),.DELAY(9)) masked_meta(clk,reset,{m0,l0},{prior_m,prior_l});
-        wire [31:0] final_m=mk>mq ? prior_m : m1;
-        wire [31:0] final_l=mk>mq ? prior_l : l1;
+        assign final_m=mk>mq ? prior_m : m1;
+        assign final_l=mk>mq ? prior_l : l1;
         always @(posedge clk) if(expected_meta) begin
             maxima[mq[A-1:0]]<=final_m; sums[mq[A-1:0]]<=final_l;
         end
-        reg [32*W-1:0] held;
-        always @(posedge clk) if(fresh) held<=incoming;
-        wire [32*W-1:0] output_row=fresh ? incoming : held;
         assign out_m[32*h+:32]=maxima[pos[A-1:0]];
         assign out_l[32*h+:32]=sums[pos[A-1:0]];
-        assign out_u[128*h+:128]=header ? 0 : output_row[128*(word_index%R)+:128];
 `ifdef SRAM_CHECK
         wire req0_delay,req1_delay,sent0;
         score_boundary_delay #(.WIDTH(1),.DELAY(1)) ck0(clk,reset,get0[h],req0_delay);
@@ -293,5 +296,10 @@ module wave_array #(parameter N=8,H=2,L=4,W=4,BARRIER=0,QSTREAM=0,STRIPE=0) (
             if(commit && ^result===1'bx) $fatal(1,"unknown write");
         end
 `endif
+        end
+        reg [32*W-1:0] held;
+        always @(posedge clk) if(fresh) held<=incoming;
+        wire [32*W-1:0] output_row=fresh ? incoming : held;
+        assign out_u[128*h+:128]=header ? 0 : output_row[128*(word_index%R)+:128];
     end endgenerate
 endmodule

@@ -1,0 +1,8 @@
+{
+  "name": "lean4",
+  "top": "wave_array",
+  "sha256": "1a182494a5a10df0bd9c1aa9d3a7cb34ec99980d3713eec636904dccab2486c1",
+  "macros": 40,
+  "ungated_sha256": "8e28593b58f28ee3ed24cba9005bdfa599cb1fbd671b69e251c85af26bd196a2",
+  "area_before_gating": 235156.00800000003
+}

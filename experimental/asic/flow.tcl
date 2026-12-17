@@ -9,7 +9,7 @@ set cases [dict create linked linked_array cached cached_array banked banked_arr
            compact cached_compact dual16 compact_dual16 compact_direct cached_compact_direct gated_compact_direct cached_compact_direct compact_swap cached_compact_swap gated_compact_swap cached_compact_swap gated_compact cached_compact gated_dual16 compact_dual16 \
            cluster cached_cluster dual cached_dual overlap cached_cluster_overlap \
            gated_cluster cached_cluster gated_dual cached_dual gated_overlap cached_cluster_overlap \
-           score4 wave_array stripe4 wave_array linked_smoke linked_array cached_smoke cached_array probe flow_probe]
+           score4 wave_array stripe4 wave_array lean4 wave_array linked_smoke linked_array cached_smoke cached_array probe flow_probe]
 if {![info exists ::env(ASIC_CASE)]} {error "Set ASIC_CASE to one of [dict keys $cases]"}
 set design $::env(ASIC_CASE)
 set variant [regsub {^core1050_} $design {}]
@@ -161,7 +161,7 @@ early_power cts_before_repair
 # buffer limit on hold repair. Still report both setup and hold in that run.
 if {$design eq "probe"} {
     repair_timing -setup
-} elseif {$variant in {score4 stripe4 cached}} {
+} elseif {$variant in {score4 stripe4 lean4 cached rolling2}} {
     # The circulating implementation exhausted the 20 percent hold-buffer
     # limit (RSZ-0060). Keep all inserted cells in the final area report.
     # Only the resizer's stopping condition changes, never the clock or SDC.
