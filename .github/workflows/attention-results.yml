@@ -1,4 +1,4 @@
-name: Finish the nine attention runs
+name: Finish the 10 attention runs
 on:
   push:
     branches: [research/clustered-attention]
@@ -10,7 +10,7 @@ on:
 
 # One publication for the submitted December batch. Never run checkout or
 # executable content from the upstream job. Only the pinned log reader
-# examines the three missing text summaries.
+# examines missing or misparsed text summaries.
 permissions: {}
 concurrency:
   group: december-attention-evidence
@@ -20,7 +20,7 @@ jobs:
     if: >-
       github.repository == 'Hstrauss1/MQA_Systolic' &&
       (github.event_name == 'push' ||
-       contains(fromJSON('[49860101503,49861139111,49861816407,49862441673,49864837987,49872836831,49886009719,49888354889,49889536474]'),
+       contains(fromJSON('[49860101503,49861139111,49861816407,49862441673,49864837987,49872836831,49886009719,49888354889,49889536474,49894354966]'),
                 github.event.workflow_run.id))
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -37,7 +37,7 @@ jobs:
         id: revision
         run: |
           set -eu
-          base=8a20d13539540be8810178a340a2f415860df571
+          base=3bd4b646d5a1f9bdf4d84b03265ad6b833c23c05
           test "$(git rev-parse HEAD^)" = "$base" || exit 0
           test "$(git diff --name-only "$base" HEAD)" = .github/workflows/attention-results.yml
           for ref in main research/clustered-attention; do
