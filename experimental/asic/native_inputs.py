@@ -15,10 +15,13 @@ DEST=HERE/'netlists'
 FEEDBACK=('carry0','carry2','paired2')
 SPLIT=('score4','stripe4','lean4')
 ROOM=tuple('core1050_'+case for case in ('cached',*SPLIT))
-CASES=('linked','rolling2','cached','banked','gated_direct','gated_rolling','gated_cluster','gated_dual','gated_overlap','gated_fused','gated_dual_fused','gated_compact','gated_dual16','gated_compact_swap','gated_compact_direct','gated_h4_direct','gated_h4_dual')+SPLIT
+CG=('cg_lean4','cg_rolling2','cg_cached','cg_paired2','cg_rolling')
+CASES=('linked','rolling2','cached','banked','gated_direct','gated_rolling','gated_cluster','gated_dual','gated_overlap','gated_fused','gated_dual_fused','gated_compact','gated_dual16','gated_compact_swap','gated_compact_direct','gated_h4_direct','gated_h4_dual')+SPLIT+CG
 
 
 def pack(name):
+    if name in CG:
+        raise ValueError("Use clocked_physical.py to export verified replicated clock gates")
     content=(OUT/(name+'.v')).read_bytes()
     digest=hashlib.sha256(content).hexdigest()
     base=name.removeprefix('gated_')
@@ -57,6 +60,12 @@ def unpack(name):
     assert meta['name']==base
     data=gzip.decompress((DEST/(base+'.v.gz')).read_bytes())
     assert hashlib.sha256(data).hexdigest()==meta['sha256']
+    if base in CG:
+        assert meta['replicated_graph']==meta['reimported_graph']
+        assert data.count(b'  CLKGATE_X1 ')==meta['replicated_icgs']+meta['macros']
+        assert data.count(b'  DFF_X1 ')==meta['direct_clock_dffs']+meta['gated_dffs']
+        assert data.count(b'  fakeram45_32x64 ')==meta['macros']
+        assert meta['max_fanout']<=24
     assert re.findall(rb'^module\s+(\S+?)\s*\(',data,re.M)==[meta['top'].encode()]
     OUT.mkdir(exist_ok=True,parents=True)
     target=OUT/(name+'.v')

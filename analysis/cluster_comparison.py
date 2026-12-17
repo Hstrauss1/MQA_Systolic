@@ -31,6 +31,7 @@ def write(name, rows):
 
 
 def reference(name):
+    name=name.removeprefix('cg_')
     name=name.removeprefix('core1050_')
     if name in ('score4','stripe4','lean4'):
         rows=read(ASIC/f'{name}_reference.csv')

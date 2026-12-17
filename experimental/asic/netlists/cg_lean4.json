@@ -1,0 +1,16 @@
+{
+  "name": "cg_lean4",
+  "top": "wave_array",
+  "sha256": "d6cf4175ebebce0cc89e125c554fa7094fb018c64bec7fb2033c5e7e033911f7",
+  "source_sha256": "c878a02ac3c3de91878eb0a6811544215233fc1057f9acc02c7b7ca0acd7be1c",
+  "original_graph": "87cb1c7afa6c9e4c80695aef18b3f7ed6a876f77d8d406c879345ab42d9c2238",
+  "replicated_graph": "a7bfcd15efc331dc8f61fe4bbb7c78d24d15a2b518e91ea84ba60059b0b2a7cb",
+  "reimported_graph": "a7bfcd15efc331dc8f61fe4bbb7c78d24d15a2b518e91ea84ba60059b0b2a7cb",
+  "direct_clock_dffs": 986,
+  "replicated_icgs": 186,
+  "gated_dffs": 3856,
+  "max_fanout": 24,
+  "macros": 40,
+  "mask_bit_ties": 2560,
+  "output_ties": 0
+}

@@ -1,0 +1,16 @@
+{
+  "name": "cg_rolling2",
+  "top": "cached_many_roll",
+  "sha256": "c292d41dd9e4efeb103c94534ed99e578715f92ce812533b7b582259bff4728b",
+  "source_sha256": "28aa5a6799b44979453d29e0863a8192bc16fd6fabd4bd263da980b24f1ab8a0",
+  "original_graph": "7f739bab9e2b116d3495a38894538dfd89a45ae548a869f9fd9e02e733b9d4aa",
+  "replicated_graph": "f50e17c4eb7dc4c5aa051a1699fe415cf7156b08a2880be38fd1d69dc8f31561",
+  "reimported_graph": "f50e17c4eb7dc4c5aa051a1699fe415cf7156b08a2880be38fd1d69dc8f31561",
+  "direct_clock_dffs": 818,
+  "replicated_icgs": 106,
+  "gated_dffs": 2134,
+  "max_fanout": 24,
+  "macros": 22,
+  "mask_bit_ties": 1408,
+  "output_ties": 23
+}

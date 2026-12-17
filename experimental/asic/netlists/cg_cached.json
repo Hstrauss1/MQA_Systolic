@@ -1,0 +1,16 @@
+{
+  "name": "cg_cached",
+  "top": "cached_array",
+  "sha256": "cb16b3071cef455fa689d7f262d943c3b2b752281982a79e828c4a2d8fb05feb",
+  "source_sha256": "a04c0c02d837709f39fe9393219795119e0a5a86e83593f922c898b2b42aba66",
+  "original_graph": "10ba7c53a55d4f97f753a415c696cac937ba7aceddb22ad06f139dcb3326c346",
+  "replicated_graph": "fc6c466bf1808d627dac1233229d7fddee8de8b8f10a2440e802f6c80dcbadd4",
+  "reimported_graph": "fc6c466bf1808d627dac1233229d7fddee8de8b8f10a2440e802f6c80dcbadd4",
+  "direct_clock_dffs": 808,
+  "replicated_icgs": 106,
+  "gated_dffs": 2134,
+  "max_fanout": 24,
+  "macros": 22,
+  "mask_bit_ties": 1408,
+  "output_ties": 11
+}

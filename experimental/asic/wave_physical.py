@@ -34,18 +34,22 @@ def design_id(module):
     return h.hexdigest()
 
 
-def emit(d,path):
+def emit(d,path,top='wave_array'):
     ports=d['ports']
     names={}
     with path.open('w',newline='\n') as f:
-        print('module wave_array('+', '.join(ports)+');',file=f)
+        print('module '+top+'('+', '.join(ports)+');',file=f)
         for p,obj in ports.items():
             width=len(obj['bits'])
             shape=f'[{width-1}:0] ' if width>1 else ''
             print(f"  {obj['direction']} {shape}{p};",file=f)
             for i,bit in enumerate(obj['bits']):
-                assert bit not in names
-                names[bit]=p+('' if width==1 else f'[{i}]')
+                label=p+('' if width==1 else f'[{i}]')
+                if bit in names:
+                    assert obj['direction']=='output'
+                    print(f'  assign {label} = {names[bit]};',file=f)
+                else:
+                    names[bit]=label
         nets={n for cell in d['cells'].values() for bits in cell['connections'].values() for n in bits}
         for n in sorted(nets-set(names)):
             assert isinstance(n,int)

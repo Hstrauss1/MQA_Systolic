@@ -22,6 +22,12 @@ GROUP=re.compile(r'^(Sequential|Combinational|Clock|Macro|Pad)'+
 
 def parse(text,name):
     identity='probe flow_probe 168' if name=='probe' else f'{name} {name}_array 840'
+    if name.startswith('cg_'):
+        from native_inputs import CG, DEST
+        import json
+        assert name in CG
+        top=json.loads((DEST/f'{name}.json').read_bytes())['top']
+        identity=f'{name} {top} 840'
     if name in ('carry0','carry2'):
         identity=f'{name} carry_loop 840'
     if name in ('score4','stripe4','lean4'):

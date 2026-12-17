@@ -122,8 +122,26 @@ def audit(case,native=None):
     return summary,rows
 
 
+def clocked_summary(name,reported):
+    # clocked_physical checks each reimported mask load, clock fanout, CE
+    # and constant output. Require this exact graph and structural input.
+    from native_inputs import DEST,CG
+    need(name in CG,'unrecognized clocked tile')
+    meta=json.loads((DEST/f'{name}.json').read_bytes())
+    digest=hashlib.sha256((BASE/f'{name}-physical.v').read_bytes()).hexdigest()
+    need(digest==meta['sha256'] and meta['replicated_graph']==meta['reimported_graph'],
+         'clocked implementation changed')
+    masks=meta['mask_bit_ties']
+    outputs=meta['output_ties']
+    return dict(design=name,opensta_revision=STA_REV,netlist_sha256=digest,
+                reported_unconstrained=reported,mask_bit_ties=masks,output_ties=outputs,
+                unexplained=None if reported is None else reported-masks-outputs,
+                direct_clock_dffs=meta['direct_clock_dffs'],direct_clock_macros=0,
+                gated_macros=meta['macros'],removed_unused_assignments=0,physical_sha256=digest)
+
+
 def native_table():
-    from native_inputs import CASES,FEEDBACK,ROOM
+    from native_inputs import CASES,FEEDBACK,ROOM,CG
     import sys
     sys.path.insert(0,str(HERE.parents[1]/'analysis'))
     from cluster_comparison import collect
@@ -135,6 +153,9 @@ def native_table():
         netlist=energy.get(name,{}).get('netlist')
         count=physical.get(name,{}).get('unconstrained')
         reported=int(count) if count and count!='na' else None
+        if name in CG:
+            rows.append(clocked_summary(name,reported))
+            continue
         summary,_=audit(name,dict(netlist=netlist,reported=reported))
         rows.append(summary)
         wide='core1050_'+name

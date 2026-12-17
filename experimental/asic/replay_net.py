@@ -61,7 +61,7 @@ class Simulator:
         self.voltage,lib=read_power_lib()
         meta=json.loads((OUT/f'{name}_map.json').read_text())
         assert meta['netlist']==hashlib.sha256((OUT/(name+'.v')).read_bytes()).hexdigest()
-        data=json.loads((OUT/f'{name}_gates.json').read_bytes())['modules'][TOPS[name][0]]
+        data=json.loads((OUT/f'{name}_gates.json').read_bytes())['modules'][meta.get('graph_top',TOPS[name][0])]
         self.ports={k:p['bits'] for k,p in data['ports'].items()}
         self.clk,=self.ports['clk']
         graph=TopologicalSorter()
@@ -71,6 +71,9 @@ class Simulator:
         assigns={}
         self.kinds=Counter()
         self.rom=[]
+        self.enable={}
+        self.fanout=Counter()
+        output_clocks=[]
         self.leak=0.
         self.ties={}
         for k,spec in data['ports'].items():
@@ -97,11 +100,16 @@ class Simulator:
             self.leak+=leak
             for p,cap in ins.items():
                 caps[pins[p]]+=cap
+            if kind=='CLKGATE_X1':
+                assert pins['CK']==self.clk and pins['GCK'] not in self.enable
+                self.enable[pins['GCK']]=pins['E']
+                continue
             if kind==FLOP:
-                assert pins['CK']==self.clk
+                self.fanout[pins['CK']]+=1
                 for pin in ('Q','QN'):
                     if pin in pins:
                         ff.append((pins[pin],pins['D'],int(pin=='QN')))
+                        output_clocks.append(pins['CK'])
                 continue
             for p,expr in outs.items():
                 if p not in pins:
@@ -112,7 +120,10 @@ class Simulator:
                 assigns[b]=f' n[{b}]=({gate_expression(expr,pins)})&1'
         assert len(self.rom)==meta['macros']
         self.length=max([b for x in data['netnames'].values() for b in x['bits'] if isinstance(b,int)])+1
-        driven=set(drivers)|set(self.ties)|{d for d,s,i in ff}
+        assert set(self.fanout)-{self.clk}==set(self.enable)
+        self.ck_index=np.array([self.enable.get(c,self.clk) for c in output_clocks],dtype='int64')
+        self.unconditional=self.ck_index==self.clk
+        driven=set(drivers)|set(self.ties)|{d for d,s,i in ff}|set(self.enable)
         driven.update(b for p in data['ports'].values() if p['direction']=='input' for b in p['bits'])
         driven.update(b for r in self.rom for b in r['rd_out'])
         assert set(caps)<=driven,set(caps)-driven
@@ -129,7 +140,7 @@ class Simulator:
             env={'__builtins__':{}}
             exec('def settle(n):\n'+'\n'.join(schedule[i:i+3000]),env)
             self.func.append(env['settle'])
-        arcs=read_arcs(set(self.kinds)-set(TIES)-{RAM})
+        arcs=read_arcs(set(self.kinds)-set(TIES)-{RAM,'CLKGATE_X1'})
         e=coefficients(arcs,0.03,5.0)
         self.out_energy=np.zeros(self.length)
         for b,kind in drivers.items():
@@ -163,6 +174,9 @@ class Simulator:
         beat=[]
         reading=writing=0
         pre_reads=pre_writes=0
+        self.clock_events=Counter()
+        self.ram_events=[]
+        gate_bits=list(self.enable.values())
         for input_values in vcd(path):
             for pin,x in input_values.items():
                 if pin=='clk':
@@ -179,6 +193,11 @@ class Simulator:
                 assert not get('reset')
                 toggles+=a^prev
                 count+=1
+                if gate_bits:
+                    # An active-high latch ICG sees the stable enable just
+                    # before this rising edge. Only enabled flops advance.
+                    self.clock_events.update(c for c,p in self.enable.items() if n[p])
+                    self.ram_events.append([(n[r['ce_in'][0]],n[r['we_in'][0]]) for r in self.rom])
                 if not streaming:
                     if get('out_valid') and get('out_ready'):
                         if get('out_meta'):
@@ -206,6 +225,9 @@ class Simulator:
             # Sample all DFF and SRAM inputs before changing any outputs.
             updates=[]
             next_ff=a[self.src]^self.inv
+            if gate_bits:
+                open_gate=self.unconditional | (a[self.ck_index]!=0)
+                next_ff=np.where(open_gate,next_ff,a[self.dst])
             for r,store in zip(self.rom,cells):
                 if not n[r['ce_in'][0]]:
                     continue
@@ -245,6 +267,7 @@ class Simulator:
         pins=[b for r in self.rom for p in ('ce_in','we_in','addr_in','wd_in') for b in r[p]]
         rate=toggles[self.ffd].mean()/count
         clock,data=dff_cost(self.dff,rate,.03,5.)
+        self.gate_toggles={c:int(toggles[p]) for c,p in self.enable.items()}
         energy=dict(logic=float(toggles@self.out_energy)/count,
                     charge=float(toggles@self.cap)*.5*voltage**2/count,
                     clock=len(self.ffd)*(clock+self.ckcap*voltage**2),data=len(self.ffd)*data,
