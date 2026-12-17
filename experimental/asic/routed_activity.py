@@ -149,6 +149,9 @@ class Routed:
         pages=int(ref.get('pages',1))
         tokens=int(ref['tokens'])
         prefill=source=='prefill'
+        # Snapshot before accepting these (one-based) KV pages. The long
+        # interval includes eleven replacements, with both tails excluded.
+        lo,hi=(4,15) if source=='sustained' else (2,3)
         commands=[]
         snapshots={}
         active=False
@@ -179,7 +182,7 @@ class Routed:
                 if get('kv_valid') and get('kv_ready'):
                     if kv%256==0:
                         starts.append(count)
-                        if not prefill and pages>=3 and len(starts) in (2,3):
+                        if not prefill and pages>=3 and len(starts) in (lo,hi):
                             snapshots[len(starts)]=(delta.copy(),duty.copy(),reads,writes)
                     kv+=1
                     for name in ('k_in','v_in'):
@@ -253,13 +256,13 @@ class Routed:
                         payload_sha256=payload_sha,vcd_sha256=hashlib.sha256(vfile.read_bytes()).hexdigest())
         rows=[emit(source,delta,duty,count,reads,writes)]
         if not prefill and pages>=3:
-            d,h,r,w=snapshots[2]
-            dd,hh,rr,ww=snapshots[3]
-            rows.append(emit(source+'_middle',dd-d,hh-h,starts[2]-starts[1],rr-r,ww-w))
+            d,h,r,w=snapshots[lo]
+            dd,hh,rr,ww=snapshots[hi]
+            rows.append(emit(source+'_middle',dd-d,hh-h,starts[hi-1]-starts[lo-1],rr-r,ww-w))
         return rows
 
 
-def run(name,graph=None,sources=('baseline','reuse')):
+def run(name,graph=None,sources=None):
     case=name.removeprefix('cg_')
     meta=json.loads((ROOT/f'experimental/asic/netlists/{name}.json').read_bytes())
     folder=OUT/'runs'/name
@@ -272,12 +275,13 @@ def run(name,graph=None,sources=('baseline','reuse')):
     with (OUT/(f+'.csv')).open() as file:
         refs={r['source']:r for r in csv.DictReader(file) if int(r['tokens'])==8}
     if case in ('paged_wave','paged_overlap','expanded_cache'):
-        with (OUT/f'{case}_prefill_reference.csv').open() as file:
-            refs['prefill'],=csv.DictReader(file)
-        if 'reuse' in sources and 'prefill' not in sources:
-            sources=(*sources,'prefill')
+        for extra in ('prefill','sustained'):
+            with (OUT/f'{case}_{extra}_reference.csv').open() as file:
+                refs[extra],=csv.DictReader(file)
+        if not sources:
+            sources=('baseline','reuse','prefill','sustained')
     rows=[]
-    for s in sources:
+    for s in sources or ('baseline','reuse'):
         rows.extend(g.replay(case,refs[s],s,folder))
     with (folder/'activity.csv').open('w',newline='') as f:
         w=csv.DictWriter(f,fieldnames=rows[0],lineterminator='\n')
@@ -291,6 +295,6 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser()
     ap.add_argument('name')
     ap.add_argument('--graph',type=Path)
-    ap.add_argument('--sources',nargs='+',choices=('baseline','reuse','prefill'),default=('baseline','reuse'))
+    ap.add_argument('--sources',nargs='+',choices=('baseline','reuse','prefill','sustained'))
     args=ap.parse_args()
     run(args.name,args.graph,args.sources)

@@ -1,6 +1,7 @@
 """Read public per-job annotations. Check provenance against the routed archive."""
 import argparse
 import csv
+import hashlib
 import json
 import re
 import math
@@ -14,13 +15,13 @@ def read(path):
         return list(csv.DictReader(f))
 
 
-def validate(rows):
+def validate(rows, partial=False):
     assert rows
     keys=set()
     for r in rows:
         name=r['name']
         assert name in CG and name=='cg_'+r['case']
-        assert r['source'] in ('baseline','reuse','prefill')
+        assert r['source'] in ('baseline','reuse','prefill','sustained')
         label=r['label']
         assert label in (r['source'],r['source']+'_middle')
         assert r['bridge'] in ('0','1')
@@ -41,24 +42,34 @@ def validate(rows):
         assert r['route_tag'].startswith('pnr-'+name+'-power_1_'+route['area_um2']+'_1_0_')
         if name.startswith('cg_page') or name=='cg_expanded_cache':
             prefill=r['source']=='prefill'
-            prefix=r['case']+('_prefill' if prefill else '')
+            long=r['source']=='sustained'
+            prefix=r['case']+('_'+r['source'] if prefill or long else '')
+            vcd=ROOT/f"results/asic/{r['case']}_{r['source']}.vcd"
+            assert hashlib.sha256(vcd.read_bytes().replace(b'\r\n',b'\n')).hexdigest()==r['vcd_sha256']
             base,=[x for x in read(ROOT/f"results/asic/{prefix}_reference.csv")
-                   if x['source']==('reuse' if prefill else r['source'])]
+                   if x['source']==('reuse' if prefill or long else r['source'])]
             assert base['output_sha256']==r['output_sha256'] and base['input_sha256']==r['payload_sha256']
             starts=list(map(int,base.get('kv_starts','').split()))
-            assert int(r['cycles'])==(int(base['cycles']) if label==r['source'] else starts[2]-starts[1])
+            expected=int(base['cycles'])
+            if label!=r['source']:
+                expected=starts[14]-starts[3] if long else starts[2]-starts[1]
+            assert int(r['cycles'])==expected
             if label==r['source'] and not prefill:
                 assert r['reads']==base['ram_reads'] and r['writes']==base['ram_writes']
     for name in {r['name'] for r in rows}:
         part=[r for r in rows if r['name']==name]
         assert len({r['spef'] for r in part})==len({r['verilog'] for r in part})==1
         if name.startswith('cg_page') or name=='cg_expanded_cache':
-            assert len(part)==15
-            for label in ('reuse','baseline','reuse_middle','baseline_middle','prefill'):
+            labels={'reuse','baseline','reuse_middle','baseline_middle','prefill','sustained','sustained_middle'}
+            found={r['label'] for r in part}
+            assert found<=labels and (partial or labels==found)
+            for label in found:
                 modes={r['view']:r for r in part if r['label']==label}
                 assert set(modes)=={'0','1','cap'}
+                assert (modes['0']['bridge'],modes['1']['bridge'],modes['cap']['bridge'])==('0','1','1')
                 assert all(float(modes[k]['period_ns'])==6 for k in ('0','1'))
                 assert float(modes['cap']['period_ns'])>=6
+                assert float(modes['cap']['total_w'])<=0.015,(name,label,modes['cap']['total_w'])
         else:
             assert len(part) in (4,6)
 
@@ -97,7 +108,7 @@ def fetch_power(run):
         rows.extend(part)
     if not rows:
         return
-    validate(rows)
+    validate(rows,partial=info['conclusion']!='success')
     rows.sort(key=lambda r:(r['name'],r['label'],r.get('view',r['bridge'])))
     path=OUT/f'page_power_{run}.csv'
     if path.is_file():

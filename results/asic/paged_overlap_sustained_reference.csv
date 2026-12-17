@@ -1,0 +1,2 @@
+source,pages,kv_tokens,tokens,heads,stalls,cycles,kv_cycles,q_cycles,output_cycles,kv_wait,q_wait,out_wait,kv_starts,last_output,input_sha256,paged_overlap_cycles,visits,scores,valid_updates,checked_state_words,ram_reads,ram_writes,max_abs_error,output_sha256
+reuse,16,128,8,1,0,16768,4096,256,264,0,0,0,0 697 1721 2745 3769 4793 5817 6841 7865 8889 9913 10937 11961 12985 14009 15033,16767,06460102812e58d6f664e3956cef20416e79d8d2f659aee960a5bffd79376d63,16768,500,1000,996,65000,111872,40448,3.660719219422681e-08,d7cd5f9fdfac8e0204e6d7cc2999e5d042036c3b639b140874aa0afa1b726afd

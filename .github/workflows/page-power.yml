@@ -26,19 +26,25 @@ jobs:
           items=json.loads(pathlib.Path('experimental/asic/power-batch.json').read_text())
           assert items and set(items)<=set(CG)
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
-              print('names='+json.dumps(list(items)),file=f)
+              jobs=[]
+              for design in items:
+                  paged=design in ('cg_paged_overlap','cg_paged_wave','cg_expanded_cache')
+                  for label in (('short','prefill','sustained') if paged else ('short',)):
+                      jobs.append({'design':design,'sample':label})
+              print('names='+json.dumps(jobs),file=f)
           PY
   power:
-    name: Replay ${{ matrix.design }}
+    name: Replay ${{ matrix.design }} ${{ matrix.sample }}
     needs: cases
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        design: ${{ fromJSON(needs.cases.outputs.names) }}
+        include: ${{ fromJSON(needs.cases.outputs.names) }}
     env:
       ASIC_CASE: ${{ matrix.design }}
+      ASIC_SAMPLE: ${{ matrix.sample }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -64,7 +70,9 @@ jobs:
       - name: Verify ordered numerical outputs and compute toggles on the routed circuits
         run: |
           out=results/asic/runs/$ASIC_CASE
-          python3 -Bu experimental/asic/routed_activity.py "$ASIC_CASE" 2>&1 | tee "$out/replay.log" || {
+          sources=("$ASIC_SAMPLE")
+          if test "$ASIC_SAMPLE" = short; then sources=(baseline reuse); fi
+          python3 -Bu experimental/asic/routed_activity.py "$ASIC_CASE" --sources "${sources[@]}" 2>&1 | tee "$out/replay.log" || {
             echo "::error title=Replay::$(tail -8 "$out/replay.log" | tr '\n' ' ' | cut -c 1-1200)"
             exit 1
           }
@@ -118,7 +126,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: page-${{ matrix.design }}
+          name: page-${{ matrix.design }}-${{ matrix.sample }}
           retention-days: 30
           path: |
             results/asic/runs/*/*.log
