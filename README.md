@@ -1,5 +1,13 @@
 # KV-Stationary MQA Accelerator
 
+## Striped SRAM and the 15 mW experiment
+
+**[Read the 15 mW study](STRIPED_ATTENTION.md)** · [Physical results](experimental/native-results.md) · [Bank mapping proof](experimental/stripe-banks.md) · [28,185 prompt lengths](experimental/clocked-lengths.md) · [Related work](experimental/stripe-literature.md)
+
+The new two-column design shares a scalar softmax pipeline and gates idle registers. Eight tokens take **1,408 clocks** versus **3,080** for plain cached W4. At a 166.67 MHz ceiling and 15 mW average, modeled throughput leads the fastest of six cached controls by **19.5%**. The ranking reverses at a 250 MHz ceiling. Long prompts are close to parity once busy-cycle power and extra cached query storage are included. The study distinguishes RTL, mapped power estimates and completed routed layouts.
+
+## Earlier interleaved prototype
+
 **[Interleaved MACs below streaming attention VPUs](INTERLEAVED_ATTENTION.md)** · [RTL](experimental/rtl/wave_array.v) · [32-token results](results/stationary/wave_long.csv) · [Power](results/stationary/stripe4_comparison.csv) · [Matched area](results/stationary/stripe_budget.csv) · [28,185 prompt lengths](experimental/wave-scale.md)
 
 The two-head, 16-context prototype takes 5,633 clocks for 32 isolated causal tokens versus 34,400 for cached W4 at the same clock. This 6.11× ratio uses more arithmetic. Overlapping passes and streaming queries save 29.27% of clocks at fixed arithmetic on the four-context, 16-token design.

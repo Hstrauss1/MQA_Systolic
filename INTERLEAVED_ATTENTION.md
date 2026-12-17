@@ -1,5 +1,7 @@
 # Can a systolic MAC array keep its attention VPUs busy?
 
+**[Follow-up on striped SRAM at 15 mW](STRIPED_ATTENTION.md)** covers the shared scalar pipeline, register gating, completed layouts and a stronger comparison with cached attention over all 28,185 prompt lengths. This page records the earlier implementation.
+
 **Yes, with enough independent queries.** A two-head, two-column array sustained one new query per eight clocks during long passes. On a 32-token SantaCoder window it needed **5,633 clocks** against **34,400** on a four-lane cached engine. That 6.11× ratio compares clock counts with substantially different hardware. In the smaller one-head experiment, changing how the MACs get their keys moved the array from **22.87% more** estimated energy per job than cached W4 to **3.34% less** at the same frequency. Under a shared area and power limit the lead is small and depends on the operating point.
 
 [Original report](report/report.pdf) · [Integrated RTL](experimental/rtl/wave_array.v) · [Checks](experimental/rtl/check_wave_array.py) · [Area](experimental/interleave-resources.md) · [Power](results/stationary/score4_comparison.csv) · [Physical runs](experimental/native-results.md)

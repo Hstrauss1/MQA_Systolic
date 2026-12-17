@@ -21,13 +21,17 @@ SPLIT_RUN=49886009719
 STRIPE_RUN=49888354889
 REPAIR_RUN=49889536474
 ROOM_RUN=49894354966
+LEAN_RUN=49946288280
+CLOCK_RUN=49948576509
 RUNS=(49860101503,49861139111,49861816407,49862441673,49864837987,
-      FEEDBACK_RUN,SPLIT_RUN,STRIPE_RUN,REPAIR_RUN,ROOM_RUN)
+      FEEDBACK_RUN,SPLIT_RUN,STRIPE_RUN,REPAIR_RUN,ROOM_RUN,LEAN_RUN,CLOCK_RUN)
 FEEDBACK_SHA='bdae57b3f21e63d95b57a290f1c929e3c7241c34'
 SPLIT_SHA='a054992d5467e6ff4258f18451f0ae0918885fe7'
 STRIPE_SHA='3dbe6f61c4786c921bf495d6b0be194299630a18'
 REPAIR_SHA='d34bf5aa405cfe35879effdcd13c3fb1c4ef8170'
 ROOM_SHA='e4c0c7b638aa0173fe13c733f3e03942939472c8'
+LEAN_SHA='57d1523dee4ba20791f0c9aa184b8bcb8532bda9'
+CLOCK_SHA='b617419f02d479901c29a3b9801df036be42d285'
 
 
 def command(path):
@@ -107,8 +111,12 @@ if __name__=='__main__':
             assert info['head_sha']==REPAIR_SHA
         if run==ROOM_RUN:
             assert info['head_sha']==ROOM_SHA
+        if run==LEAN_RUN:
+            assert info['head_sha']==LEAN_SHA
+        if run==CLOCK_RUN:
+            assert info['head_sha']==CLOCK_SHA
         complete &= info['status']=='completed'
-        report(run,fetch,recover)
+        report(run,fetch,recover if run in (STRIPE_RUN,REPAIR_RUN,FEEDBACK_RUN) else None)
     refresh()
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'],'a') as f:

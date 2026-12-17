@@ -63,7 +63,7 @@ All counts in this table include resident state as well as KV access. The [rolli
 
 OpenROAD 2.0-17598-ga008522d8 targets the same [pinned Nangate45 platform](asic/platform.sha256) with synthetic 32 × 64 single-port memories and [6 ns constraints](asic/constraints.sdc). The [Tcl flow](asic/flow.tcl) builds the power grid, places cells and memories, synthesizes clocks, repairs setup and hold, routes and extracts parasitics. The public summaries require a routed flag, zero detailed-router violations and completed SPEF extraction before admitting a power row. The vectorless comparison assumes 10% activity and 50% duty on inputs with reset inactive. Clock gates receive propagated activity, not workload-specific CE traces.
 
-This snapshot contains **13 complete extracted implementations** out of 25 one-head cases. **7** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
+This snapshot contains **13 complete extracted implementations** out of 30 one-head cases. **7** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
 
 | Design | Stage | Area µm² | Router DRVs | Setup ns | Hold ns | Unconstrained | Total mW |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -92,6 +92,17 @@ This snapshot contains **13 complete extracted implementations** out of 25 one-h
 | [Split L4, circulating K (1050 µm)](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49894354966/job/153763585666) | SPEF | 395777 | 0 | 1.2679 | 0.0878 | 2560 | 57.894 |
 | [Split L4, striped K (1050 µm)](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49894354966/job/153763585544) | SPEF | 358523 | 0 | 1.2389 | 0.0915 | 2560 | 711.846 |
 | Striped, shared scalar (1050 µm) | No complete report | — | — | — | — | — | — |
+| Striped, shared scalar (DFF and RAM gates) | No complete report | — | — | — | — | — | — |
+| Cached tile (DFF and RAM gates) | No complete report | — | — | — | — | — | — |
+| Rolling W4, two columns (DFF and RAM gates) | No complete report | — | — | — | — | — | — |
+| Paired cached tile (DFF and RAM gates) | No complete report | — | — | — | — | — | — |
+| Rolling W4, four columns (DFF and RAM gates) | No complete report | — | — | — | — | — | — |
+
+### Clock-gated layouts at 15 mW
+
+The [five additional routes](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49948576509) include actual replicated register gates and one clock gate per SRAM. Each [physical input](asic/clocked_physical.py) is checked by reimporting the structural netlist. The [15 mW study](../STRIPED_ATTENTION.md) defines the activity profiles and their limitations.
+
+Awaiting complete extraction for Striped, shared scalar (DFF and RAM gates), Cached tile (DFF and RAM gates), Rolling W4, two columns (DFF and RAM gates), Rolling W4, four columns (DFF and RAM gates), Paired cached tile (DFF and RAM gates).
 
 The [endpoint audit](../results/cluster/native_endpoints.csv) reconciles the number of constant ties with the initial warning count for each available implementation. The cached tile's 1,419 warnings match 1,408 high mask bits and 11 zero upper index bits. The audit inspects the mapped connectivity directly, including clock sources and one consumer per tied mask bit. Count agreement is supporting evidence. A timing tool's per-endpoint path listing is still needed for full coverage.
 

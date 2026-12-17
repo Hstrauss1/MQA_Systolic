@@ -11,6 +11,48 @@ NAMES={'linked':'Stationary, registers','cached':'Cached tile','banked':'Station
        'score4':'Split L4, circulating K','stripe4':'Split L4, striped K',
        'lean4':'Striped, shared scalar','rolling2':'Rolling W4, two columns'}
 NAMES.update({'core1050_'+k:NAMES[k]+' (1050 µm)' for k in ('cached','score4','stripe4','lean4')})
+NAMES.update({'cg_'+k:NAMES[k]+' (DFF and RAM gates)' for k in ('lean4','cached','rolling2','paired2')})
+NAMES['cg_rolling']='Rolling W4, four columns (DFF and RAM gates)'
+
+
+def gated_layouts(phys):
+    """Use only completed layouts. Exclude vectorless dynamic estimates."""
+    from dense_power import NAMES as cases, run
+    required=['cg_'+d for d in cases]+['cg_paired2']
+    missing=[NAMES[d] for d in required if d not in phys]
+    if missing:
+        return 'Awaiting complete extraction for ' + ', '.join(missing) + '.'
+    ties={r['design']:int(r['mask_bit_ties'])+int(r['output_ties'])
+          for r in read(OUT/'native_endpoints.csv')}
+    failed=[NAMES[d] for d in required if
+            min(float(phys[d][k]) for k in ('setup_ns','hold_ns'))<0 or
+            str(ties[d])!=phys[d]['unconstrained']]
+    if failed:
+        return 'Timing or endpoint counts remain unresolved for ' + ', '.join(failed) + '.'
+    from clocked_budget import load, MAIN, FULL
+    records=load()[MAIN]
+    area_cap=2*float(phys['cg_cached']['area_um2'])
+    def rate(d):
+        r=phys[d]
+        a=records[d[3:]]
+        return max([0.]+[c*min(FULL,FULL*(15/c-1000*float(r['leakage_w']))/float(a['dynamic_mw']))/
+                         int(a['cycles']) for c in (1,2) if c*float(r['area_um2'])<=area_cap])
+    best=max(required[1:],key=rate)
+    if min(rate(best),rate('cg_lean4'))<=0:
+        return 'The routed areas or leakage exceed the chosen comparison budget.'
+    lines=[f"Substituting routed area and leakage into mapped activity yields **{rate('cg_lean4')/rate(best):.3f}×** "
+           f"the best of the four routed controls on eight tokens ({NAMES[best]}). "
+           f"The cell area budget is {area_cap:,.0f} µm², twice routed cached. "
+           "The table uses the reuse input, 15 mW average, 1.1 V and a 166.67 MHz ceiling. "
+           "Dynamic energy still comes from the pre-layout replay. This sensitivity excludes extracted clock "
+           "and interconnect switching. The long-prompt model covers cached and the two rolling schedules.",
+           '', '| Active window | Lean MHz | Fastest ideal control | Rate vs ideal | Rate vs finite single C2 |',
+           '|---|---:|---|---:|---:|']
+    for r in run(phys):
+        if r['source']=='reuse' and r['profile'] in ('whole','page_dense','drain_late','page_late'):
+            lines.append(f"| {r['profile']} | {r['lean4_mhz']:.2f} | {r['copies']} × {r['control']} | "
+                         f"{r['rate_vs_perfect']:.3f}× | {r['rate_vs_finite']:.3f}× |")
+    return '\n'.join(lines)
 
 
 def table(method,records):
@@ -130,6 +172,12 @@ OpenROAD 2.0-17598-ga008522d8 targets the same [pinned Nangate45 platform](asic/
 This snapshot contains **{len(phys)} complete extracted implementations** out of {sum(not n.startswith('gated_h4_') for n in NAMES)} one-head cases. **{len(eligible)}** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
 
 {physical_table(phys)}
+
+### Clock-gated layouts at 15 mW
+
+The [five additional routes](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49948576509) include actual replicated register gates and one clock gate per SRAM. Each [physical input](asic/clocked_physical.py) is checked by reimporting the structural netlist. The [15 mW study](../STRIPED_ATTENTION.md) defines the activity profiles and their limitations.
+
+{gated_layouts(phys)}
 
 The [endpoint audit](../results/cluster/native_endpoints.csv) reconciles the number of constant ties with the initial warning count for each available implementation. The cached tile's 1,419 warnings match 1,408 high mask bits and 11 zero upper index bits. The audit inspects the mapped connectivity directly, including clock sources and one consumer per tied mask bit. Count agreement is supporting evidence. A timing tool's per-endpoint path listing is still needed for full coverage.
 

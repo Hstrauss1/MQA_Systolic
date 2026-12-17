@@ -153,7 +153,7 @@ class Simulator:
         self.leak+=len(self.rom)*self.ram[-1]
         print(name,self.kinds_total,'cells',len(self.rom),'SRAMs',flush=True)
 
-    def replay(self,label,expected,variant=None):
+    def replay(self,label,expected,variant=None,*,boundaries=()):
         name=self.name
         trace=variant or {'banked':'linked','direct':'paired','cluster':'paired'}.get(name,name)
         tokens=int(expected['tokens'])
@@ -176,6 +176,7 @@ class Simulator:
         pre_reads=pre_writes=0
         self.clock_events=Counter()
         self.ram_events=[]
+        self.windows={0:(toggles.copy(),Counter())} if boundaries else {}
         gate_bits=list(self.enable.values())
         for input_values in vcd(path):
             for pin,x in input_values.items():
@@ -198,6 +199,8 @@ class Simulator:
                     # before this rising edge. Only enabled flops advance.
                     self.clock_events.update(c for c,p in self.enable.items() if n[p])
                     self.ram_events.append([(n[r['ce_in'][0]],n[r['we_in'][0]]) for r in self.rom])
+                    if count in boundaries:
+                        self.windows[count]=(toggles.copy(),self.clock_events.copy())
                 if not streaming:
                     if get('out_valid') and get('out_ready'):
                         if get('out_meta'):

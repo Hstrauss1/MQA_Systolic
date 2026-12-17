@@ -1,0 +1,51 @@
+kind,gap,tried,legal,tokens,layout,guard,visits,k_reads,extra_clocks,conflict_clocks,excess_reads,first_conflict,encoding,parity_masks,active_read_bit_changes,issue_pin_bit_changes
+pair,32,576,24,,,,,,,,,,,,,
+pair,34,576,576,,,,,,,,,,,,,
+pair,36,576,24,,,,,,,,,,,,,
+pair,64,576,192,,,,,,,,,,,,,
+pair,96,576,432,,,,,,,,,,,,,
+pair,128,576,576,,,,,,,,,,,,,
+group,32,331776,24,,,,,,,,,,,,,
+group,96,331776,432,,,,,,,,,,,,,
+schedule,,,,8,stripe,0,20,1280,0,0,0,,binary,1 2 4 8 16,2248,8402
+schedule,,,,8,stripe,0,20,1280,0,0,0,,gray,3 6 12 24 16,1272,7814
+schedule,,,,8,stripe,0,20,1280,0,0,0,,fit8,16 12 20 6 3,1560,7620
+schedule,,,,8,rotate,0,20,1280,0,48,96,256,,,,
+schedule,,,,8,rotate,2,20,1280,4,0,0,,binary,1 2 4 8 16,2332,8418
+schedule,,,,8,rotate,2,20,1280,4,0,0,,gray,3 6 12 24 16,1512,7830
+schedule,,,,8,rotate,2,20,1280,4,0,0,,fit8,16 12 20 6 3,1776,7636
+schedule,,,,8,rotate,32,20,1280,64,0,0,,binary,1 2 4 8 16,2248,8470
+schedule,,,,8,rotate,32,20,1280,64,0,0,,gray,3 6 12 24 16,1272,7694
+schedule,,,,8,rotate,32,20,1280,64,0,0,,fit8,16 12 20 6 3,1560,7564
+schedule,,,,8,word_xor,0,20,1280,0,0,0,,binary,1 2 4 8 16,2520,8402
+schedule,,,,8,word_xor,0,20,1280,0,0,0,,gray,3 6 12 24 16,1744,7814
+schedule,,,,8,word_xor,0,20,1280,0,0,0,,fit8,16 12 20 6 3,2040,7620
+schedule,,,,8,word_xor,4,20,1280,8,38,88,260,,,,
+schedule,,,,16,stripe,0,72,4608,0,0,0,,binary,1 2 4 8 16,8080,34290
+schedule,,,,16,stripe,0,72,4608,0,0,0,,gray,3 6 12 24 16,4592,30582
+schedule,,,,16,stripe,0,72,4608,0,0,0,,fit8,16 12 20 6 3,5680,30924
+schedule,,,,16,rotate,0,72,4608,0,120,240,512,,,,
+schedule,,,,16,rotate,2,72,4608,10,0,0,,binary,1 2 4 8 16,8248,34330
+schedule,,,,16,rotate,2,72,4608,10,0,0,,gray,3 6 12 24 16,5192,30622
+schedule,,,,16,rotate,2,72,4608,10,0,0,,fit8,16 12 20 6 3,6136,30964
+schedule,,,,16,rotate,32,72,4608,160,0,0,,binary,1 2 4 8 16,8080,34430
+schedule,,,,16,rotate,32,72,4608,160,0,0,,gray,3 6 12 24 16,4592,30282
+schedule,,,,16,rotate,32,72,4608,160,0,0,,fit8,16 12 20 6 3,5680,30756
+schedule,,,,16,word_xor,0,72,4608,0,0,0,,binary,1 2 4 8 16,8672,34290
+schedule,,,,16,word_xor,0,72,4608,0,0,0,,gray,3 6 12 24 16,5568,30582
+schedule,,,,16,word_xor,0,72,4608,0,0,0,,fit8,16 12 20 6 3,6576,30924
+schedule,,,,16,word_xor,4,72,4608,20,95,220,516,,,,
+schedule,,,,32,stripe,0,272,17408,0,0,0,,binary,1 2 4 8 16,30496,141746
+schedule,,,,32,stripe,0,272,17408,0,0,0,,gray,3 6 12 24 16,17376,123830
+schedule,,,,32,stripe,0,272,17408,0,0,0,,fit8,16 12 20 6 3,21600,128220
+schedule,,,,32,rotate,0,272,17408,0,264,528,1024,,,,
+schedule,,,,32,rotate,2,272,17408,22,0,0,,binary,1 2 4 8 16,30832,141834
+schedule,,,,32,rotate,2,272,17408,22,0,0,,gray,3 6 12 24 16,18696,123918
+schedule,,,,32,rotate,2,272,17408,22,0,0,,fit8,16 12 20 6 3,22536,128308
+schedule,,,,32,rotate,32,272,17408,352,0,0,,binary,1 2 4 8 16,30496,142030
+schedule,,,,32,rotate,32,272,17408,352,0,0,,gray,3 6 12 24 16,17376,123170
+schedule,,,,32,rotate,32,272,17408,352,0,0,,fit8,16 12 20 6 3,21600,127828
+schedule,,,,32,word_xor,0,272,17408,0,0,0,,binary,1 2 4 8 16,31728,141746
+schedule,,,,32,word_xor,0,272,17408,0,0,0,,gray,3 6 12 24 16,19360,123830
+schedule,,,,32,word_xor,0,272,17408,0,0,0,,fit8,16 12 20 6 3,23328,128220
+schedule,,,,32,word_xor,4,272,17408,44,209,484,1028,,,,
