@@ -147,6 +147,9 @@ class Routed:
         duty=np.zeros_like(delta)
         stores=[{} for _ in self.rams]
         pages=int(ref.get('pages',1))
+        tokens=int(ref['tokens'])
+        prefill=source=='prefill'
+        commands=[]
         snapshots={}
         active=False
         count=reads=writes=kv=q=0
@@ -166,13 +169,17 @@ class Routed:
             assert n[self.clk]==1
             for f in self.func:
                 f(n)
-            active=active or bool(get('kv_valid'))
+            active=active or bool(get('start_valid' if prefill else 'kv_valid'))
             if active:
                 assert not get('reset')
+                if prefill and get('start_valid'):
+                    assert get('start_ready') and len(out)==8*len(commands)
+                    commands.append(count)
+                    assert get('pages')==len(commands)
                 if get('kv_valid') and get('kv_ready'):
                     if kv%256==0:
                         starts.append(count)
-                        if pages>=3 and len(starts) in (2,3):
+                        if not prefill and pages>=3 and len(starts) in (2,3):
                             snapshots[len(starts)]=(delta.copy(),duty.copy(),reads,writes)
                     kv+=1
                     for name in ('k_in','v_in'):
@@ -191,7 +198,7 @@ class Routed:
                         x=get('out_u')
                         beat.extend((x>>(32*j))&0xffffffff for j in range(4))
                         if get('out_last'):
-                            idx=get('out_index')
+                            idx=get('out_index')+(8*(len(commands)-1) if prefill else 0)
                             assert len(beat)==130 and idx not in out
                             out[idx]=beat
                             beat=[]
@@ -215,15 +222,20 @@ class Routed:
             a[self.dst]=data
             for pins,data in pending:
                 a[pins]=data
-            if len(out)==8:
+            if len(out)==tokens:
                 break
-        assert sorted(out)==list(range(8))
-        raw=np.asarray([out[i] for i in range(8)],dtype='<u4').tobytes()
+        assert sorted(out)==list(range(tokens))
+        raw=np.asarray([out[i] for i in range(tokens)],dtype='<u4').tobytes()
         digest=hashlib.sha256(raw).hexdigest()
         assert digest==ref['output_sha256'],(digest,ref['output_sha256'])
         assert count==int(ref[case+'_cycles']),(count,ref)
-        assert (kv,q)==(pages*256,256),(kv,q)
-        assert len(starts)==pages and starts[0]==0
+        assert (kv,q)==(pages*256,tokens*32),(kv,q)
+        assert len(starts)==pages and starts[0]==int(prefill)
+        if prefill:
+            assert commands==list(map(int,ref['command_starts'].split()))
+            for j in range(len(commands)):
+                piece=raw[4160*j:4160*(j+1)]
+                assert hashlib.sha256(piece).hexdigest()==ref[f'command{j+1}_output_sha256']
         payload_sha=hashlib.sha256(b''.join(payload.values())).hexdigest()
         if ref.get('input_sha256'):
             assert payload_sha==ref['input_sha256'],(payload_sha,ref['input_sha256'])
@@ -240,7 +252,7 @@ class Routed:
                         gates=len(self.gates),banks=len(self.rams),output_sha256=digest,
                         payload_sha256=payload_sha,vcd_sha256=hashlib.sha256(vfile.read_bytes()).hexdigest())
         rows=[emit(source,delta,duty,count,reads,writes)]
-        if pages>=3:
+        if not prefill and pages>=3:
             d,h,r,w=snapshots[2]
             dd,hh,rr,ww=snapshots[3]
             rows.append(emit(source+'_middle',dd-d,hh-h,starts[2]-starts[1],rr-r,ww-w))
@@ -259,6 +271,11 @@ def run(name,graph=None,sources=('baseline','reuse')):
     f={'rolling2':'rtl_many','rolling':'rtl_pair','cached':'rtl'}.get(case,case+'_reference')
     with (OUT/(f+'.csv')).open() as file:
         refs={r['source']:r for r in csv.DictReader(file) if int(r['tokens'])==8}
+    if case in ('paged_wave','paged_overlap','expanded_cache'):
+        with (OUT/f'{case}_prefill_reference.csv').open() as file:
+            refs['prefill'],=csv.DictReader(file)
+        if 'reuse' in sources and 'prefill' not in sources:
+            sources=(*sources,'prefill')
     rows=[]
     for s in sources:
         rows.extend(g.replay(case,refs[s],s,folder))
@@ -274,6 +291,6 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser()
     ap.add_argument('name')
     ap.add_argument('--graph',type=Path)
-    ap.add_argument('--sources',nargs='+',choices=('baseline','reuse'),default=('baseline','reuse'))
+    ap.add_argument('--sources',nargs='+',choices=('baseline','reuse','prefill'),default=('baseline','reuse'))
     args=ap.parse_args()
     run(args.name,args.graph,args.sources)

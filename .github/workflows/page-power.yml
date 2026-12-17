@@ -91,9 +91,17 @@ jobs:
               out=results/asic/runs/$ASIC_CASE
               for file in "$out"/*.pins; do
                 label=$(basename "$file" .pins)
-                for bridge in 0 1; do
-                  export ASIC_LABEL=$label ASIC_RAM_BRIDGE=$bridge
-                  log=$out/$label-$bridge.log
+                for view in 0 1 cap; do
+                  unset ASIC_PERIOD_NS
+                  if test "$view" = cap; then
+                    export ASIC_RAM_BRIDGE=1
+                    period=$(awk "/^PAGE_POWER / {if (\$6>=0.01499) exit 2; ns=6*(\$4+\$5)/(0.01499-\$6); if(ns<6) ns=6; printf \"%.3f\", int(ns*1000+1)/1000}" "$out/$label-1.log")
+                    export ASIC_PERIOD_NS=$period
+                  else
+                    export ASIC_RAM_BRIDGE=$view
+                  fi
+                  export ASIC_LABEL=$label
+                  log=$out/$label-$view.log
                   openroad -threads 3 -no_init -no_splash -exit experimental/asic/page_annotate.tcl > "$log" 2>&1 || {
                     tail -12 "$log"
                     exit 1

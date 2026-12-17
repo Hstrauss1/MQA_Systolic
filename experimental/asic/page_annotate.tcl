@@ -50,7 +50,25 @@ if {$bridge} {
 read_liberty $memory
 read_verilog $out/routed.v
 link_design $top
-read_sdc experimental/asic/constraints.sdc
+set sdc experimental/asic/constraints.sdc
+if {[info exists ::env(ASIC_PERIOD_NS)]} {
+    set period $::env(ASIC_PERIOD_NS)
+    if {![string is double -strict $period] || $period<6.0 || $period>1000} {
+        error "Invalid power validation period"
+    }
+    set f [open $sdc r]
+    set text [read $f]
+    close $f
+    if {[regsub -all -- {-period 6\.0 } $text "-period $period " text]!=1} {
+        error "Expected one clock"
+    }
+    set sdc $out/$label.capped.sdc
+    set f [open $sdc w]
+    puts -nonewline $f $text
+    close $f
+    puts "PAGE_PERIOD $period"
+}
+read_sdc $sdc
 read_spef $out/routed.spef
 set_propagated_clock [all_clocks]
 if {[llength [info commands report_parasitic_annotation]]} {

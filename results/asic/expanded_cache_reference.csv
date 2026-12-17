@@ -1,0 +1,3 @@
+source,pages,kv_tokens,tokens,heads,stalls,cycles,kv_cycles,q_cycles,output_cycles,kv_wait,q_wait,out_wait,kv_starts,last_output,input_sha256,expanded_cache_cycles,visits,scores,valid_updates,checked_state_words,ram_reads,ram_writes,max_abs_error,output_sha256
+baseline,3,24,8,1,0,10047,768,256,264,0,0,0,0 3196 6876,10046,3ac1a8ba3d0b30e0b24f748c513f4cc8f6c63369bff43b7858cbd1eadfa86d55,10047,84,164,164,21320,21120,12288,1.4850731783200288e-08,a8a8fd926d3a6ea8b0e70c6e26cbc57b885dafd42a9b5fd7dd48bd31b8ac9450
+reuse,3,24,8,1,0,10047,768,256,264,0,0,0,0 3196 6876,10046,5589df2bcf8b90dc5402830a8f3a5e4b5dc87e76654d8b63bf811264cf6322a3,10047,84,164,164,21320,21120,12288,1.5603839415012644e-08,5b13d0dd26c974bb104e63321314bf79f72face30acf7ccac323fec6eb70ec5a

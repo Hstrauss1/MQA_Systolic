@@ -71,9 +71,10 @@ def summarize(name):
     with (out/'activity.csv').open() as f:
         activity=list(csv.DictReader(f))
     for r in activity:
-        for bridge in ('0','1'):
+        for view in ('0','1','cap'):
+            bridge='1' if view=='cap' else view
             label=r['label']
-            log=(out/f'{label}-{bridge}.log').read_text(errors='replace')
+            log=(out/f'{label}-{view}.log').read_text(errors='replace')
             assert f'PAGE_START {name} ' in log and f' {label} RAM_BRIDGE {bridge}' in log
             coverage=re.findall(r'(?m)^PAGE_COVERAGE (\w+) (\d+) (\d+)',log)
             assert len(coverage)==4
@@ -86,11 +87,12 @@ def summarize(name):
             assert float(t)>float(l)>0 and min(float(i),float(s))>0
             def component(c):
                 return re.search(r'(?m)^PAGE_'+c+' (.+)$',log)[1].split()[-1]
-            row=dict(**r,**route,bridge=bridge,annotated=pins,missing=miss,internal_w=i,
+            period=re.search(r'(?m)^PAGE_PERIOD (\S+)',log)[1] if view=='cap' else '6.0'
+            row=dict(**r,**route,view=view,period_ns=period,bridge=bridge,annotated=pins,missing=miss,internal_w=i,
                      switching_w=s,leakage_w=l,total_w=t,macro_w=component('MACRO'),
                      clock_w=component('CLOCK'),log_sha256=hashlib.sha256(log.encode()).hexdigest())
             records.append(row)
-            print('::notice title=PagePower::'+json.dumps(row,separators=(',',':')))
+        print('::notice title=PagePower::'+json.dumps(records[-3:],separators=(',',':')))
     with (out/'page_power.csv').open('w',newline='') as f:
         w=csv.DictWriter(f,fieldnames=records[0],lineterminator='\n')
         w.writeheader()
