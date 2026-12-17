@@ -10,12 +10,18 @@ import subprocess
 
 from map_arrays import ROOT, OUT, TOPS, SHARED
 
-CASES=('lean4','rolling2','cached','rolling','direct','paired2','paired','stripe4')
+PAGED={
+    'paged_wave':'paged_wave interleaved_scores systolic_scores fp32_math fp32_exp_pipe fast_vpu wave_banks sram_blackbox lean_upper',
+    'expanded_cache':'fp32_math fp32_exp fp32_exp_pipe attention_pe sram_blackbox cached_store expanded_cache',
+}
+CASES=('lean4','rolling2','cached','rolling','direct','paired2','paired','stripe4')+tuple(PAGED)
 STUDY=OUT.parent/'stationary'
 LIB='results/asic/platform/lib/NangateOpenCellLibrary_typical.lib'
 CONSTRAINT='experimental/rtl/map.constr'
 for case in ('lean4','stripe4'):
     TOPS[case]=('wave_array','', '')
+for case,units in PAGED.items():
+    TOPS[case]=(case,units,'')
 for case in CASES:
     TOPS['icg_'+case]=TOPS[case]
 
@@ -27,7 +33,9 @@ def digest(p):
 def map_tile(case,portable,resume=False):
     name='icg_'+case
     top,units,extra=TOPS[case]
-    if case in ('lean4','stripe4'):
+    if case in PAGED:
+        params=''
+    elif case in ('lean4','stripe4'):
         units=('wave_array interleaved_scores systolic_scores fp32_math fp32_exp_pipe '
                'fast_vpu wave_banks sram_blackbox lean_upper')
         params=f'-set W 4 -set H 1 -set N 8 -set L 4 -set QSTREAM 1 -set STRIPE 1 -set LEAN {int(case=="lean4")}'
@@ -38,8 +46,9 @@ def map_tile(case,portable,resume=False):
     files=[f'experimental/rtl/{u}.v' for u in units.split()]
     inputs={s:digest(ROOT/s) for s in files+[LIB,CONSTRAINT]}
     path='results/asic/'+name
+    override=f'chparam {params} {top}; ' if params else ''
     script=(f'read_liberty -lib -ignore_miss_func {LIB}; read_verilog {" ".join(files)}; '
-            f'chparam {params} {top}; synth -top {top} -flatten -noabc; '
+            f'{override}synth -top {top} -flatten -noabc; '
             'clockgate -pos CLKGATE_X1 E:CK:GCK -min_net_size 12; '
             f'dfflibmap -liberty {LIB}; abc -nocleanup -liberty {LIB} -constr {CONSTRAINT}; '
             'clean; check -assert; hilomap -hicell LOGIC1_X1 Z -locell LOGIC0_X1 Z; '

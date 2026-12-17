@@ -11,7 +11,8 @@ import subprocess
 from native_inputs import DEST, ROOT, OUT
 from wave_physical import design_id, digest, emit
 
-CASES=('lean4','rolling2','cached','paired2','rolling')
+PAGED=('paged_wave','expanded_cache')
+CASES=('lean4','rolling2','cached','paired2','rolling')+PAGED
 GATE='CLKGATE_X1'
 RAM='fakeram45_32x64'
 
@@ -101,11 +102,12 @@ def export(case,portable):
     initial=design_id(d)
     replicate(d)
     summary=check_graph(d)
-    with (OUT.parent/f'stationary/{src}_power.csv').open() as f:
-        power=list(csv.DictReader(f))
-    assert len(power)==18
-    for field in ('replicated_icgs','macros','gated_dffs'):
-        assert {int(r[field]) for r in power}=={summary[field]}
+    if case not in PAGED:
+        with (OUT.parent/f'stationary/{src}_power.csv').open() as f:
+            power=list(csv.DictReader(f))
+        assert len(power)==18
+        for field in ('replicated_icgs','macros','gated_dffs'):
+            assert {int(r[field]) for r in power}=={summary[field]}
     assert summary['direct_clock_dffs']+summary['gated_dffs']==meta['counts']['DFF_X1']
     modified=design_id(d)
     net=OUT/f'{name}.v'

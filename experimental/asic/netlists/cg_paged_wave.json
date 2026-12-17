@@ -1,0 +1,16 @@
+{
+  "name": "cg_paged_wave",
+  "top": "paged_wave",
+  "sha256": "375e949769388e81d6d26edd52601e17fc4b7d9f742cf3e381f4a6aeae66b8ea",
+  "source_sha256": "8918b0277e198cd39d60638721964eeffba54d326dc62321cf68b80b065f0c69",
+  "original_graph": "20901fe8521bb1a457d9bed0069a7c36f2f42127faf1ed09c06e398e5e99e47c",
+  "replicated_graph": "dd8c27fff47206350664b6a973a385e9e294599e7b59d088765f464d68ae1cda",
+  "reimported_graph": "dd8c27fff47206350664b6a973a385e9e294599e7b59d088765f464d68ae1cda",
+  "direct_clock_dffs": 988,
+  "replicated_icgs": 179,
+  "gated_dffs": 3725,
+  "max_fanout": 24,
+  "macros": 40,
+  "mask_bit_ties": 2560,
+  "output_ties": 13
+}

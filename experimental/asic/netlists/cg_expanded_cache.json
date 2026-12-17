@@ -1,0 +1,16 @@
+{
+  "name": "cg_expanded_cache",
+  "top": "expanded_cache",
+  "sha256": "8b84dc2d85cf3dee090449b1870b64d3bce3ee6655624bbdd1d3888d27dc62e8",
+  "source_sha256": "e002a1edcef162eeb5eccaecab6197f451032641b1e045187609d9e9b770e958",
+  "original_graph": "d288de1848c8a05095127e46b3f848d3485bca7d079cbf55de5ebcaf87841957",
+  "replicated_graph": "445eb491bb70df4838249588086128025469e4c5b98285aae05e8e9f4c9a378f",
+  "reimported_graph": "445eb491bb70df4838249588086128025469e4c5b98285aae05e8e9f4c9a378f",
+  "direct_clock_dffs": 779,
+  "replicated_icgs": 126,
+  "gated_dffs": 2550,
+  "max_fanout": 24,
+  "macros": 40,
+  "mask_bit_ties": 2560,
+  "output_ties": 13
+}

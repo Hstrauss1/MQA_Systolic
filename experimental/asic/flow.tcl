@@ -12,6 +12,8 @@ set cases [dict create linked linked_array cached cached_array banked banked_arr
            score4 wave_array stripe4 wave_array lean4 wave_array linked_smoke linked_array cached_smoke cached_array probe flow_probe]
 if {![info exists ::env(ASIC_CASE)]} {error "Set ASIC_CASE to one of [dict keys $cases]"}
 set design $::env(ASIC_CASE)
+dict set cases paged_wave paged_wave
+dict set cases expanded_cache expanded_cache
 set variant [regsub {^core1050_} $design {}]
 set top [dict get $cases [regsub {^cg_} $variant {}]]
 set stop power
