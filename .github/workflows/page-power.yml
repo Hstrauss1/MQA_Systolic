@@ -1,0 +1,119 @@
+name: Routed page activity
+on:
+  push:
+    branches: [research/clustered-attention]
+    paths: [experimental/asic/power-batch.json]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  cases:
+    runs-on: ubuntu-latest
+    outputs:
+      names: ${{ steps.batch.outputs.names }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - id: batch
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, sys
+          sys.path.insert(0,'experimental/asic')
+          from native_inputs import CG
+          items=json.loads(pathlib.Path('experimental/asic/power-batch.json').read_text())
+          assert items and set(items)<=set(CG)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              print('names='+json.dumps(list(items)),file=f)
+          PY
+  power:
+    name: Replay ${{ matrix.design }}
+    needs: cases
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        design: ${{ fromJSON(needs.cases.outputs.names) }}
+    env:
+      ASIC_CASE: ${{ matrix.design }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Validate route provenance and extract Verilog and SPEF
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B experimental/asic/page_power.py stage "$ASIC_CASE"
+      - name: Reimport routed cells and clock trees
+        run: |
+          python3 -B experimental/asic/platform_files.py
+          sudo apt-get -o Acquire::Retries=4 -qq update
+          sudo apt-get -qq install -y yosys
+          python3 -m pip install --quiet numpy
+          curl -fsSL --retry 4 -o results/asic/openroad.deb https://github.com/Precision-Innovations/OpenROAD/releases/download/2024-12-14/openroad_2.0-17598-ga008522d8_amd64-ubuntu-22.04.deb
+          echo "40ed178396b0276a5d5dfbbe695c9de9aac9088157a6655be02b39a0cef07207  results/asic/openroad.deb" | sha256sum -c -
+          out=results/asic/runs/$ASIC_CASE
+          yosys -V
+          yosys -q -p "read_liberty -lib -ignore_miss_func results/asic/platform/lib/NangateOpenCellLibrary_typical.lib; read_verilog experimental/rtl/sram_blackbox.v $out/routed.v; hierarchy -check -top $ASIC_TOP; write_json $out/routed.json" > "$out/import.log" 2>&1 || {
+            echo "::error title=Import::$(tail -5 "$out/import.log" | tr '\n' ' ' | cut -c 1-900)"
+            exit 1
+          }
+      - name: Verify ordered numerical outputs and compute toggles on the routed circuits
+        run: |
+          out=results/asic/runs/$ASIC_CASE
+          python3 -Bu experimental/asic/routed_activity.py "$ASIC_CASE" 2>&1 | tee "$out/replay.log" || {
+            echo "::error title=Replay::$(tail -8 "$out/replay.log" | tr '\n' ' ' | cut -c 1-1200)"
+            exit 1
+          }
+      - name: Annotate instance pins on extracted parasitics
+        run: |
+          out=results/asic/runs/$ASIC_CASE
+          docker run --rm --ulimit stack=67108864:67108864 \
+            -v "$PWD/experimental/asic:/work/experimental/asic:ro" \
+            -v "$PWD/results/asic:/work/results/asic" -w /work \
+            -e ASIC_CASE -e ASIC_TOP -e OMP_NUM_THREADS=3 -e OPENBLAS_NUM_THREADS=1 -e DEBIAN_FRONTEND=noninteractive \
+            ubuntu:22.04 bash -euo pipefail -c '
+              for mirror in archive.ubuntu.com us.archive.ubuntu.com mirrors.edge.kernel.org; do
+                for suite in jammy jammy-updates jammy-security; do
+                  echo "deb http://$mirror/ubuntu $suite main universe"
+                done >/etc/apt/sources.list
+                if apt-get -o Acquire::Retries=3 -o APT::Update::Error-Mode=any -qq update &&
+                   apt-get -o Acquire::Retries=3 -qq install -y --no-install-recommends ./results/asic/openroad.deb; then
+                  break
+                fi
+              done
+              command -v openroad
+              export LD_LIBRARY_PATH=/opt/or-tools/lib
+              openroad -version
+              out=results/asic/runs/$ASIC_CASE
+              for file in "$out"/*.pins; do
+                label=$(basename "$file" .pins)
+                for bridge in 0 1; do
+                  export ASIC_LABEL=$label ASIC_RAM_BRIDGE=$bridge
+                  log=$out/$label-$bridge.log
+                  openroad -threads 3 -no_init -no_splash -exit experimental/asic/page_annotate.tcl > "$log" 2>&1 || {
+                    tail -12 "$log"
+                    exit 1
+                  }
+                  grep "^PAGE_" "$log"
+                done
+              done
+            ' 2>&1 | tee "$out/annotate.log" || {
+            echo "::error title=Power::$(tail -10 "$out/annotate.log" | tr '\n' ' ' | cut -c 1-1100)"
+            exit 1
+          }
+          python3 -B experimental/asic/page_power.py summarize "$ASIC_CASE"
+      - name: Archive replay checks and reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: page-${{ matrix.design }}
+          retention-days: 30
+          path: |
+            results/asic/runs/*/*.log
+            results/asic/runs/*/route.json
+            results/asic/runs/*/activity.csv
+            results/asic/runs/*/page_power.csv
