@@ -1,0 +1,2 @@
+stage,complete,area_um2,routed,drvs,setup_ns,hold_ns,internal_w,switching_w,leakage_w,total_w,unconstrained,design,commit,run,job_url,artifact,conclusion
+parse,0,352410,1,0,1.238,0.0644,na,na,na,na,2560,stripe4,3dbe6f61c4786c921bf495d6b0be194299630a18,49888354889,https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49888354889/job/153742513888,17046658909,failure

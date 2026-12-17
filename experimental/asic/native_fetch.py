@@ -42,7 +42,7 @@ def report(run,fetch=get,recover=None):
         prefix,name,values=ident.split('-',2)
         if name not in by_name:
             continue
-        if not values and recover and prefix=='pnr':
+        if recover and prefix=='pnr' and (not values or (name=='stripe4' and values.startswith('parse_0_'))):
             values=recover(run,by_name[name],item,name)
         if not values:
             print('Missing summary for',ident,'- retain raw log for recovery')
@@ -81,7 +81,10 @@ def report(run,fetch=get,recover=None):
         path=OUT/f'{prefix}_{run}.csv'
         if path.exists():
             with path.open() as f:
-                saved={r['design'] for r in csv.DictReader(f)}
+                stored=list(csv.DictReader(f))
+                saved={r['design'] for r in stored}
+            verified={r['artifact']:r for r in stored if r.get('complete')=='1'}
+            rows=[verified.get(str(r['artifact']),r) if r.get('stage')=='parse' else r for r in rows]
             if saved-set(r['design'] for r in rows):
                 print('Ignoring a partial reply for',path.name)
                 continue

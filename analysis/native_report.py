@@ -8,7 +8,9 @@ NAMES={'linked':'Stationary, registers','cached':'Cached tile','banked':'Station
        'gated_compact_swap':'Swapped wave N16','gated_compact_direct':'Direct wave N16',
        'gated_h4_dual':'Dual N16 H4','gated_h4_direct':'Direct N16 H4',
        'carry0':'Serial feedback','carry2':'Staggered feedback','paired2':'Paired cached tile',
-       'score4':'Split L4, circulating K','stripe4':'Split L4, striped K'}
+       'score4':'Split L4, circulating K','stripe4':'Split L4, striped K',
+       'lean4':'Striped, shared scalar','rolling2':'Rolling W4, two columns'}
+NAMES.update({'core1050_'+k:NAMES[k]+' (1050 µm)' for k in ('cached','score4','stripe4','lean4')})
 
 
 def table(method,records):
@@ -56,15 +58,16 @@ def energies(records):
 
 def split_report(phys):
     lines=[]
-    for design in ('score4','stripe4'):
+    for design in ('score4','stripe4','lean4','core1050_score4','core1050_stripe4','core1050_lean4'):
         if design not in phys:
             lines.append(f'**{NAMES[design]}** has no complete extracted report in this snapshot.')
             continue
         r=phys[design]
         split=(f"**{NAMES[design]}** reached extraction at {r['area_um2']} µm². "
                f"Setup slack is {r['setup_ns']} ns and hold slack is {r['hold_ns']} ns.")
-        a=phys.get('cached')
-        if not a or str(a['run'])!='49886009719':
+        wide=design.startswith('core1050_')
+        a=phys.get('core1050_cached' if wide else 'cached')
+        if not a or str(a['run'])!=('49894354966' if wide else '49886009719'):
             split+=' A complete cached result with the same hold margin is unavailable.'
         else:
             ratio=int(a['cycles'])/int(r['cycles'])*float(a['area_um2'])/float(r['area_um2'])
@@ -106,7 +109,7 @@ With four heads the direct wave leads by **0.38%** under a shared **120.992 mW**
 
 ## Method
 
-Each comparison uses one copy of each design and a common capacity to fit the larger. The one-head layouts use a fixed 840 × 840 µm core within an 860 × 860 µm die. The raw rate is candidate throughput divided by reference throughput at equal frequency. The capped rate assumes fixed leakage, voltage and dynamic energy per clock. With power $P$ measured or estimated at $f_0=1000/6$ MHz, leakage $L$, and common limit $B=\\min(P_A,P_B)$, the candidate runs at $f_0(B-L)/(P-L)$. Rate is frequency divided by clocks per tile. The comparison CSV also reports rate per unit cell area at the reference clock. Unused core area receives no fractional throughput credit.
+Each comparison uses one copy of each design and a common capacity to fit the larger. One-head layouts use an 840 × 840 µm core unless marked 1050 µm, which denotes a 1050 × 1050 µm core. Die side length includes 20 µm of additional margin. Compare within each floorplan. The raw rate is candidate throughput divided by reference throughput at equal frequency. The capped rate assumes fixed leakage, voltage and dynamic energy per clock. With power $P$ measured or estimated at $f_0=1000/6$ MHz, leakage $L$, and common limit $B=\\min(P_A,P_B)$, the candidate runs at $f_0(B-L)/(P-L)$. Rate is frequency divided by clocks per tile. The comparison CSV also reports rate per unit cell area at the reference clock. Unused core area receives no fractional throughput credit.
 
 A frequency cap is an operating assumption. Timing, memory service, switching and available slack can all change the ranking. Gate activity and routed vectorless power answer different questions. Neither supplies measured silicon power, thermal limits or spike behavior.
 
@@ -139,6 +142,11 @@ The inferred 25.953 mW for rolling and 532.155 mW for direct N8 differ by more t
 Treat a capped rate as a sensitivity estimate wherever either setup or hold slack is negative or endpoint coverage is unresolved. Reducing frequency cannot repair a hold failure. Area is the OpenROAD design-area report after repair. Earlier mapped areas count standard cells and macros before physical buffering.
 
 ## Audit trail
+
+The [lower-density implementation](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49894354966) retains the mapped netlists and constraints with a 1050 µm core and 0.39 target placement density. This increases the footprint by 56.25%. The 840 µm circulating array stopped at global routing with congestion after hold repair. The larger run extracted all three original designs despite the aggregate workflow failure. The [shared scalar and rolling control batch](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49946288280) uses the same libraries and 6 ns clock. All these physical netlists have ungated clocks. Workload estimates with clock gating remain separate.
+
+Two striped 840 µm jobs completed extraction, then the first version of the report parser required an incorrect Verilog module name. Both summaries are recoverable from the original logs using the corrected parser. The result collector verifies the run revisions, routed status, zero violations, area, slack, endpoint count and power components. Original GitHub failure labels remain in the CSV.
+
 
 The [circulating array and cached control](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49886009719) and [striped array](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49888354889) use a 6 ns period and 150 ps hold repair margin. All three physical inputs use ungated memories. The matched area comparison above requires a completed cached route from the circulating array run. The physical table retains earlier completed results when a new attempt fails.
 

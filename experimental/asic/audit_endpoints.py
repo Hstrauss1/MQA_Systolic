@@ -65,6 +65,8 @@ def audit(case,native=None):
     expected_low={f'out_index[{i}]' for i in range(5,16)} if case=='cached' else set()
     if case in ('carry0','carry2'):
         expected_low={f'out_index[{i}]' for i in range(4,16)}
+    if case=='rolling2':
+        expected_low={f'out_index[{i}]' for i in range(4,16)}|{f'q_index[{i}]' for i in range(5,16)}
     if gated:
         first=4 if case in ('gated_dual16','gated_compact','gated_compact_swap','gated_compact_direct') else 3
         ports=('out_index',) if case=='gated_fused' else ('out_index','q_index')
@@ -121,7 +123,7 @@ def audit(case,native=None):
 
 
 def native_table():
-    from native_inputs import CASES,FEEDBACK
+    from native_inputs import CASES,FEEDBACK,ROOM
     import sys
     sys.path.insert(0,str(HERE.parents[1]/'analysis'))
     from cluster_comparison import collect
@@ -135,6 +137,14 @@ def native_table():
         reported=int(count) if count and count!='na' else None
         summary,_=audit(name,dict(netlist=netlist,reported=reported))
         rows.append(summary)
+        wide='core1050_'+name
+        if wide in ROOM:
+            # The two floorplans use byte-identical structural inputs.
+            need(hashlib.sha256((BASE/(wide+'-physical.v')).read_bytes()).hexdigest()
+                 ==summary['physical_sha256'],'floorplans use different physical netlists')
+            n=physical.get(wide,{}).get('unconstrained')
+            extras=int(n)-summary['mask_bit_ties']-summary['output_ties'] if n else None
+            rows.append(dict(summary,design=wide,reported_unconstrained=n,unexplained=extras))
     with (BASE.parent/'cluster/native_endpoints.csv').open('w',encoding='utf8',newline='') as f:
         w=csv.DictWriter(f,fieldnames=list(rows[0]))
         w.writeheader()

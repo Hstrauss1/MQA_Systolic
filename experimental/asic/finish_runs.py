@@ -1,4 +1,4 @@
-"""Collect the nine submitted runs. Read text only from the three unlabelled logs."""
+"""Collect submitted runs. Recover only pinned, missing or wrongly parsed text summaries."""
 import csv
 import json
 import os
@@ -20,12 +20,14 @@ FEEDBACK_RUN=49872836831
 SPLIT_RUN=49886009719
 STRIPE_RUN=49888354889
 REPAIR_RUN=49889536474
+ROOM_RUN=49894354966
 RUNS=(49860101503,49861139111,49861816407,49862441673,49864837987,
-      FEEDBACK_RUN,SPLIT_RUN,STRIPE_RUN,REPAIR_RUN)
+      FEEDBACK_RUN,SPLIT_RUN,STRIPE_RUN,REPAIR_RUN,ROOM_RUN)
 FEEDBACK_SHA='bdae57b3f21e63d95b57a290f1c929e3c7241c34'
 SPLIT_SHA='a054992d5467e6ff4258f18451f0ae0918885fe7'
 STRIPE_SHA='3dbe6f61c4786c921bf495d6b0be194299630a18'
 REPAIR_SHA='d34bf5aa405cfe35879effdcd13c3fb1c4ef8170'
+ROOM_SHA='e4c0c7b638aa0173fe13c733f3e03942939472c8'
 
 
 def command(path):
@@ -38,7 +40,7 @@ def fetch(path):
 
 def extract(archive,name):
     """Never unpack files to paths supplied by the archive."""
-    assert name in FEEDBACK
+    assert name in FEEDBACK+('stripe4',)
     with ZipFile(archive) as z:
         log=name+'-native.log'
         files=[f for f in z.infolist() if f.filename.split('/')[-1]==log]
@@ -52,14 +54,20 @@ def extract(archive,name):
 
 
 def recover(run,job,item,name):
-    assert run==FEEDBACK_RUN and name in FEEDBACK
-    assert job['head_sha']==FEEDBACK_SHA and item['name']==f'pnr-{name}-'
+    if name=='stripe4':
+        assert job['head_sha']=={STRIPE_RUN:STRIPE_SHA,REPAIR_RUN:REPAIR_SHA}[run]
+        assert item['name'].startswith('pnr-stripe4-parse_0_352410_1_0_1.238_0.0644_')
+    else:
+        assert run==FEEDBACK_RUN and name in FEEDBACK
+        assert job['head_sha']==FEEDBACK_SHA and item['name']==f'pnr-{name}-'
     assert 0 < item['size_in_bytes'] < 512*1024*1024
     with tempfile.TemporaryDirectory() as tmp:
         archive=Path(tmp)/'route.zip'
         with archive.open('wb') as f:
             subprocess.run(command('artifacts/'+str(int(item['id']))+'/zip'),stdout=f,check=True,timeout=240)
         tag=extract(archive,name)
+        if name=='stripe4':
+            assert tag.startswith('power_1_352410_1_0_1.238_0.0644_') and tag.endswith('_2560')
         print('Recovered',name,tag)
         return tag
 
@@ -97,6 +105,8 @@ if __name__=='__main__':
             assert info['head_sha']==STRIPE_SHA
         if run==REPAIR_RUN:
             assert info['head_sha']==REPAIR_SHA
+        if run==ROOM_RUN:
+            assert info['head_sha']==ROOM_SHA
         complete &= info['status']=='completed'
         report(run,fetch,recover)
     refresh()

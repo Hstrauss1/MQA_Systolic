@@ -1,0 +1,3 @@
+stage,complete,area_um2,routed,drvs,setup_ns,hold_ns,internal_w,switching_w,leakage_w,total_w,unconstrained,design,commit,run,job_url,artifact,conclusion
+init,0,na,na,na,na,na,na,na,na,na,na,score4,d34bf5aa405cfe35879effdcd13c3fb1c4ef8170,49889536474,https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49889536474/job/153746573103,17041514709,failure
+parse,0,352410,1,0,1.238,0.0644,na,na,na,na,2560,stripe4,d34bf5aa405cfe35879effdcd13c3fb1c4ef8170,49889536474,https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49889536474/job/153746572932,17046968787,failure

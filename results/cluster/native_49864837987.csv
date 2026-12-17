@@ -1,0 +1,2 @@
+stage,complete,area_um2,routed,drvs,setup_ns,hold_ns,internal_w,switching_w,leakage_w,total_w,unconstrained,design,commit,run,job_url,artifact,conclusion
+cts,0,375799,na,na,1.1537,0.0427,na,na,na,na,3224,gated_compact_swap,9934e96e85e26a2742b704fc74a34042d5c12246,49864837987,https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49864837987/job/153659238041,17046095523,cancelled
