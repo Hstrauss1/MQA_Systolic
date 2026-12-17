@@ -37,6 +37,9 @@ jobs:
     name: Replay ${{ matrix.design }} ${{ matrix.sample }}
     needs: cases
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 75
     strategy:
       fail-fast: false
