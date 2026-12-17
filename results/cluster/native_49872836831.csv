@@ -1,0 +1,4 @@
+stage,complete,area_um2,routed,drvs,setup_ns,hold_ns,internal_w,switching_w,leakage_w,total_w,unconstrained,design,commit,run,job_url,artifact,conclusion
+init,0,na,na,na,na,na,na,na,na,na,na,carry0,bdae57b3f21e63d95b57a290f1c929e3c7241c34,49872836831,https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49872836831/job/153687489991,17034292563,failure
+power,1,204917,1,0,1.189,0.0716,0.2382991,0.2079304,0.005837309,0.4520668,1676,carry2,bdae57b3f21e63d95b57a290f1c929e3c7241c34,49872836831,https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49872836831/job/153687490129,17040415764,failure
+power,1,198675,1,0,1.1102,0.1067,0.0256759,0.01165342,0.005672447,0.04300177,1664,paired2,bdae57b3f21e63d95b57a290f1c929e3c7241c34,49872836831,https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49872836831/job/153687490099,17040380462,failure

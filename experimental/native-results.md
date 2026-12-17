@@ -4,7 +4,7 @@
 
 **Split L4, circulating K** has no complete extracted report in this snapshot.
 
-**Split L4, striped K** has no complete extracted report in this snapshot.
+**Split L4, striped K** reached extraction at 352410 µm². Setup slack is 1.238 ns and hold slack is 0.0644 ns. At a common clock its throughput per reported cell area is 1.134× cached W4.
 
 **Striped, shared scalar** has no complete extracted report in this snapshot.
 
@@ -63,7 +63,7 @@ All counts in this table include resident state as well as KV access. The [rolli
 
 OpenROAD 2.0-17598-ga008522d8 targets the same [pinned Nangate45 platform](asic/platform.sha256) with synthetic 32 × 64 single-port memories and [6 ns constraints](asic/constraints.sdc). The [Tcl flow](asic/flow.tcl) builds the power grid, places cells and memories, synthesizes clocks, repairs setup and hold, routes and extracts parasitics. The public summaries require a routed flag, zero detailed-router violations and completed SPEF extraction before admitting a power row. The vectorless comparison assumes 10% activity and 50% duty on inputs with reset inactive. Clock gates receive propagated activity, not workload-specific CE traces.
 
-This snapshot contains **10 complete extracted implementations** out of 25 one-head cases. **4** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
+This snapshot contains **13 complete extracted implementations** out of 25 one-head cases. **7** report nonnegative setup and hold slack on timed paths. The unconstrained column is the count at initial setup checking. Constant mask inputs and unused upper result-index bits need separate accounting. A nonnegative slack does not by itself establish coverage of all paths. Router checks do not certify antenna, density, power integrity, fabrication-rule compliance or multicorner signoff.
 
 | Design | Stage | Area µm² | Router DRVs | Setup ns | Hold ns | Unconstrained | Total mW |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -82,10 +82,10 @@ This snapshot contains **10 complete extracted implementations** out of 25 one-h
 | Swapped wave N16 | No complete report | — | — | — | — | — | — |
 | Direct wave N16 | No complete report | — | — | — | — | — | — |
 | Serial feedback | No complete report | — | — | — | — | — | — |
-| Staggered feedback | No complete report | — | — | — | — | — | — |
-| Paired cached tile | No complete report | — | — | — | — | — | — |
+| [Staggered feedback](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49872836831/job/153687490129) | SPEF | 204917 | 0 | 1.189 | 0.0716 | 1676 | 452.067 |
+| [Paired cached tile](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49872836831/job/153687490099) | SPEF | 198675 | 0 | 1.1102 | 0.1067 | 1664 | 43.002 |
 | Split L4, circulating K | No complete report | — | — | — | — | — | — |
-| Split L4, striped K | No complete report | — | — | — | — | — | — |
+| [Split L4, striped K](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49889536474/job/153746572932) | SPEF | 352410 | 0 | 1.238 | 0.0644 | 2560 | 692.173 |
 | Striped, shared scalar | No complete report | — | — | — | — | — | — |
 | Rolling W4, two columns | No complete report | — | — | — | — | — | — |
 | [Cached tile (1050 µm)](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49894354966/job/153763585513) | SPEF | 187579 | 0 | 1.054 | 0.0588 | 1419 | 371.823 |
@@ -102,6 +102,7 @@ The [endpoint audit](../results/cluster/native_endpoints.csv) reconciles the num
 | Stationary, registers | Cached tile | 3016 / 3080 | 544.266 / 359.820 | 359.820 | 109.64 / 166.67 | 0.9792× | 1.4885× |
 | Stationary, SRAM | Cached tile | 3016 / 3080 | 347.037 / 359.820 | 347.037 | 166.67 / 160.66 | 0.9792× | 0.9439× |
 | Rolling N8 | Direct N8 | 1863 / 1667 | 25.953 / 532.155 | 25.953 | 166.67 / 5.55 | 1.1176× | 0.0372× |
+| Paired cached tile | Staggered feedback | 2818 / 2482 | 43.002 / 452.067 | 43.002 | 166.67 / 13.88 | 1.1354× | 0.0946× |
 
 The inferred 25.953 mW for rolling and 532.155 mW for direct N8 differ by more than 20×, despite similar gate replay estimates. Exclude this vectorless ranking from performance conclusions until workload activity and clock propagation are reconciled.
 
@@ -124,7 +125,7 @@ The [first native run](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49
 
 Some runner attempts stopped before physical work because an Ubuntu mirror was updating. The swap design also required checking two unused vector bits separately. Failed attempts remain in the evidence. A failed physical attempt can still have a verified, separate activity result. The comparison takes the latest complete physical result per design and checks that repeated activity results agree on hashes and measurements.
 
-[native_49857347180](../results/cluster/native_49857347180.csv) · [native_49860101503](../results/cluster/native_49860101503.csv) · [native_49861139111](../results/cluster/native_49861139111.csv) · [native_49861816407](../results/cluster/native_49861816407.csv) · [native_49862441673](../results/cluster/native_49862441673.csv) · [native_49864837987](../results/cluster/native_49864837987.csv) · [native_49886009719](../results/cluster/native_49886009719.csv) · [native_49888354889](../results/cluster/native_49888354889.csv) · [native_49889536474](../results/cluster/native_49889536474.csv) · [native_49894354966](../results/cluster/native_49894354966.csv) · [energy_49858963221](../results/cluster/energy_49858963221.csv) · [energy_49860101503](../results/cluster/energy_49860101503.csv) · [energy_49861139111](../results/cluster/energy_49861139111.csv) · [energy_49861816407](../results/cluster/energy_49861816407.csv) · [energy_49862441673](../results/cluster/energy_49862441673.csv) · [energy_49864837987](../results/cluster/energy_49864837987.csv)
+[native_49857347180](../results/cluster/native_49857347180.csv) · [native_49860101503](../results/cluster/native_49860101503.csv) · [native_49861139111](../results/cluster/native_49861139111.csv) · [native_49861816407](../results/cluster/native_49861816407.csv) · [native_49862441673](../results/cluster/native_49862441673.csv) · [native_49864837987](../results/cluster/native_49864837987.csv) · [native_49872836831](../results/cluster/native_49872836831.csv) · [native_49886009719](../results/cluster/native_49886009719.csv) · [native_49888354889](../results/cluster/native_49888354889.csv) · [native_49889536474](../results/cluster/native_49889536474.csv) · [native_49894354966](../results/cluster/native_49894354966.csv) · [energy_49858963221](../results/cluster/energy_49858963221.csv) · [energy_49860101503](../results/cluster/energy_49860101503.csv) · [energy_49861139111](../results/cluster/energy_49861139111.csv) · [energy_49861816407](../results/cluster/energy_49861816407.csv) · [energy_49862441673](../results/cluster/energy_49862441673.csv) · [energy_49864837987](../results/cluster/energy_49864837987.csv)
 
 ## Reproduction
 
