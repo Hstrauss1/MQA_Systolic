@@ -1,0 +1,58 @@
+{
+  "calc": {
+    "BANDWIDTH_REPORT.csv": "f9657fa231f75ce28223c24b91c9f6cded066906e4df6de6f0f31080ed595a9d",
+    "COMPUTE_REPORT.csv": "LayerID, Total Cycles (incl. prefetch), Total Cycles, Stall Cycles, Overall Util %, Mapping Efficiency %, Compute Util %,\n0, 116210, 112283, 0, 91.68309650614964, 94.53125, 90.78000992063485,\n",
+    "DETAILED_ACCESS_REPORT.csv": "3a331dbbd46d8e9acc1b3e37ef8a6326287cba1676f4acf89a463218657fb175",
+    "layer0/FILTER_DRAM_TRACE.csv": "ef7cf975fff4973e275db6968804980a9bb49eeb28028a198b988723a1408979",
+    "layer0/FILTER_SRAM_TRACE.csv": "4b612fff404524d216a1acf17bd19165502a345776aa35c41acc2debb291df16",
+    "layer0/IFMAP_DRAM_TRACE.csv": "d941da03c120c7a4bc9a2363a4c8d8f2c8b18bbf27b31aef8171cd74f2a71c9b",
+    "layer0/IFMAP_SRAM_TRACE.csv": "d4cf40f5656a4502bfa90991e67aed1863d00819b128d9cfc144cdf1ee1e8051",
+    "layer0/OFMAP_DRAM_TRACE.csv": "0c0d85bd6500dd86d411646314ea0925328c67b004f191a7d1c4816e3b5a7440",
+    "layer0/OFMAP_SRAM_TRACE.csv": "815409cdc68137b66a4979faa164c5f9d882e6a918b2d450d42fd8c11b5defc8"
+  },
+  "user_os": {
+    "BANDWIDTH_REPORT.csv": "563fc18e406d7f2f69bdfe29063a33bac397a32c4697f8b00253c478ef8f58f8",
+    "COMPUTE_REPORT.csv": "LayerID, Total Cycles (incl. prefetch), Total Cycles, Stall Cycles, Overall Util %, Mapping Efficiency %, Compute Util %,\n0, 59000, 52447, 42272, 15.619577859553454, 100.0, 80.50314465408805,\n",
+    "DETAILED_ACCESS_REPORT.csv": "7d2af838e0bc2adf8727da9f631285d1fc483842f409a17f620dc19353403be8",
+    "layer0/FILTER_DRAM_TRACE.csv": "f84ac897fed0f3815eeb72b38fd2828d172d48b84aa6bf0b86e3746537cc55b9",
+    "layer0/FILTER_SRAM_TRACE.csv": "871f1aba8a6e51a2863508f69da8c60ea65ba9a4ee3095cdf5521f2056153081",
+    "layer0/IFMAP_DRAM_TRACE.csv": "a718a8e0bacfdfcb3a8c5f8ac2262fadd62efeccd73de9eab6aee4fb12ca9b0a",
+    "layer0/IFMAP_SRAM_TRACE.csv": "0d2e3475effd8c85239604183923841bbcedf9b69d5e137d041b65d9ee4a5792",
+    "layer0/OFMAP_DRAM_TRACE.csv": "9cbf283d1cf95bd83bac62158b9c15bca60ff38d4848d14d72f881005a97f2ac",
+    "layer0/OFMAP_SRAM_TRACE.csv": "d198a6ed84872a1db6c596db80d176b50f72e1a8844aea42346aaf17430e17bc"
+  },
+  "user_is": {
+    "BANDWIDTH_REPORT.csv": "5761ab10fb78e1c72ead1ab260cda74b3db432e79862bb44e5f8f21f2ab9b527",
+    "COMPUTE_REPORT.csv": "LayerID, Total Cycles (incl. prefetch), Total Cycles, Stall Cycles, Overall Util %, Mapping Efficiency %, Compute Util %,\n0, 29815, 19984, 5777, 40.99279423538831, 100.0, 50.59288537549411,\n",
+    "DETAILED_ACCESS_REPORT.csv": "250118a3ee8af8180688444c67e2a832e443fbda3e6ae63f6751abe24c5795d1",
+    "layer0/FILTER_DRAM_TRACE.csv": "332afcbd2f9071ce76f967b6a3e3b2a78535aaed4a22a1bf062ec1505c490f5b",
+    "layer0/FILTER_SRAM_TRACE.csv": "1344f59643853cf93f1b57f80be7776983ad969b9253583b57edf68c155b5438",
+    "layer0/IFMAP_DRAM_TRACE.csv": "4a565685cfd7b9d11f28e1400d4ac69693bc121ef532c8249363d5a6fc7ed7c0",
+    "layer0/IFMAP_SRAM_TRACE.csv": "015fc88325b6ca9356dbdd6be59dab7635d40e6ec555105c23dd136bfbce2b16",
+    "layer0/OFMAP_DRAM_TRACE.csv": "38c6b0e5010bbecdf2b5b7b0d0647cd3a19a984b4fc1216ed7c9df84a52f410c",
+    "layer0/OFMAP_SRAM_TRACE.csv": "daa46e7d216ebc934cf61d8b4ac312beb157ab77d29bb885dbc25466bf0c2cdc"
+  },
+  "user_ws": {
+    "BANDWIDTH_REPORT.csv": "060e2c254f6ca7a345423b186594b7c658e063363648e744fccd878fc7a7097a",
+    "COMPUTE_REPORT.csv": "LayerID, Total Cycles (incl. prefetch), Total Cycles, Stall Cycles, Overall Util %, Mapping Efficiency %, Compute Util %,\n0, 59002, 52447, 41248, 15.619577859553454, 100.0, 67.19160104986877,\n",
+    "DETAILED_ACCESS_REPORT.csv": "2da7226c66603ef329954fa2fb1a7cd999b615aeff9e7aea1ff736c098d50ddf",
+    "layer0/FILTER_DRAM_TRACE.csv": "b2c1cd7312a8c2fe6dc8212df357d7985d0dc4559ff1521710a089248691f0ea",
+    "layer0/FILTER_SRAM_TRACE.csv": "bb1d8acc72f502da495284ce221a232df67c90750162212ed30f079c550c1be2",
+    "layer0/IFMAP_DRAM_TRACE.csv": "3bd67a00efbe4171ae1711068ee72d867cc3679d889d26ab82afa1f70dc6cc19",
+    "layer0/IFMAP_SRAM_TRACE.csv": "c9005ce4f84fd754dbc13a822fd7f9a4de705052d83c471b0fe22552004fc82b",
+    "layer0/OFMAP_DRAM_TRACE.csv": "f71ee4efc84bb5f8ba80d8c8c28ee0d0545b141903b5b1eea3afb22962c0e8d9",
+    "layer0/OFMAP_SRAM_TRACE.csv": "2459ba39faa56564e44c8982dcdb51c1e7767f6ce850e7e89c494b9b9a1de5aa"
+  },
+  "sparsity": {
+    "BANDWIDTH_REPORT.csv": "4d43068d9749a5c333ba22d5bb7445139cb6a8715eacc46b8e728e19301daed4",
+    "COMPUTE_REPORT.csv": "LayerID, Total Cycles (incl. prefetch), Total Cycles, Stall Cycles, Overall Util %, Mapping Efficiency %, Compute Util %,\n0, 177701, 173949, 167136, 3.6988043639946193, 35.565185546875, 46.14216362478778,\n",
+    "DETAILED_ACCESS_REPORT.csv": "a0bfad45e7c001b515c94540a2e296e85e61f826b7c6182a5e03b3bc374350d3",
+    "SPARSE_REPORT.csv": "3cd9e21aec456a87c58ca50d87497284d5089ec92359a846d3db84c6c2c1b834",
+    "layer0/FILTER_DRAM_TRACE.csv": "b8e5a69716998f34a48f4766fa3ffbcb9e4c71fe094c00e9da79bddb5d918322",
+    "layer0/FILTER_SRAM_TRACE.csv": "58d0785a31e709c71a7104a430e6e69c611491a1e5b0747ae02e09b637b6a94c",
+    "layer0/IFMAP_DRAM_TRACE.csv": "797caa5b41a97819da9a0f1c9592be73e6004d29606d3e9acaa7fe6db06390a8",
+    "layer0/IFMAP_SRAM_TRACE.csv": "b0a162d89a67f1aa4d71a348c6af8aaacff2d58c112ffa5f14d0eb4a3ecae573",
+    "layer0/OFMAP_DRAM_TRACE.csv": "fb62db82f8f8a12d9dab2dac8a69dcbea3848ae39476a0d4549d00731d2acb75",
+    "layer0/OFMAP_SRAM_TRACE.csv": "4d5351194634441d8f1dbc4c551e553dfe2516c663a76f51d888a2f65f61c768"
+  }
+}
