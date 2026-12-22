@@ -77,7 +77,11 @@ def validate(rows, partial=False):
 def fetch_power(run):
     info=get('runs/'+str(run))
     assert info['head_repository']['full_name']==REPO
-    assert info['head_branch']=='research/clustered-attention' and info['event']=='push'
+    triggered=info['event']=='workflow_run'
+    if triggered:
+        assert info['head_branch']=='main'
+    else:
+        assert info['head_branch']=='research/clustered-attention' and info['event']=='push'
     assert info['path']=='.github/workflows/page-power.yml'
     rows=[]
     jobs=get(f'runs/{run}/jobs?per_page=60')['jobs']
@@ -101,6 +105,9 @@ def fetch_power(run):
             blob=json.loads(item['message'])
             for r in blob if isinstance(blob,list) else [blob]:
                 assert r['name']==name
+                if triggered:
+                    from page_power import RECOVERY
+                    assert name=='cg_expanded_cache' and RECOVERY[int(r['route_run'])]==r['sha']
                 r.update(power_run=run,power_sha=info['head_sha'],job_url=job['html_url'])
                 part.append(r)
                 print(name,r['label'],r.get('view',r['bridge']),round(float(r['total_w'])*1e3,4),'mW')

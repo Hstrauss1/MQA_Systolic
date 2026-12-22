@@ -1,0 +1,2 @@
+stage,complete,area_um2,routed,drvs,setup_ns,hold_ns,internal_w,switching_w,leakage_w,total_w,unconstrained,design,commit,run,job_url,artifact,conclusion
+power,1,289274,1,0,1.1998,0.0976,0.005371029,0.002901184,0.008209073,0.01648129,2573,cg_paged_overlap,69fd123ff4305380ee8f6fb521c9714e94f25dd3,49960431741,https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49960431741/job/153994148146,17077476198,success

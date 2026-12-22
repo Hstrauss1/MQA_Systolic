@@ -3,6 +3,10 @@ on:
   push:
     branches: [research/clustered-attention]
     paths: [experimental/asic/power-batch.json]
+  workflow_run:
+    workflows: [Attention physical implementation]
+    branches: [research/clustered-attention]
+    types: [completed]
 
 permissions:
   contents: read
@@ -10,6 +14,11 @@ permissions:
 
 jobs:
   cases:
+    if: >-
+      github.event_name == 'push' ||
+      (github.repository == 'Hstrauss1/MQA_Systolic' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       contains(fromJSON('[51087609863,51087671716]'), github.event.workflow_run.id))
     runs-on: ubuntu-latest
     outputs:
       names: ${{ steps.batch.outputs.names }}
@@ -23,7 +32,8 @@ jobs:
           import json, os, pathlib, sys
           sys.path.insert(0,'experimental/asic')
           from native_inputs import CG
-          items=json.loads(pathlib.Path('experimental/asic/power-batch.json').read_text())
+          from page_power import batch
+          items=batch()
           assert items and set(items)<=set(CG)
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               jobs=[]

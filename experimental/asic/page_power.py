@@ -23,10 +23,23 @@ def api(path):
     return ['gh','api',f'repos/{REPO}/actions/{path}']
 
 
+RECOVERY = {51087609863:'67173f64e7c7c90dba542d85d63483e96f442ec8',
+            51087671716:'2e2fdfe6ac66d5233dbd4aead2e538d01d54c59d'}
+
+
+def batch():
+    if os.environ.get('GITHUB_EVENT_NAME')=='workflow_run':
+        event=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_bytes())['workflow_run']
+        run=int(event['id'])
+        assert event['conclusion']=='success' and event['head_sha']==RECOVERY[run]
+        assert event['head_repository']['full_name']==REPO
+        return {'cg_expanded_cache':[run,RECOVERY[run]]}
+    return json.loads((DEST.parent/'power-batch.json').read_bytes())
+
+
 def stage(name):
     assert name in CG
-    batch=json.loads((DEST.parent/'power-batch.json').read_bytes())
-    run,rev=batch[name]
+    run,rev=batch()[name]
     info=json.loads(subprocess.check_output(api(f'runs/{run}')))
     assert info['head_sha']==rev and info['event']=='push'
     assert info['head_repository']['full_name']==REPO

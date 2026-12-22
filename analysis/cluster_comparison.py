@@ -33,6 +33,12 @@ def write(name, rows):
 def reference(name):
     name=name.removeprefix('cg_')
     name=name.removeprefix('core1050_')
+    if name in ('paged_wave','paged_overlap','expanded_cache'):
+        rows=read(ASIC/f'{name}_reference.csv')
+        assert {r['source'] for r in rows}=={'baseline','reuse'}
+        assert all(r['tokens']=='8' and r['pages']=='3' and r['heads']=='1' for r in rows)
+        cycles,={int(r['cycles']) for r in rows}
+        return cycles,{r['source']:r['output_sha256'] for r in rows}
     if name in ('score4','stripe4','lean4'):
         rows=read(ASIC/f'{name}_reference.csv')
         assert {r['source'] for r in rows}=={'baseline','reuse'}
