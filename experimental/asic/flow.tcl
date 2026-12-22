@@ -12,6 +12,8 @@ set cases [dict create linked linked_array cached cached_array banked banked_arr
            score4 wave_array stripe4 wave_array lean4 wave_array linked_smoke linked_array cached_smoke cached_array probe flow_probe]
 if {![info exists ::env(ASIC_CASE)]} {error "Set ASIC_CASE to one of [dict keys $cases]"}
 set design $::env(ASIC_CASE)
+set kv_pair [expr {$design in {kvphy kvbase}}]
+if {$kv_pair} {dict set cases $design $design}
 dict set cases paged_wave paged_wave
 dict set cases paged_overlap paged_overlap
 dict set cases expanded_cache expanded_cache
@@ -25,6 +27,7 @@ file mkdir $out
 set netlist $base/$design.v
 if {[info exists ::env(ASIC_PHYSICAL_INPUT)]} {set netlist $base/$design-physical.v}
 set side 840
+if {$kv_pair} {set side 1440}
 if {$variant ne $design} {set side 1050}
 if {[string match *_smoke $design]} {set side 490}
 if {$design eq "probe"} {set netlist $here/probe.v; set side 168}
@@ -70,7 +73,18 @@ read_liberty $platform/lib/NangateOpenCellLibrary_typical.lib
 read_liberty $platform/lib/fakeram45_32x64.lib
 read_verilog $netlist
 link_design $top
-read_sdc $here/constraints.sdc
+if {$kv_pair} {
+    set f [open $here/constraints.sdc r]
+    set text [read $f]
+    close $f
+    if {[regsub -all -- {-period 6\.0 } $text "-period 12.0 " text]!=1} {error "Expected one clock"}
+    set f [open $out/kv.sdc w]
+    puts -nonewline $f $text
+    close $f
+    read_sdc $out/kv.sdc
+} else {
+    read_sdc $here/constraints.sdc
+}
 set dbblock [ord::get_db_block]
 set banks {}
 foreach inst [$dbblock getInsts] {
@@ -130,7 +144,9 @@ pdngen
 milestone floorplan
 
 place_pins -random -hor_layers metal5 -ver_layers metal6
-if {$design eq "probe"} {
+if {$kv_pair} {
+    global_placement -density 0.43
+} elseif {$design eq "probe"} {
     global_placement -density 0.56 -overflow 0.40
 } elseif {$design eq "cg_expanded_cache"} {
     # Spread the resident query/output muxes without changing the SRAM
@@ -174,7 +190,7 @@ early_power cts_before_repair
 # buffer limit on hold repair. Still report both setup and hold in that run.
 if {$design eq "probe"} {
     repair_timing -setup
-} elseif {$variant in {score4 stripe4 lean4 cached rolling2} || [string match cg_* $variant]} {
+} elseif {$kv_pair || $variant in {score4 stripe4 lean4 cached rolling2} || [string match cg_* $variant]} {
     # The circulating implementation exhausted the 20 percent hold-buffer
     # limit (RSZ-0060). Keep all inserted cells in the final area report.
     # Only the resizer's stopping condition changes, never the clock or SDC.

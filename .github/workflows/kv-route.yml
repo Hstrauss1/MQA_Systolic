@@ -1,0 +1,88 @@
+name: Scaled KV and tiled physical comparison
+on:
+  push:
+    branches: [main, research/clustered-attention]
+    paths:
+      - .github/workflows/kv-route.yml
+      - experimental/asic/kv_*
+      - experimental/rtl/*kvphy*
+      - experimental/rtl/*kvbase*
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Exercise both branches without paying twice for the same two long routes.
+# Require identical head commits before pairing the reports.
+jobs:
+  route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    env:
+      ASIC_CASE: ${{ github.ref_name == 'main' && 'kvphy' || 'kvbase' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: false
+          persist-credentials: false
+      - name: Install tools and check platform hashes
+        run: |
+          set -eo pipefail
+          sudo apt-get -o Acquire::Retries=4 -qq update
+          sudo apt-get -qq install -y iverilog yosys
+          python3 -m pip install --quiet numpy
+          python3 -B experimental/asic/platform_files.py
+          curl -fsSL --retry 4 -o results/asic/openroad.deb https://github.com/Precision-Innovations/OpenROAD/releases/download/2024-12-14/openroad_2.0-17598-ga008522d8_amd64-ubuntu-22.04.deb
+          echo "40ed178396b0276a5d5dfbbe695c9de9aac9088157a6655be02b39a0cef07207  results/asic/openroad.deb" | sha256sum -c -
+      - name: Verify the scaled engine and extract primary activity
+        run: |
+          set -eo pipefail
+          {
+            python3 -B "experimental/rtl/check_$ASIC_CASE.py" &&
+            python3 -B "experimental/rtl/check_$ASIC_CASE.py" --vcd-dir "results/asic/$ASIC_CASE-activity" &&
+            python3 -B experimental/asic/kv_activity.py "$ASIC_CASE"
+          } 2>&1 | tee "$RUNNER_TEMP/trace.log" || {
+            echo "::error title=Trace::$(tail -10 "$RUNNER_TEMP/trace.log" | tr '\n' ' ' | cut -c 1-920)"
+            exit 1
+          }
+      - name: Map the verified top to Nangate45
+        run: |
+          yosys -V
+          python3 -B experimental/asic/kv_map.py "$ASIC_CASE" 2>&1 | tee "$RUNNER_TEMP/map.log" || {
+            echo "::error title=Map::$(tail -5 "$RUNNER_TEMP/map.log" | tr '\n' ' ' | cut -c 1-480) $(tail -6 "results/asic/$ASIC_CASE.log" | tr '\n' ' ' | cut -c 1-480)"
+            exit 1
+          }
+        shell: bash
+      - name: Place, synthesize clocks, route, extract and replay
+        shell: bash
+        run: |
+          docker run --rm --ulimit stack=67108864:67108864 \
+            -v "$PWD/experimental/asic:/work/experimental/asic:ro" \
+            -v "$PWD/results/asic:/work/results/asic" -w /work \
+            -e ASIC_CASE -e DEBIAN_FRONTEND=noninteractive \
+            ubuntu:22.04 bash experimental/asic/kv_route.sh 2>&1 | tee "$RUNNER_TEMP/route.log" || {
+              echo "::error title=OpenROAD::$(tail -8 "$RUNNER_TEMP/route.log" | tr '\n' ' ' | cut -c 1-900)"
+              exit 1
+            }
+      - name: Record extracted timing and all power estimates
+        run: |
+          python3 -B experimental/asic/kv_result.py "$ASIC_CASE" 2>&1 | tee "$RUNNER_TEMP/result.log" || {
+            echo "::error title=Report::$(tail -7 "$RUNNER_TEMP/result.log" | tr '\n' ' ' | cut -c 1-700)"
+            exit 1
+          }
+        shell: bash
+      - name: Retain audit evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: route-${{ env.ASIC_CASE }}
+          retention-days: 30
+          path: |
+            results/asic/kv*.log
+            results/asic/kv*.json
+            results/asic/kv*-activity/*
+            results/asic/runs/kv*/drc.rpt
+            results/asic/runs/kv*/primary.pins
+            results/asic/runs/kv*/kv.sdc
+            results/asic/runs/kv*/routed.spef
+            results/asic/runs/kv*/routed.v

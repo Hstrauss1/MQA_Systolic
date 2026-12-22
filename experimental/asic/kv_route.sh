@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Run in the pinned Jammy userland under the same settings for each top.
+set -euo pipefail
+case "$ASIC_CASE" in kvphy|kvbase) ;; *) exit 2 ;; esac
+for mirror in archive.ubuntu.com us.archive.ubuntu.com mirrors.edge.kernel.org; do
+    for suite in jammy jammy-updates jammy-security; do
+        echo "deb http://$mirror/ubuntu $suite main universe"
+    done >/etc/apt/sources.list
+    if apt-get -o Acquire::Retries=3 -o APT::Update::Error-Mode=any -qq update &&
+       apt-get -o Acquire::Retries=3 -qq install -y --no-install-recommends ./results/asic/openroad.deb; then
+        break
+    fi
+done
+command -v openroad
+export LD_LIBRARY_PATH=/opt/or-tools/lib
+export ASIC_STOP=power ASIC_SKIP_EARLY_POWER=1 ASIC_PHYSICAL_INPUT=1
+export ASIC_TOP="$ASIC_CASE" ASIC_LABEL=primary ASIC_PERIOD_NS=12.0
+export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1
+openroad -version
+openroad -threads 3 -no_init -no_splash -exit experimental/asic/flow.tcl \
+    2>&1 | tee "results/asic/$ASIC_CASE-native.log"
+# Fresh OpenSTA session, original SRAM tables, actual primary signals only.
+openroad -threads 3 -no_init -no_splash -exit experimental/asic/page_annotate.tcl \
+    2>&1 | tee "results/asic/$ASIC_CASE-ports.log"
