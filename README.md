@@ -1,10 +1,16 @@
 # KV-Stationary MQA Accelerator
 
-## Striped SRAM and the 15 mW experiment
+## Full-page systolic attention
+
+**[Post-route power and full-page results](PAGE_RESULTS.md)** · [RTL tests and 28,185 prompt lengths](experimental/page-lengths.md) · [Activity audit](experimental/route-audit.md)
+
+The array reloads successive key and value pages into the same columns and feeds each query back with its saved state. Overlapping the refill cuts dense-page execution from 1,432 clocks to 1,024. The two schedules consume almost identical estimated energy per page at 15 mW.
+
+## Earlier striped SRAM model
 
 **[Read the 15 mW study](STRIPED_ATTENTION.md)** · [Physical results](experimental/native-results.md) · [Bank mapping proof](experimental/stripe-banks.md) · [28,185 prompt lengths](experimental/clocked-lengths.md) · [Related work](experimental/stripe-literature.md)
 
-The new two-column design shares a scalar softmax pipeline and gates idle registers. Eight tokens take **1,408 clocks** versus **3,080** for plain cached W4. At a 166.67 MHz ceiling and 15 mW average, modeled throughput leads the fastest of six cached controls by **19.5%**. The ranking reverses at a 250 MHz ceiling. Long prompts are close to parity once busy-cycle power and extra cached query storage are included. The study distinguishes RTL, mapped power estimates and completed routed layouts.
+The early eight-token model estimated a 19.5% lead. Routed activity subsequently put this tile at **0.839×** the rolling control on the reuse input at 15 mW. The [updated study](PAGE_RESULTS.md#why-the-old-ranking-changed) explains the reversal.
 
 ## Earlier interleaved prototype
 

@@ -1,6 +1,6 @@
 # Can a striped systolic attention tile beat cached attention at 15 mW?
 
-**The eight-token design has a credible conditional lead. The long-prompt result is still open.** At the 6 ns design target and a modeled 15 mW average, the new tile delivers **70.66 jobs/ms**, 19.5% ahead of the fastest tested cached control. Removing the common frequency ceiling lets a rolling control edge ahead by 1.4%. Across 28,185 real prompt lengths, replacing whole-job power with active-cycle estimates moves the result close to parity. The strongest paper would explain that crossover and verify it with a paged implementation.
+**Historical model.** The [full-page study](PAGE_RESULTS.md) supersedes this estimate. Replaying the routed eight-token circuits on the reuse input places the striped tile at **0.839×** the rolling control at 15 mW. The earlier mapped activity model below predicted 70.66 jobs/ms and a 19.5% lead. Retaining those assumptions here makes the reversal reproducible.
 
 [Original drawing](documentation/resources/mqa-designs/FinalOutVector.png) · [June report](report/report.pdf) · [Upper units](experimental/rtl/lean_upper.v) · [Array](experimental/rtl/wave_array.v) · [Physical runs](experimental/native-results.md) · [Related work](experimental/stripe-literature.md)
 
