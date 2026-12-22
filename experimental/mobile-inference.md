@@ -1,5 +1,7 @@
 # What would this change on a phone?
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 **The best first application is turning a growing message thread into a suggested action.** A user opens a conversation, asks what changed, and sees a proposed reply, reminder or calendar draft with the supporting message highlighted. The assistant can reuse the part of the conversation it has already read. The phone can keep private context local. The user sees the proposed action before anything is sent or changed.
 
 The current project supplies a way to schedule causal attention. A practical phone needs a complete inference path and a competitive software baseline. The 580 mm² compute budget, 90–120 W system estimates, synthetic 45 nm memories and 32-head MQA geometry in the [large-array study](../CLUSTERED_ATTENTION.md) do not describe a mobile chip.

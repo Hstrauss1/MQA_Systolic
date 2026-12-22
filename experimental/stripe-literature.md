@@ -1,5 +1,7 @@
 # What the striped array can claim
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 See the [15 mW experiments](../STRIPED_ATTENTION.md) for the newer scalar reuse, gate mapping and active-cycle comparisons. The [bank analysis](stripe-banks.md) checks the permutation argument below.
 
 Focused literature review, 16 December 2026. The strongest research question is whether keeping four serial dot products in flight per column, with their K reads placed according to launch phase, saves energy at fixed throughput, storage and port count across KV transitions. The literature already establishes each broad ingredient. I found no verified match for the complete schedule and SRAM mapping in the sources below. That is limited evidence. Public dates indicate when these versions appeared and do not establish priority over the original project.

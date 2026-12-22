@@ -1,5 +1,7 @@
 # Does banked stationary KV close the original latency gap?
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 **The area saving is real but diluted by sharing.** One KV store serves all 32 heads in a column. The original fixed-depth schedule still pays for every fill, drain and external state spill. The storage change alone cannot match the optimized rolling or dual-broadcast schedules on either Azure trace under the stated budget.
 
 ## Accounting for sharing

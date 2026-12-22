@@ -1,5 +1,7 @@
 # Eight-row striped and tiled prefill over the Azure traces
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 This is the SRAM-only estimate. The [full study](../STRIPED_ATTENTION.md) adds register gating, busy-cycle power, transfer energy and enlarged tiled caches.
 
 At a shared 2.667 GB/s and **15 mW**, the striped array with a shared

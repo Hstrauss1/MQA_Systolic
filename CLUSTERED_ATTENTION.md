@@ -1,5 +1,7 @@
 # Filling the causal triangle with alternating key streams
 
+> Historical experiment, **not the target architecture**. See the [design report](report/report.tex) for the shared-head KV-stationary array.
+
 *MQA Systolic research report · December 2026 · [Implementation](experimental/compact.md) · [Trace model](experimental/cluster-pipeline.md) · [Power model](experimental/power-frontier.md) · [Physical evidence](experimental/native-results.md) · [Mobile inference](experimental/mobile-inference.md)*
 
 ## Abstract

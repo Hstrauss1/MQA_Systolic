@@ -1,5 +1,7 @@
 # Staggered final outputs on one port
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 **A staggered drain can save clocks when enough columns finish early.** With eight columns, the four-query swap actually costs 328 clocks at four lanes and 152 at eight relative to ordinary pairing. With the larger 216- and 354-column configurations, an isolated RTL output controller saves 1,420 and 2,300 clocks respectively under the modeled completion pattern. Only the small cases run the complete arithmetic array. The large cases validate timing and ordering of the output port, assuming the specified PE completion times.
 
 ## What the RTL changes

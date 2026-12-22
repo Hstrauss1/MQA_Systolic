@@ -1,5 +1,7 @@
 # Can a multi-pass array beat cached tiling?
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 > Earlier experiment. See the [current synthesis and workload report](../CLUSTERED_ATTENTION.md) and [native routing evidence](native-results.md) for the later schedule and physical comparisons.
 
 **There is a small pre-route win on an eight-token tile.** The [direct-read implementation](direct.md) runs the paired schedule with six fewer SRAM macros. At the same clock-gated power ceiling it projects **1.026× rolling throughput**. With SRAM clocks always running the advantage is 1.078×. Neither establishes a routed ASIC win. At production lengths the original KV-stationary design still loses. A query-stationary schedule with neighbor relays and staggered output leads two independent broadcasts by just 0.25% in the workload model.

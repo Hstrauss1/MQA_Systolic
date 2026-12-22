@@ -1,5 +1,7 @@
 # Which SRAM layouts support the striped schedule?
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 **The 32-clock handoff forces consecutive key pairs to use identical segment permutations whenever three old queries remain active.** The last handoff has more freedom. Alternative row encodings also preserve throughput. The [enumerator](../analysis/check_stripe_permutations.py) tests this restricted claim from the [literature comparison](stripe-literature.md) and records [all counts and schedule results](../results/stationary/stripe_permutations.csv).
 
 ## Assumptions and proof

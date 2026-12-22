@@ -13,6 +13,8 @@ NAMES={'linked':'Stationary, registers','cached':'Cached tile','banked':'Station
 NAMES.update({'core1050_'+k:NAMES[k]+' (1050 µm)' for k in ('cached','score4','stripe4','lean4')})
 NAMES.update({'cg_'+k:NAMES[k]+' (DFF and RAM gates)' for k in ('lean4','cached','rolling2','paired2')})
 NAMES['cg_rolling']='Rolling W4, four columns (DFF and RAM gates)'
+NAMES.update(cg_paged_wave='Eight queries, paged wave',cg_paged_overlap='Eight queries, overlapped refill',
+             cg_expanded_cache='Eight queries, expanded cache')
 
 
 def gated_layouts(phys):
@@ -137,6 +139,8 @@ def render():
     split=split_report(phys)
     return f"""# ASIC evidence for the matched tiles
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 [Research report](../CLUSTERED_ATTENTION.md) · [RTL results](compact.md) · [Numerical comparison](../results/cluster/matched_tiles.csv) · [Implementation workflow](../.github/workflows/attention-asic.yml)
 
 {split}
@@ -174,6 +178,8 @@ This snapshot contains **{len(phys)} complete extracted implementations** out of
 {physical_table(phys)}
 
 ### Clock-gated layouts at 15 mW
+
+The [full-page comparison](../PAGE_RESULTS.md) uses pin-by-pin post-route workload activity. The earlier eight-token sensitivity below uses mapped switching and extracted leakage.
 
 The [five additional routes](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49948576509) include actual replicated register gates and one clock gate per SRAM. Each [physical input](asic/clocked_physical.py) is checked by reimporting the structural netlist. The [15 mW study](../STRIPED_ATTENTION.md) defines the activity profiles and their limitations.
 

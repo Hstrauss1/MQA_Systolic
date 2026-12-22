@@ -1,5 +1,7 @@
 # How much does a faster KV-stationary wave cost?
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 The following maps use the circulating K path. The [striped SRAM experiment](../INTERLEAVED_ATTENTION.md#can-the-same-srams-replace-the-circulating-key-registers) removes the key delay line and checks the change in energy and throughput.
 
 This study separates the lower score mesh from the upper vector units. The array has two KV columns, H concurrent heads and d = 128. Each cell has L independent [serial score MACs](rtl/systolic_scores.v) and one [W-lane value unit](rtl/fast_vpu.v). Each MAC keeps its own query in flight for 128 clocks. There are **2HL** MACs, so doubling the interleave factor doubles the score hardware. The [combiner](rtl/interleaved_scores.v) chooses the one completion per cell for the upper unit. Each query retains the serial dot-product order.

@@ -1,5 +1,7 @@
 # Continuous four-tile causal attention
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 The continuous schedule saves **131 clocks out of 4,301** against two aligned broadcast groups on one 16-token window with independent inputs. All four implementations use one output stream and produce 2,080 identical FP32 words per fixture. The relay versions require six extra SRAM macros. The direct-read version keeps the same macro count as dual and requires more concurrent cache reads. Clock counts alone cannot establish a throughput, area, or energy win.
 
 ## Scope and schedule

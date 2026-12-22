@@ -1,5 +1,7 @@
 # Eight-token attention under a 15 mW budget
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 This page records SRAM gating and early register-gating projections. The [later study](../STRIPED_ATTENTION.md) maps explicit clock gates for every candidate and control, and replays their activity.
 
 **With SRAM clock gating alone, the shared-scalar wave (`lean4`) beats plain cached attention by 3.98% but trails the fastest cached control (`rolling2`) by 1.32%.** Both striped arrays finish in 1,408 cycles. Sharing the scalar datapath cuts active leakage by 0.88 mW and dynamic energy by 52.69 nJ per job versus the original `stripe4`. Under a sustained power cap this matters more than the raw cycle count.

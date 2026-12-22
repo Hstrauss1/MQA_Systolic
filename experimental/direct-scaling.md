@@ -1,5 +1,7 @@
 # Where direct reads stop scaling
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 The [four-column implementation](direct.md) maps each token to its own pair of K/V SRAMs. It can deliver four different tokens per beat. The 32-head study instead gives the accelerator [one aggregate scratch path of 256 bytes per clock](gap.md). These memory systems have very different costs.
 
 For the modest extension below, take C columns and stripe tokens across C single-port banks by index modulo C. Keep the same paired schedule, before final output staggering. A prefix read is shared by all consumers. Each descending column gets its own read. The [counter](../analysis/direct_banks.py) computes the following results on the same 28,185 Azure requests.

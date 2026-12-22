@@ -1,5 +1,7 @@
 # Multi-tile rolling and paired causal attention
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 The [fixed two-tile experiment](cached.md) now has two variable-length implementations. [cached_many.v](rtl/cached_many.v) pairs consecutive tiles and [cached_many_roll.v](rtl/cached_many_roll.v) supplies the matched rolling broadcast. Both accept 1 to N runtime tokens with 2 ≤ C, 2C ≤ N ≤ 65,535. They reuse the original arithmetic and synchronous 1RW SRAM contract. Existing two-tile tops are unchanged.
 
 **Result.** With four columns, one head and four lanes, pairing saved 295 clocks at 16 tokens and cost 50 extra clocks at 13 tokens. The two schedules tied at 12. The number of active head-key evaluations is identical. The sign of the gain depends on tile alignment as well as on the cost of draining or replacing queries.

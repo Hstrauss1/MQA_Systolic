@@ -1,5 +1,7 @@
 # How many prompts benefit from clock-gated lean4?
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 **Scope.** This experiment repeats whole-job activity at every length. The [active-cycle study](../STRIPED_ATTENTION.md#the-long-prompt-test-that-changes-the-conclusion) tests that assumption directly and finds a much smaller lead or a loss.
 
 Under a 15 mW engine budget, lean4 projects **1.230× aggregate throughput**

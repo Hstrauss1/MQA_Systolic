@@ -1,5 +1,7 @@
 # When the alternating wave pays for its relays
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 **The case for alternating the wave is strongest when latency matters and there is spare power.** On the 28,185-request Azure length mix, a 200 MHz W8 wave projects 3.6356 ms per cold attention layer versus 3.7062 ms for dual broadcast. This saves 1.905% of elapsed time, or 1.942% more requests per second. At a common 90 W average cap, the projected advantage shrinks to **0.157%**. Suppressing half of the idle PE register clocks on both machines reverses the ranking. There is no reliable energy advantage at that margin.
 
 All large-array numbers below are projections from event counts and typical-corner cell models. No large-array layout, measured chip power, peak-current limit or working 200 MHz physical design is implied.

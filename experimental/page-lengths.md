@@ -1,5 +1,7 @@
 # Full KV page execution with eight live queries
 
+> Historical experiment, **not the target architecture**. See the [design report](../report/report.tex) for the shared-head KV-stationary array.
+
 The [overlapped array](rtl/paged_overlap.v) advances **one 8×8 off-diagonal block every 1,024 clocks** once it starts issuing. Waiting for the complete pipeline drain and the next fill costs 1,432 clocks per block in the [simpler array](rtl/paged_wave.v). Both produce identical states on the tested inputs and use the same 40 single-port SRAMs. The [expanded two-column cached engine](rtl/expanded_cache.v) keeps eight query states in 40 SRAMs and advances every 3,680 clocks. All three transfer the same payload. A fixed clock comparison alone cannot establish a win under a power limit.
 
 [Command results](../results/stationary/paged_overlap.csv) · [Drain and refill](../results/stationary/paged_wave.csv) · [Expanded cache](../results/stationary/expanded_cache.csv) · [Trace aggregates](../results/stationary/page_lengths.csv) · [Independent checks](../analysis/check_page_lengths.py)

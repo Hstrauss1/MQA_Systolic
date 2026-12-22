@@ -1,5 +1,7 @@
 # Continuous bidirectional KV waves for causal prefill
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 **Alternating the direction of the key stream removes the repeated full-array drain.** A column can finish an old query and immediately begin its next one. At the same area allowance the eight-lane model averages **3.63560 ms versus 3.70619 ms for fused dual broadcast**, saving 1.90% across 28,185 requests. Width four saves 2.52% within its width. This is a scheduling result for one attention layer. The 32-head estimates are projections using real context lengths. Small RTL establishes the four-lane schedule on one exact geometry.
 
 | Fixed design | Code ms | Conversation ms | Pooled ms | Requests faster than same-width dual |

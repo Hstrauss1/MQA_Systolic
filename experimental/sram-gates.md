@@ -1,5 +1,7 @@
 # Gating the SRAM clocks
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 This experiment changes one feature of the eight mapped arrays. Each physical 32 × 64 SRAM gets its own Nangate45 `CLKGATE_X1`, even when banks share an enable. The gate's E pin sees the bank's original CE, the ungated clock feeds CK and only that bank's clock pin sees GCK. CE remains connected at the SRAM. The design uses no new gating for register storage. This isolates the impact of stopping unused SRAM clocks.
 
 ## Evidence and scope

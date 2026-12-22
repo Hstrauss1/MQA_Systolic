@@ -1,5 +1,7 @@
 # Passing scores up to the VPUs in a reusable systolic MQA array
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 [Follow-up with 1–16 interleaved MACs, single-port SRAM and gate replay](INTERLEAVED_ATTENTION.md). The original smaller experiment below measures the effect of moving the scalar and vector paths independently.
 
 **The next block can start before the previous block finishes.** In a two-head RTL simulation, the lower array accepted query 2 against the next keys at clock 1,178. The upper array was still updating query 7 against the old values until clock 1,243. Both operations used the same physical columns. One single-port value memory per column served both heads.

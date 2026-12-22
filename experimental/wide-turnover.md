@@ -1,5 +1,7 @@
 # One-head W8 query turnover
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 The [adapter](rtl/wide_turnover.v) wraps an unchanged [W8 fused PE](rtl/cluster_fused_pe.v). Icarus passed **40 complete jobs and six reset interruptions** with the single-port SRAM collision assertions enabled. All 18,850 raw FP32 words across 145 outputs matched the W8 software order bit for bit. The largest absolute error after dividing U by the denominator was 1.9342 × 10⁻⁷ against stable FP64 attention. See the [case results](../results/cluster/wide_turnover.csv).
 
 ## Timing and interface

@@ -1,5 +1,7 @@
 # Clustered KV queues versus two broadcasts
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 > Earlier experiment. See the [current synthesis and workload report](../CLUSTERED_ATTENTION.md) and [native routing evidence](native-results.md) for the later schedule and physical comparisons.
 
 **The strongest tested fixed configuration is eight-lane dual broadcast.** Reclaiming one affordable column changes the sign of the result. The eight-lane cluster averages 3.72994 ms and dual averages 3.71625 ms. With earlier query replacement on both sides, the estimates are 3.72848 and 3.70619 ms. The four-lane cluster wins within its width on pooled latency. Clustering substantially reduces local writes compared with forwarding through every adjacent column. The dual design avoids these queues entirely.

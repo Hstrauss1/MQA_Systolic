@@ -1,12 +1,18 @@
 # KV-Stationary MQA Accelerator
 
-## Full-page systolic attention
+**[Start with the original array results](KV_STATIONARY_RESULTS.md)** · [FP64 verification](results/kv_stationary/verification.csv) · [Pass-boundary trace](results/kv_stationary/boundaries.csv)
+
+The [design report](report/report.tex) and [drawings](documentation/resources/mqa-designs/) define a multi-head array. All head rows share one KV load per pass. Each column holds one key and its paired value throughout that pass. Unfinished queries return to column zero with their saved state after the columns reload.
+
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
+## Historical full-page experiment (not the target architecture)
 
 **[Post-route power and full-page results](PAGE_RESULTS.md)** · [RTL tests and 28,185 prompt lengths](experimental/page-lengths.md) · [Activity audit](experimental/route-audit.md)
 
 The array reloads successive key and value pages into the same columns and feeds each query back with its saved state. Overlapping the refill cuts dense-page execution from 1,432 clocks to 1,024. The two schedules consume almost identical estimated energy per page at 15 mW.
 
-## Earlier striped SRAM model
+## Historical striped SRAM model (not the target architecture)
 
 **[Read the 15 mW study](STRIPED_ATTENTION.md)** · [Physical results](experimental/native-results.md) · [Bank mapping proof](experimental/stripe-banks.md) · [28,185 prompt lengths](experimental/clocked-lengths.md) · [Related work](experimental/stripe-literature.md)
 
@@ -28,7 +34,7 @@ Q travels right, K and V stream down through the heads, and each MAC sends a sca
 
 The two-head, two-column RTL ran four passes over eight tokens in **3,114 clocks**, down from **3,960** with serialized handoffs. The 21.36% cycle reduction compares schedules on this small array. It does not establish an advantage against tiled attention at matched area and power.
 
-## Separate query-stationary experiment
+## Historical query-stationary experiment (not the target architecture)
 
 **[Research report — Filling the causal triangle with alternating key streams](CLUSTERED_ATTENTION.md)**
 

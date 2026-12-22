@@ -1,5 +1,7 @@
 # Clustered SRAM queues and overlapping paired attention
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 The four-column, four-lane implementation processes eight tokens in **1,295 clocks** with independent Q and KV inputs. Restricting their combined input to one 16-byte transfer per clock gives **1,327 clocks**. Both counts include filling the cache, all arithmetic and extracting all state. They exclude host/DMA service and final division. The same 34 single-port SRAM macros support all three tops below.
 
 | Top | What changes | Unstalled clocks on W4 / H1 / C4 / K2 / N8 / F4 |

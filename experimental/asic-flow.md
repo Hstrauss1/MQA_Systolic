@@ -1,5 +1,7 @@
 # Array implementation and power checks
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 > Earlier experiment. See the [current synthesis and workload report](../CLUSTERED_ATTENTION.md) and [native routing evidence](native-results.md) for the later schedule and physical comparisons.
 
 The physical question is how much of the two-column storage difference survives a fair SRAM baseline. All three maps use one head, four lanes, two arithmetic PEs and the same Nangate45 standard cells. The cached design has eight KV entries and accepts four K and four V elements per fill cycle. It stores more KV entries than the stationary versions. A per-array area or power ratio alone cannot establish throughput.

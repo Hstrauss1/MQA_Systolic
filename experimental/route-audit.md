@@ -1,5 +1,7 @@
 # Auditing routed attention power
 
+> Historical experiment, **not the target architecture**. See the [design report](../report/report.tex) for the shared-head KV-stationary array.
+
 ## What the first eight follow-up layouts establish
 
 The [shared-scalar batch](../results/cluster/native_49946288280.csv) and [gated batch](../results/cluster/native_49948576509.csv) completed routing and extraction. All eight report zero router violations and positive setup and hold slack at 6 ns. The [collector](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/49954306774) preserved the results. The original gated eight-token layouts include the following figures.

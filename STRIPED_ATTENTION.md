@@ -1,5 +1,7 @@
 # Can a striped systolic attention tile beat cached attention at 15 mW?
 
+> Historical experiment, **not the target architecture**. See the [design report](report/report.tex) for the shared-head KV-stationary array.
+
 **Historical model.** The [full-page study](PAGE_RESULTS.md) supersedes this estimate. Replaying the routed eight-token circuits on the reuse input places the striped tile at **0.839×** the rolling control at 15 mW. The earlier mapped activity model below predicted 70.66 jobs/ms and a 19.5% lead. Retaining those assumptions here makes the reversal reproducible.
 
 [Original drawing](documentation/resources/mqa-designs/FinalOutVector.png) · [June report](report/report.pdf) · [Upper units](experimental/rtl/lean_upper.v) · [Array](experimental/rtl/wave_array.v) · [Physical runs](experimental/native-results.md) · [Related work](experimental/stripe-literature.md)

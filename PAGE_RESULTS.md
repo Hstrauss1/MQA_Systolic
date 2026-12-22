@@ -1,5 +1,7 @@
 # Reloading KV pages on a two-column attention array
 
+> Historical experiment, **not the target architecture**. See the [design report](report/report.tex) for the shared-head KV-stationary array.
+
 ## What overlap buys at fixed power
 
 Refilling while computing raises dense throughput **39.84% at a common clock**, cutting cycles by 28.49%. At 15 mW the two schedules are effectively tied. They use almost the same energy per page. The overlapped design performs the work in fewer clocks, raising switching per clock and lowering its sustainable frequency.

@@ -1,5 +1,7 @@
 # Two independent KV broadcasts on one cache
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 The strongest tested dual-broadcast baseline finishes the eight-token job in **1,311 clocks** with independent inputs, **1,343** with a shared 16-byte input channel and **1,567** with a serialized fill. The [fused clustered implementation](../results/cluster/rtl_fused.csv) finishes the corresponding cases 16 clocks earlier. At this size that is a 1.0–1.2% throughput advantage at the same clock. A modest frequency difference could change the ranking.
 
 ## Measured cycle counts

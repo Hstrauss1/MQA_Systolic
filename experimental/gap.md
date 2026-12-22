@@ -1,5 +1,7 @@
 # Can the array beat cached MQA prefill?
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 The original linked schedule pays repeated fill, drain and spill costs. Keeping the packets in a ring eliminates intermediate external traffic, but still leaves the last group underused. Moving to stationary queries changes the outcome. Each PE can return a query as soon as it reaches the causal diagonal, freeing that position for another query. A paired schedule sends the second key sequence down neighbor links while later columns finish the first sequence.
 
 This is a new scheduling experiment. The results below are **modeled attention-layer latency**, using the [public Azure trace protocol](real-workloads.md) on all 28,185 requests and 4,119 distinct context lengths. Means are weighted by request count. The pooled average weights 8,819 code and 19,366 conversation requests. Each job starts cold. No timing or area result below establishes a routed chip.

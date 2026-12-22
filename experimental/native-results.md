@@ -1,5 +1,7 @@
 # ASIC evidence for the matched tiles
 
+> The query-stationary, clustered, striped and paged experiments are historical and **not the target architecture**.
+
 [Research report](../CLUSTERED_ATTENTION.md) · [RTL results](compact.md) · [Numerical comparison](../results/cluster/matched_tiles.csv) · [Implementation workflow](../.github/workflows/attention-asic.yml)
 
 **Split L4, circulating K** has no complete extracted report in this snapshot.
