@@ -126,6 +126,10 @@ milestone floorplan
 place_pins -random -hor_layers metal5 -ver_layers metal6
 if {$design eq "probe"} {
     global_placement -density 0.56 -overflow 0.40
+} elseif {$design eq "cg_expanded_cache"} {
+    # Spread the resident query/output muxes without changing the SRAM
+    # placement, cell library, core outline or available routing layers.
+    global_placement -density 0.40
 } elseif {$side==1050} {
     global_placement -density 0.39
 } else {
