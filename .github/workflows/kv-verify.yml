@@ -1,0 +1,50 @@
+name: KV array verification
+on:
+  push:
+    branches: [main, research/clustered-attention]
+    paths:
+      - .github/workflows/kv-verify.yml
+      - experimental/rtl/*kv64*
+      - analysis/kv64_*.py
+      - analysis/kv_stationary_model.py
+      - analysis/kv_reuse_model.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          submodules: false
+      - name: Install simulator
+        run: |
+          sudo apt-get -o Acquire::Retries=4 -qq update
+          sudo apt-get -qq install -y iverilog
+          python3 -m pip install --quiet numpy
+      - name: Check both FP64 paths, boundaries and extrapolation
+        run: |
+          set -eo pipefail
+          {
+            python3 -B experimental/rtl/check_kv64_exp.py &&
+            python3 -B experimental/rtl/check_kv64.py &&
+            python3 -B experimental/rtl/check_kv64.py --aligned &&
+            python3 -B experimental/rtl/check_kv64_timing.py &&
+            python3 -B analysis/kv64_projection.py &&
+            python3 -B analysis/kv64_alignment.py &&
+            git diff --exit-code -- results/kv_stationary/timing.csv results/kv_stationary/boundaries.csv
+          } 2>&1 | tee "$RUNNER_TEMP/verify.log" || {
+            echo "::error title=KV verification::$(tail -8 "$RUNNER_TEMP/verify.log" | tr '\n' ' ' | cut -c 1-920)"
+            exit 1
+          }
+      - name: Save regression evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: kv-array-simulation
+          retention-days: 30
+          path: results/kv_stationary/*.csv
