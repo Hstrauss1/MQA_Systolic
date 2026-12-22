@@ -90,6 +90,12 @@ initialize_floorplan -site FreePDK45_38x28_10R_NP_162NW_34O \
 source $platform/make_tracks.tcl
 source $platform/setRC.tcl
 source $platform/fastroute.tcl
+if {$design eq "cg_expanded_cache"} {
+    # Alternate congestion recovery. Reserve less capacity when drawing
+    # global guides. Detailed routing still enforces the original tech LEF.
+    set_global_routing_layer_adjustment metal2-metal3 0.30
+    set_global_routing_layer_adjustment metal4-$::env(MAX_ROUTING_LAYER) 0.10
+}
 # Place 36.86 x 62 um banks down both sides, access pins facing inward.
 set num_banks [llength $banks]
 set cols [expr {max(2,2*int(ceil(0.5*$num_banks/($side/70))))}]
@@ -129,7 +135,7 @@ if {$design eq "probe"} {
 } elseif {$design eq "cg_expanded_cache"} {
     # Spread the resident query/output muxes without changing the SRAM
     # placement, cell library, core outline or available routing layers.
-    global_placement -density 0.40
+    global_placement -density 0.46
 } elseif {$side==1050} {
     global_placement -density 0.39
 } else {
