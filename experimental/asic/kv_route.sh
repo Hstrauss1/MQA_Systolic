@@ -17,8 +17,20 @@ export ASIC_STOP=power ASIC_SKIP_EARLY_POWER=1 ASIC_PHYSICAL_INPUT=1
 export ASIC_TOP="$ASIC_CASE" ASIC_LABEL=primary ASIC_PERIOD_NS=12.0
 export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1
 openroad -version
-openroad -threads 3 -no_init -no_splash -exit experimental/asic/flow.tcl \
-    2>&1 | tee "results/asic/$ASIC_CASE-native.log"
+if [[ "$1" == settled ]]; then
+    export ASIC_LABEL=settled
+    for view in standard sensitivity; do
+        export ASIC_RAM_BRIDGE=0
+        if [[ "$view" == sensitivity ]]; then export ASIC_RAM_BRIDGE=1; fi
+        openroad -threads 3 -no_init -no_splash -exit experimental/asic/page_annotate.tcl \
+            2>&1 | tee "results/asic/runs/$ASIC_CASE/$view.log"
+    done
+    exit 0
+fi
+if [[ "${REUSE_LAYOUT:-0}" != 1 ]]; then
+    openroad -threads 3 -no_init -no_splash -exit experimental/asic/flow.tcl \
+        2>&1 | tee "results/asic/$ASIC_CASE-native.log"
+fi
 # Fresh OpenSTA session, original SRAM tables, actual primary signals only.
 openroad -threads 3 -no_init -no_splash -exit experimental/asic/page_annotate.tcl \
     2>&1 | tee "results/asic/$ASIC_CASE-ports.log"

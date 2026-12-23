@@ -5,12 +5,22 @@ on:
     paths:
       - .github/workflows/kv-route.yml
       - experimental/asic/kv_*
+      - experimental/asic/flow.tcl
+      - experimental/asic/constraints.sdc
+      - experimental/asic/platform.sha256
+      - experimental/asic/scaled_archive.py
+      - experimental/asic/replay_scaled.py
+      - experimental/asic/routed_activity.py
+      - experimental/rtl/fp32_math.v
+      - experimental/rtl/fp32_exp_pipe.v
+      - experimental/rtl/score_vpu.v
       - experimental/rtl/*kvphy*
       - experimental/rtl/*kvbase*
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 # Exercise both branches without paying twice for the same two long routes.
 # Require identical head commits before pairing the reports.
@@ -53,14 +63,23 @@ jobs:
             exit 1
           }
         shell: bash
-      - name: Place, synthesize clocks, route, extract and replay
+      - name: Check for an identical pinned layout
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -B experimental/asic/scaled_archive.py stage "$ASIC_CASE" 2>&1 | tee "$RUNNER_TEMP/archive.log" || {
+            echo "::error title=Archive::$(tail -8 "$RUNNER_TEMP/archive.log" | tr '\n' ' ' | cut -c 1-880)"
+            exit 1
+          }
+        shell: bash
+      - name: Use a verified layout or run fresh routing, then replay
         shell: bash
         run: |
           docker run --rm --ulimit stack=67108864:67108864 \
             -v "$PWD/experimental/asic:/work/experimental/asic:ro" \
             -v "$PWD/results/asic:/work/results/asic" -w /work \
-            -e ASIC_CASE -e DEBIAN_FRONTEND=noninteractive \
-            ubuntu:22.04 bash experimental/asic/kv_route.sh 2>&1 | tee "$RUNNER_TEMP/route.log" || {
+            -e ASIC_CASE -e REUSE_LAYOUT -e DEBIAN_FRONTEND=noninteractive \
+            ubuntu:22.04 bash experimental/asic/kv_route.sh primary 2>&1 | tee "$RUNNER_TEMP/route.log" || {
               echo "::error title=OpenROAD::$(tail -8 "$RUNNER_TEMP/route.log" | tr '\n' ' ' | cut -c 1-900)"
               exit 1
             }
@@ -71,6 +90,33 @@ jobs:
             exit 1
           }
         shell: bash
+      - name: Replay routed gates and verify every result bit
+        shell: bash
+        run: |
+          out=results/asic/runs/$ASIC_CASE
+          yosys -q -p "read_liberty -lib -ignore_miss_func results/asic/platform/lib/NangateOpenCellLibrary_typical.lib; read_verilog experimental/rtl/sram_blackbox.v $out/routed.v; hierarchy -check -top $ASIC_CASE; write_json $out/routed.json" > "$out/import.log" 2>&1 || {
+            echo "::error title=Import::$(tail -6 "$out/import.log" | tr '\n' ' ' | cut -c 1-850)"
+            exit 1
+          }
+          python3 -Bu experimental/asic/replay_scaled.py "$ASIC_CASE" 2>&1 | tee "$out/replay.log" || {
+            echo "::error title=Gates::$(tail -10 "$out/replay.log" | tr '\n' ' ' | cut -c 1-900)"
+            exit 1
+          }
+      - name: Annotate switching on extracted parasitics
+        shell: bash
+        run: |
+          docker run --rm --ulimit stack=67108864:67108864 \
+            -v "$PWD/experimental/asic:/work/experimental/asic:ro" \
+            -v "$PWD/results/asic:/work/results/asic" -w /work \
+            -e ASIC_CASE -e DEBIAN_FRONTEND=noninteractive \
+            ubuntu:22.04 bash experimental/asic/kv_route.sh settled 2>&1 | tee "$RUNNER_TEMP/settled.log" || {
+              echo "::error title=Annotation::$(tail -10 "$RUNNER_TEMP/settled.log" | tr '\n' ' ' | cut -c 1-900)"
+              exit 1
+            }
+          python3 -B experimental/asic/scaled_archive.py report "$ASIC_CASE" 2>&1 | tee "$RUNNER_TEMP/coverage.log" || {
+            echo "::error title=Coverage::$(tail -8 "$RUNNER_TEMP/coverage.log" | tr '\n' ' ' | cut -c 1-900)"
+            exit 1
+          }
       - name: Retain audit evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -83,6 +129,11 @@ jobs:
             results/asic/kv*-activity/*
             results/asic/runs/kv*/drc.rpt
             results/asic/runs/kv*/primary.pins
+            results/asic/runs/kv*/settled.pins
+            results/asic/runs/kv*/*.log
+            results/asic/runs/kv*/archive.json
+            results/asic/runs/kv*/settled.json
+            results/asic/runs/kv*/switching.json
             results/asic/runs/kv*/kv.sdc
             results/asic/runs/kv*/routed.spef
             results/asic/runs/kv*/routed.v

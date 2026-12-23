@@ -29,7 +29,7 @@ def all_pins(connections):
 
 
 class Routed:
-    def __init__(self,graph,top):
+    def __init__(self,graph,top,*,gated=True):
         self.d=json.loads(graph.read_bytes())['modules'][top]
         self.ports={k:p['bits'] for k,p in self.d['ports'].items() if k not in ('VSS','VDD')}
         self.inputs={k for k,p in self.d['ports'].items() if p['direction']=='input' and k in self.ports}
@@ -88,7 +88,7 @@ class Routed:
         for p in self.inputs:
             drivers.update(self.ports[p])
         assert bits<=drivers,('unconnected pins',sorted(bits-drivers)[:12])
-        assert self.gates and self.registers and self.rams
+        assert bool(self.gates)==gated and self.registers and self.rams
         self.length=max(bits)+1
         self.func=[]
         schedule=[]

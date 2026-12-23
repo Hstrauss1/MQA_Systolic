@@ -2,7 +2,7 @@
 
 The original multi-head design can save columns with a small **single-token decode** penalty at long context. **Causal prefill** behaves differently. Its unfinished queries must cross the reused columns again. The test also reveals a storage problem in long rows and a way to remove the score queues without changing outputs or completion time.
 
-The results here compare versions of the same array. They establish no advantage over a modern GPU or an equal-power fused accelerator.
+The reduced-precision 2×2 implementation loses to a fused tiled engine at the same clock. A comparison with a modern GPU would require its own matched workload and measurement protocol.
 
 ## 1. What ran
 
@@ -84,6 +84,62 @@ The alternative delays each Q hop to seven clocks. Score and state meet on the s
 
 This improvement applies to wide prefill arrays. Short rows and isolated decode favor the short Q hop. Registers and SRAM have different area and energy costs. A storage ratio cannot establish a silicon speedup. [Capacity audit](results/kv_stationary/alignment.csv)
 
+## 3. Scaled physical test vehicles
+
+These are **two-head, two-column** test vehicles at d = 128 and T = 4. They preserve shared KV and multi-pass feedback on the target. They cannot establish the layout, wire energy, queue area, bank conflicts or clock rate of the 4×16 or wider arrays. The hardware implements four FP32 update lanes at each site. This takes substantially more than the seven ideal clocks used above. The two-column machine uses the original short Q hop.
+
+Both use finite FP16 inputs, FP32 accumulation, the same four-lane vector unit, sixteen lower multipliers and one final external normalization step. The emitted results are full unnormalized numerators and scalar state. The checker performs final division outside each tile. Neither tile includes DRAM, the external divider, the rest of the model, or a phone's system power. The target uses four interleaved serial MACs per site, rereads Q for unfinished queries and holds two KV pairs per pass. The fused control splits each dot into four SIMD partial sums with a tree reduction and schedules two queries per head concurrently. It stores all four keys and values once across both heads. Both engines dedicate eight 32×64-bit banks to KV. The array uses 24 total banks and the control uses 20.
+
+Each checker verifies its own FP32 order bitwise and checks normalized results against dense FP64 on the same quantized operands. The orders differ. The maximum absolute errors across the respective suites were 1.76e-7 or less for the array and 1.30e-7 or less for the control. The six common input digests matched across engines.
+
+| Simulated workload | Array clocks | Fused tiled clocks | Array throughput relative to tiled at the same clock |
+|---|---:|---:|---:|
+| Causal prefill | 862 | 459 | 0.5325× |
+| Dense prefill | 1,078 | 693 | 0.6429× |
+| One decode query | 514 | 381 | 0.7412× |
+
+In the causal run, two installations and serial dot fills consume 328 clocks in aggregate. The subsequent upper-stage intervals total 534 clocks, including 160 for two masked bypasses and 374 for four pairs. **Even free startup leaves the upper stage alone 75 clocks behind the complete tiled job.** At fixed work the array would need 1.878× the tiled clock to tie on throughput. Overlapping the reload alone cannot close this gap.
+
+[Array evidence](results/kv_stationary/kvphy.csv) · [Control evidence](results/kv_stationary/kvbase.csv) · [Array RTL](experimental/rtl/kvphy.v) · [Control RTL](experimental/rtl/kvbase.v)
+
+### Mapped gates before placement
+
+The [independent local gate replay](results/kv_stationary/gates.csv) used portable Yosys, the pinned Nangate45 library and the same causal request in both tiles. For each engine it matched the hash of all 1,040 emitted FP32 state words from its RTL. The bank counts below use enabled accesses. Standard cell area is the sum of Liberty areas. Macro area comes from the LEF outlines of the 32×64-bit memory models. Cell counts exclude later clock synthesis, routing repairs and whitespace.
+
+| Engine | Logic (µm²) | SRAM (µm²) | Total (µm²) | Bank reads | Bank writes |
+|---|---:|---:|---:|---:|---:|
+| KV array | 218,526 | 54,848 | 273,374 | 2,432 | 768 |
+| Fused tiled | 220,193 | 45,706 | 265,899 | 1,856 | 1,280 |
+
+The array saves 512 writes and adds 576 reads. With only SRAM energy counted, the crossover requires one write to cost more than 1.125 reads. That excludes the logic, clock and leakage cost of the additional 403 clocks. Total mapped area increases by 2.81%.
+
+### Input contention
+
+The raw clocks assume independent Q, K and V interfaces. The control requests Q and KV simultaneously on 64 clocks. The array separates their loads. The [link sensitivity](results/kv_stationary/shared_link.csv) replays the actual active input lanes through one ideal ordered feeder, charging one or more service clocks per logical clock and optionally prefetching into a finite FIFO. Outputs have a separate port. It models stalls in the trace and assumes perfect freezing. The physical tiles have no shared-link stall controller.
+
+The array requests 5,120 input bytes versus 4,096 for the control. At 16 B/clock with 512 B of lookahead, they take 894 and 587 modeled clocks. The array loses at every combination of nine link rates and four buffer capacities.
+
+### Why KV traffic gives the wrong answer
+
+For four heads, assume FP16 Q, K, V and final output, with FP32 carry. Consider causal prefill with T = PC and A = CP(P+1)/2 active query positions summed over passes. The target reads each KV exactly once. Its excess above compulsory traffic, with all carry free, is **(A − T) × H × 256 bytes** of repeated Q. A simple tiled control holds C query positions across heads and streams the applicable KV prefixes. Its excess is **(A − T) × 512 bytes** of repeated KV. It needs C × (H × 776 + 512) bytes of local data storage. This fits all tested budgets. When H = 4 and P > 1, that construction already halves the extra bytes. The target can improve only if some assumption changes, such as the cost of obtaining Q again on chip.
+
+The [trace study](analysis/kv64_traffic.py) uses the [28,185 prompt lengths](results/real/lengths.csv) from the [Azure trace](https://github.com/Azure/AzurePublicDataset/tree/77ed9f007086c68a9780a2091a1259523fef508d/data). It pads both engines to the same full column blocks. The tiled control can improve on the construction by choosing the number of simultaneous heads, query tile size and retained KV prefix separately for each length. This oracle minimizes bytes in the enumerated schedules. The target reserves replicated KV and minimum score payload, then uses remaining storage for carry. Neither model includes tag or control cost. The numbers below are aggregate external bytes for one layer. They are traffic estimates, not execution measurements.
+
+| H = 4, C = 16 | Tiled KV bytes ÷ array KV bytes | Array total bytes ÷ tiled total bytes |
+|---|---:|---:|
+| 128 KiB | 38.64× | 21.65× |
+| 512 KiB | 8.97× | 64.54× |
+| 1 MiB | 4.30× | 89.04× |
+| 4 MiB | 1.002× | 80.41× |
+
+The ratios grow as tiled KV starts to fit locally and then decline as more carry fits. At 1 MiB the 16-column array ties on 179 one-pass prompts and moves more total data on 28,006. Removing every spill optimistically still leaves 23.02× the tiled total. This uses a fixed physical width across all prompt lengths. It differs from the earlier projection that holds P fixed and grows C with T. [All 12 settings](results/kv_stationary/traffic.csv)
+
+### Related work and the claim worth testing
+
+[FuseMax](https://arxiv.org/pdf/2406.10491#page=10) already describes fused tile schedules across epochs. [SystolicAttention](https://arxiv.org/pdf/2507.11331#page=6) combines attention phases within one array, including a schedule that preloads Q. [FlashAttention-4](https://arxiv.org/abs/2603.05451) evaluates a Blackwell-specific GPU kernel. The local fused control is an independent hardware implementation. Its clocks do not measure any of those published designs.
+
+The publishable question is narrower than a speed record. For this particular two-level array, how much buffering can aligning the dot wave to the state wave remove once register energy, wiring and realistic vector throughput are included? Retiming itself is an established systolic design technique. The evidence here is a bound and a functional test of this mapping. The wide hardware test needed to establish an energy advantage remains open.
+
 ## Reproduction
 
 Run at repository root with Python, NumPy and Icarus Verilog. The Windows standalone compiler takes an additional `--windows-library PATH` on each simulator command.
@@ -95,4 +151,12 @@ python experimental/rtl/check_kv64.py --aligned
 python experimental/rtl/check_kv64_timing.py
 python analysis/kv64_projection.py
 python analysis/kv64_alignment.py
+python experimental/rtl/check_kvphy.py --csv results/kv_stationary/kvphy.csv
+python experimental/rtl/check_kvbase.py --csv results/kv_stationary/kvbase.csv
+python analysis/kv64_link.py
+python analysis/kv64_traffic.py
+python experimental/asic/platform_files.py
+python analysis/kv64_gates.py
 ```
+
+The local mapping used the optional `--portable PATH` with a YoWASP Yosys 0.71 distribution under `PATH/synth/yowasp_yosys` and the same Windows simulator argument. A native Yosys installation works without that option. Minor tool-version differences can change the cell counts. Compare netlist digests before treating two builds as identical.

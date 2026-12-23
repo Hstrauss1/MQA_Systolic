@@ -1,5 +1,6 @@
 """Build the two scaled tiles with the same Yosys/ABC script and cells."""
 import argparse
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
@@ -13,12 +14,22 @@ LIB = (BASE/'platform/lib/NangateOpenCellLibrary_typical.lib').as_posix()
 TOPS=('kvphy','kvbase')
 
 
+def mapped_area(netlist):
+    """Portable ABC can truncate the parent's redirected stdout on Windows."""
+    cells=dict(re.findall(r'\bcell\s*\((\w+)\)\s*\{.*?\barea\s*:\s*([\d.]+)\s*;',
+                          (ROOT/LIB).read_text(),re.S))
+    counts=Counter(re.findall(r'(?m)^  (\w+) (?![=\[])\S+\s+\($',netlist))
+    assert counts.pop('fakeram45_32x64')>0 and counts and counts.keys()<=cells.keys()
+    return round(sum(count*float(cells[name]) for name,count in counts.items()),6)
+
+
 def build(top, portable):
+    keep = '-nocleanup ' if portable else ''
     files = ['experimental/rtl/'+f+'.v' for f in
              ('sram_blackbox','fp32_math','fp32_exp_pipe','score_vpu',top)]
     script = (f'read_liberty -lib -ignore_miss_func {LIB}; read_verilog -sv {" ".join(files)}; '
               f'synth -top {top} -flatten -noabc; dfflibmap -liberty {LIB}; '
-              f'abc -liberty {LIB} -constr experimental/rtl/map.constr; '
+              f'abc {keep}-liberty {LIB} -constr experimental/rtl/map.constr; '
               f'clean; check -assert; hilomap -hicell LOGIC1_X1 Z -locell LOGIC0_X1 Z; '
               f'clean -purge; stat -liberty {LIB}; '
               f'write_verilog -noattr -noexpr -nohex -nodec {BASE.as_posix()}/{top}.v')
@@ -33,6 +44,11 @@ def build(top, portable):
     target = out/f'{top}-physical.v'
     target.write_text(clean,newline='\n')
     area = re.findall(r"Chip area for module .*?:\s+([\d.]+)",log.read_text(errors='replace'))
+    if portable:
+        counted = mapped_area(clean)
+        if area:
+            assert abs(float(area[-1])-counted)<.01
+        area = [counted]
     banks = len(re.findall(r'(?m)^  fakeram45_32x64 ',clean))
     assert banks and area, (top,banks,area)
     meta = dict(top=top,logic_um2=float(area[-1]),sram_banks=banks,removed_aliases=aliases,
