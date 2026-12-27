@@ -23,6 +23,24 @@ def mapped_area(netlist):
     return round(sum(count*float(cells[name]) for name,count in counts.items()),6)
 
 
+def verify_outputs(netlist):
+    """A distinct driven net for each external bit, no assigns on outputs."""
+    outputs=set()
+    for bound,name in re.findall(r'(?m)^  output (?:\[(\d+):0\] )?(\w+);',netlist):
+        if bound:
+            outputs.update(f'{name}[{i}]' for i in range(1+int(bound)))
+        else:
+            outputs.add(name)
+    assert outputs
+    connections=Counter(re.findall(r'(?m)^    \.\w+\((\w+(?:\[\d+\])?)\)',netlist))
+    missing=[k for k in outputs if connections[k]!=1]
+    assert not missing,('aliased or multiply connected output bits',missing[:10])
+    for line in re.findall(r'(?m)^  assign (.+)$',netlist):
+        for token in re.findall(r'\b\w+(?:\[\d+\])?',line):
+            assert token not in outputs,('alias on external net',line)
+    print('independently driven output bits',len(outputs),flush=True)
+
+
 def build(top, portable):
     keep = '-nocleanup ' if portable else ''
     files = ['experimental/rtl/'+f+'.v' for f in
@@ -31,7 +49,14 @@ def build(top, portable):
               f'synth -top {top} -flatten -noabc; dfflibmap -liberty {LIB}; '
               f'abc {keep}-liberty {LIB} -constr experimental/rtl/map.constr; '
               f'clean; check -assert; hilomap -hicell LOGIC1_X1 Z -locell LOGIC0_X1 Z; '
-              f'clean -purge; stat -liberty {LIB}; '
+              # Each external bit gets its own driver, even when two output
+              # address buses are aliases or one drives internal SRAM loads.
+              # Rebuffering a multi-output net can introduce floating loops.
+              # A distinct temporary cell type prevents the pad mapper from
+              # skipping ports that happen to already use a library buffer.
+              'clean -purge; iopadmap -bits -outpad KV_OUTPUT_DRIVER A:Z; '
+              'chtype -set BUF_X4 t:KV_OUTPUT_DRIVER; clean -purge; check -assert; '
+              f'stat -liberty {LIB}; '
               f'write_verilog -noattr -noexpr -nohex -nodec {BASE.as_posix()}/{top}.v')
     command = (['node','experimental/rtl/portable_tool.cjs',str(portable.resolve()),'yosys']
                if portable else ['yosys'])
@@ -41,6 +66,7 @@ def build(top, portable):
     with log.open('wb') as f:
         subprocess.run([*command,'-p',script],cwd=ROOT,stdout=f,stderr=subprocess.STDOUT,check=True)
     clean,aliases=strip_dead_aliases((out/f'{top}.v').read_text())
+    verify_outputs(clean)
     target = out/f'{top}-physical.v'
     target.write_text(clean,newline='\n')
     area = re.findall(r"Chip area for module .*?:\s+([\d.]+)",log.read_text(errors='replace'))

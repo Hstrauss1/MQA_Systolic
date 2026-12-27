@@ -27,10 +27,7 @@ if [[ "$1" == settled ]]; then
     done
     exit 0
 fi
-if [[ "${REUSE_LAYOUT:-0}" != 1 ]]; then
-    openroad -threads 3 -no_init -no_splash -exit experimental/asic/flow.tcl \
-        2>&1 | tee "results/asic/$ASIC_CASE-native.log"
-fi
+openroad -threads 3 -no_init -no_splash -exit experimental/asic/flow.tcl 2>&1 | tee "results/asic/$ASIC_CASE-native.log"
 # Fresh OpenSTA session, original SRAM tables, actual primary signals only.
 openroad -threads 3 -no_init -no_splash -exit experimental/asic/page_annotate.tcl \
     2>&1 | tee "results/asic/$ASIC_CASE-ports.log"
