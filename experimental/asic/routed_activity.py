@@ -4,7 +4,7 @@ Deliver settled transition counts for every connected instance pin to OpenSTA.
 import argparse
 from collections import Counter
 import csv
-from graphlib import TopologicalSorter
+from graphlib import CycleError, TopologicalSorter
 import hashlib
 import json
 from pathlib import Path
@@ -92,7 +92,32 @@ class Routed:
         self.length=max(bits)+1
         self.func=[]
         schedule=[]
-        for b in graph.static_order():
+        try:
+            order=list(graph.static_order())
+        except CycleError as error:
+            loops=set(error.args[1])
+            blocked=set(assigns)
+            while graph.is_active():
+                ready=graph.get_ready()
+                if not ready:
+                    break
+                blocked.difference_update(ready)
+                graph.done(*ready)
+            nodes=set(loops)
+            if len(blocked)<24:
+                nodes.update(blocked)
+            examples={str(b):assigns[b][:2] for b in sorted(nodes) if b in assigns}
+            names={k:v['bits'][:8] for k,v in self.d['netnames'].items() if nodes.intersection(v['bits'])}
+            cells=[(name,self.d['cells'][name]['type'],p,b) for name,conn in self.cells.items()
+                   for p,b in all_pins(conn) if b in nodes]
+            sinks=set(x[1] for x in self.registers)|set(x[3] for x in self.registers)
+            sinks.update(bit for ram in self.rams for p,bits in ram.items() if p!='rd_out' for bit in bits)
+            sinks.update(bit for p,bits in self.ports.items() if p not in self.inputs for bit in bits)
+            print(f'::notice title=Blocked::nodes={len(blocked)} sinks={len(sinks&blocked)} {str(examples)[:800]}',flush=True)
+            print('::notice title=Nets::'+str(names)[:1000],flush=True)
+            print('::notice title=Cells::'+str(cells)[:1600],flush=True)
+            raise
+        for b in order:
             if b not in assigns:
                 continue
             kind,args,stmt=assigns[b]

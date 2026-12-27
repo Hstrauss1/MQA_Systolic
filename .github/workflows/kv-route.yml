@@ -55,20 +55,21 @@ jobs:
             echo "::error title=Trace::$(tail -10 "$RUNNER_TEMP/trace.log" | tr '\n' ' ' | cut -c 1-920)"
             exit 1
           }
-      - name: Map the verified top to Nangate45
-        run: |
-          yosys -V
-          python3 -B experimental/asic/kv_map.py "$ASIC_CASE" 2>&1 | tee "$RUNNER_TEMP/map.log" || {
-            echo "::error title=Map::$(tail -5 "$RUNNER_TEMP/map.log" | tr '\n' ' ' | cut -c 1-480) $(tail -6 "results/asic/$ASIC_CASE.log" | tr '\n' ' ' | cut -c 1-480)"
-            exit 1
-          }
-        shell: bash
       - name: Check for an identical pinned layout
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 -B experimental/asic/scaled_archive.py stage "$ASIC_CASE" 2>&1 | tee "$RUNNER_TEMP/archive.log" || {
             echo "::error title=Archive::$(tail -8 "$RUNNER_TEMP/archive.log" | tr '\n' ' ' | cut -c 1-880)"
+            exit 1
+          }
+        shell: bash
+      - name: Map the verified top to Nangate45
+        if: env.REUSE_LAYOUT != '1'
+        run: |
+          yosys -V
+          python3 -B experimental/asic/kv_map.py "$ASIC_CASE" 2>&1 | tee "$RUNNER_TEMP/map.log" || {
+            echo "::error title=Map::$(tail -5 "$RUNNER_TEMP/map.log" | tr '\n' ' ' | cut -c 1-480) $(tail -6 "results/asic/$ASIC_CASE.log" | tr '\n' ' ' | cut -c 1-480)"
             exit 1
           }
         shell: bash

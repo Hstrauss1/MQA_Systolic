@@ -13,7 +13,10 @@ REPO='Hstrauss1/MQA_Systolic'
 BASE=Path('results/asic')
 REV='20936a2d2195fcae7d3ff4816a3ad45afd2f6111'
 RUNS={'kvphy':(51202282493,'main'),'kvbase':(51202282532,'research/clustered-attention')}
-PHYSICAL={'flow.tcl':'a8fdf6b5bf56dd93f7324a93a83cfe078758e980c69acebd5e7e730a24e4bb95',
+NETLISTS={'kvphy':'6a28ca381beebaecac49d6e4d80d4971c71d85f3bfb4ae5cd5bad84abac9d489',
+          'kvbase':'ba66b129d47df3f4d851513505380c75b3a1f255dc75c3e32e8d771fb9fb3559'}
+PHYSICAL={'kv_map.py':'d853a4d446d2ecd5fe79c3277f90275092fce2888d443630a429afaf1a6a9b37',
+          'flow.tcl':'a8fdf6b5bf56dd93f7324a93a83cfe078758e980c69acebd5e7e730a24e4bb95',
           'constraints.sdc':'d3e3385b383e1fce5740ec945d3e6196f1550e03ba87e2719816fdc17cabdb1b',
           'platform.sha256':'6485e022c7fb555631231c8a3eb267ae2b0a5e5f58009c78027619a60e1a32ea'}
 
@@ -58,11 +61,16 @@ def stage(top):
             archive,=[i for i in z.infolist() if i.filename.split('/')[-1]==f'{top}-map.json']
             assert archive.file_size<32768
             expected=json.loads(z.read(archive))
-            actual=hashlib.sha256((BASE/f'{top}-physical.v').read_bytes()).hexdigest()
-            if expected['physical_sha256']!=actual:
-                print('Netlist changed, starting a fresh route')
-                return
-            evidence['physical_sha256']=actual
+            assert expected['physical_sha256']==NETLISTS[top] and expected['top']==top
+            files=expected['source_sha256']
+            assert {f'experimental/rtl/{k}.v' for k in (top,'fp32_math','fp32_exp_pipe','score_vpu','sram_blackbox')}<=files.keys()
+            for name,digest in files.items():
+                assert name.startswith(('experimental/rtl/','results/asic/platform/')) and '..' not in Path(name).parts
+                if hashlib.sha256(Path(name).read_bytes()).hexdigest()!=digest:
+                    print('Input changed, starting a fresh route',name)
+                    return
+            evidence['physical_sha256']=NETLISTS[top]
+            (BASE/f'{top}-map.json').write_bytes(z.read(archive))
             for suffix,target in dests.items():
                 entry,=[i for i in z.infolist() if i.filename==suffix or i.filename.endswith('/'+suffix)]
                 assert 0<entry.file_size<1024**3
