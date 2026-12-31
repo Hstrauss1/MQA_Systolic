@@ -12,7 +12,7 @@ set cases [dict create linked linked_array cached cached_array banked banked_arr
            score4 wave_array stripe4 wave_array lean4 wave_array linked_smoke linked_array cached_smoke cached_array probe flow_probe]
 if {![info exists ::env(ASIC_CASE)]} {error "Set ASIC_CASE to one of [dict keys $cases]"}
 set design $::env(ASIC_CASE)
-set kv_pair [expr {$design in {kvphy kvbase}}]
+set kv_pair [expr {$design in {kvphy kvbase kvfast kvfastbase}}]
 if {$kv_pair} {dict set cases $design $design}
 dict set cases paged_wave paged_wave
 dict set cases paged_overlap paged_overlap

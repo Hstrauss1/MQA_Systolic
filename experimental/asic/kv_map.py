@@ -11,7 +11,18 @@ from physical_netlist import strip_dead_aliases
 ROOT = Path(__file__).resolve().parents[2]
 BASE = Path('results/asic')
 LIB = (BASE/'platform/lib/NangateOpenCellLibrary_typical.lib').as_posix()
-TOPS=('kvphy','kvbase')
+ORIGINAL_TOPS=('kvphy','kvbase')
+FAST_TOPS=('kvfast','kvfastbase')
+TOPS=ORIGINAL_TOPS+FAST_TOPS
+
+
+def sources(top):
+    """Keep the original file order intact for reproducing the earlier maps."""
+    assert top in TOPS
+    names=['sram_blackbox','fp32_math','fp32_exp_pipe','score_vpu']
+    if top in FAST_TOPS:
+        names.extend([ORIGINAL_TOPS[FAST_TOPS.index(top)],'kvfast_vpu'])
+    return ['experimental/rtl/'+f+'.v' for f in [*names,top]]
 
 
 def mapped_area(netlist):
@@ -43,8 +54,7 @@ def verify_outputs(netlist):
 
 def build(top, portable):
     keep = '-nocleanup ' if portable else ''
-    files = ['experimental/rtl/'+f+'.v' for f in
-             ('sram_blackbox','fp32_math','fp32_exp_pipe','score_vpu',top)]
+    files = sources(top)
     script = (f'read_liberty -lib -ignore_miss_func {LIB}; read_verilog -sv {" ".join(files)}; '
               f'synth -top {top} -flatten -noabc; dfflibmap -liberty {LIB}; '
               f'abc {keep}-liberty {LIB} -constr experimental/rtl/map.constr; '

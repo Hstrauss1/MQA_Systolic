@@ -16,7 +16,14 @@ on:
       - experimental/rtl/score_vpu.v
       - experimental/rtl/*kvphy*
       - experimental/rtl/*kvbase*
+      - experimental/rtl/*kvfast*
   workflow_dispatch:
+    inputs:
+      generation:
+        type: choice
+        description: Matched pair to route
+        default: fast
+        options: [fast, original]
 
 permissions:
   contents: read
@@ -28,7 +35,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 345
     env:
-      ASIC_CASE: ${{ github.ref_name == 'main' && 'kvphy' || 'kvbase' }}
+      ASIC_CASE: ${{ inputs.generation == 'original' && (github.ref_name == 'main' && 'kvphy' || 'kvbase') || (github.ref_name == 'main' && 'kvfast' || 'kvfastbase') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -61,6 +68,21 @@ jobs:
             python3 -B experimental/asic/kv_activity.py "$ASIC_CASE"
           } 2>&1 | tee "$RUNNER_TEMP/trace.log" || {
             echo "::error title=Trace::$(tail -10 "$RUNNER_TEMP/trace.log" | tr '\n' ' ' | cut -c 1-920)"
+            exit 1
+          }
+      - name: Verify the shared PE and capture dense and decode traces
+        if: startsWith(env.ASIC_CASE, 'kvfast')
+        shell: bash
+        run: |
+          capture() {
+            python3 -B "experimental/rtl/check_$ASIC_CASE.py" --vcd-mode "$1" \
+              --vcd-dir "results/asic/$ASIC_CASE-$1-activity"
+          }
+          {
+            python3 -B experimental/rtl/check_kvfast_vpu.py &&
+            capture dense && capture decode
+          } 2>&1 | tee "$RUNNER_TEMP/extra.log" || {
+            echo "::error title=Extra traces::$(tail -10 "$RUNNER_TEMP/extra.log" | tr '\n' ' ' | cut -c 1-920)"
             exit 1
           }
       - name: Map the verified top to Nangate45
@@ -101,6 +123,17 @@ jobs:
             echo "::error title=Gates::$(tail -10 "$out/replay.log" | tr '\n' ' ' | cut -c 1-900)"
             exit 1
           }
+      - name: Verify dense and decode against the same routed layout
+        if: startsWith(env.ASIC_CASE, 'kvfast')
+        shell: bash
+        run: |
+          out=results/asic/runs/$ASIC_CASE
+          for mode in dense decode; do
+            python3 -Bu experimental/asic/replay_scaled.py "$ASIC_CASE" --mode "$mode" 2>&1 | tee "$out/replay-$mode.log" || {
+              echo "::error title=Gates::$(tail -10 "$out/replay-$mode.log" | tr '\n' ' ' | cut -c 1-900)"
+              exit 1
+            }
+          done
       - name: Annotate switching on extracted parasitics
         shell: bash
         run: |
@@ -127,11 +160,12 @@ jobs:
             results/asic/kv*.json
             results/asic/kv*-activity/*
             results/asic/runs/kv*/drc.rpt
-            results/asic/runs/kv*/primary.pins
-            results/asic/runs/kv*/settled.pins
+            results/asic/runs/kv*/*.pins
             results/asic/runs/kv*/*.log
             results/asic/runs/kv*/settled.json
             results/asic/runs/kv*/switching.json
+            results/asic/runs/kv*/dense*.json
+            results/asic/runs/kv*/decode*.json
             results/asic/runs/kv*/kv.sdc
             results/asic/runs/kv*/routed.spef
             results/asic/runs/kv*/routed.v

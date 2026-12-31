@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run in the pinned Jammy userland under the same settings for each top.
 set -euo pipefail
-case "$ASIC_CASE" in kvphy|kvbase) ;; *) exit 2 ;; esac
+case "$ASIC_CASE" in kvphy|kvbase|kvfast|kvfastbase) ;; *) exit 2 ;; esac
 for mirror in archive.ubuntu.com us.archive.ubuntu.com mirrors.edge.kernel.org; do
     for suite in jammy jammy-updates jammy-security; do
         echo "deb http://$mirror/ubuntu $suite main universe"
@@ -18,12 +18,18 @@ export ASIC_TOP="$ASIC_CASE" ASIC_LABEL=primary ASIC_PERIOD_NS=12.0
 export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=1
 openroad -version
 if [[ "$1" == settled ]]; then
-    export ASIC_LABEL=settled
-    for view in standard sensitivity; do
-        export ASIC_RAM_BRIDGE=0
-        if [[ "$view" == sensitivity ]]; then export ASIC_RAM_BRIDGE=1; fi
-        openroad -threads 3 -no_init -no_splash -exit experimental/asic/page_annotate.tcl \
-            2>&1 | tee "results/asic/runs/$ASIC_CASE/$view.log"
+    labels=(settled)
+    if [[ "$ASIC_CASE" == kvfast* ]]; then labels+=(dense decode); fi
+    for label in "${labels[@]}"; do
+        export ASIC_LABEL="$label"
+        prefix=""
+        if [[ "$label" != settled ]]; then prefix="$label-"; fi
+        for view in standard sensitivity; do
+            export ASIC_RAM_BRIDGE=0
+            if [[ "$view" == sensitivity ]]; then export ASIC_RAM_BRIDGE=1; fi
+            openroad -threads 3 -no_init -no_splash -exit experimental/asic/page_annotate.tcl \
+                2>&1 | tee "results/asic/runs/$ASIC_CASE/$prefix$view.log"
+        done
     done
     exit 0
 fi
