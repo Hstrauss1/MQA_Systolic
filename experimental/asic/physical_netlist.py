@@ -8,15 +8,40 @@ from native_inputs import OUT, CASES, FEEDBACK
 
 
 def strip_dead_aliases(text):
-    # Yosys escapes hierarchical names. A reference to this exact name
-    # anywhere (including a pin, concatenation or slice) forbids deletion.
-    aliases = re.compile(r"(?m)^  assign (\\\S+)\s+(?:\[\d+(?::\d+)?\]\s+)?= (\d+)'b(x+);[ \t]*\n")
+    # Yosys escapes hierarchical names. A reference to a candidate dead
+    # bit anywhere (including a pin, concatenation or slice) forbids deletion.
+    aliases = re.compile(r"(?m)^  assign (\\\S+)\s+(?:\[(\d+)(?::(\d+))?\]\s+)?= (\d+)'b(x+);[ \t]*\n")
     declarations = set(re.findall(r"(?m)^  wire (?:\[\d+:\d+\] )?(\\\S+) +;$", text))
     references = Counter(re.findall(r'\\\S+', text))
     def remove(match):
-        name, width, bits = match.groups()
-        if name not in declarations or references[name] != 2 or int(width) != len(bits):
+        name, hi, lo, width, bits = match.groups()
+        if name not in declarations or int(width) != len(bits):
             raise ValueError('Cannot demonstrate an unused X alias: '+name)
+        if hi is not None and int(hi)-int(lo or hi)+1 != int(width):
+            raise ValueError('Mismatched slice width: '+name)
+        if references[name] != 2:
+            # Merged valid pipelines can leave a single unused stage in
+            # a live bus. Accept only provably disjoint constant selects.
+            if hi is None:
+                raise ValueError('Live X alias: '+name)
+            high, low = int(hi), int(lo or hi)
+            decl = re.compile(r'(?m)^  wire \[(\d+):(\d+)\] '+re.escape(name)+r' +;$')
+            bounds = decl.findall(text)
+            if len(bounds) != 1 or not int(bounds[0][1]) <= low <= high <= int(bounds[0][0]):
+                raise ValueError('Ambiguous X alias bounds: '+name)
+            # Skip only this precise assignment and its declaration.
+            definition = match.start(1)
+            declaration = text.index(name, decl.search(text).start())
+            uses = list(re.finditer(re.escape(name)+r'(?=\s|$)', text))
+            if len(uses) != references[name]:
+                raise ValueError('Inconsistent alias references: '+name)
+            bit_select = re.compile(r'\s+\[(\d+)\]')
+            for use in uses:
+                if use.start() in (declaration, definition):
+                    continue
+                sel = bit_select.match(text, use.end())
+                if not sel or low <= int(sel[1]) <= high:
+                    raise ValueError('X drives a potentially used vector bit: '+name)
         return ''
     result, count = aliases.subn(remove, text)
     # The swapping controller also has unused bits of ordinary vector

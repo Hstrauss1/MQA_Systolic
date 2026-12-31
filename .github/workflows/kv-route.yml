@@ -5,6 +5,8 @@ on:
     paths:
       - .github/workflows/kv-route.yml
       - experimental/asic/kv_*
+      - experimental/asic/physical_netlist.py
+      - experimental/asic/check_kv_aliases.py
       - experimental/asic/flow.tcl
       - experimental/asic/constraints.sdc
       - experimental/asic/platform.sha256
@@ -88,6 +90,7 @@ jobs:
       - name: Map the verified top to Nangate45
         run: |
           yosys -V
+          python3 -B experimental/asic/check_kv_aliases.py
           python3 -B experimental/asic/kv_map.py "$ASIC_CASE" 2>&1 | tee "$RUNNER_TEMP/map.log" || {
             echo "::error title=Map::$(tail -5 "$RUNNER_TEMP/map.log" | tr '\n' ' ' | cut -c 1-480) $(tail -6 "results/asic/$ASIC_CASE.log" | tr '\n' ' ' | cut -c 1-480)"
             exit 1
