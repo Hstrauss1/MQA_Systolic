@@ -1,6 +1,6 @@
 # KV-Stationary MQA Accelerator
 
-**[Start with the original array results](KV_STATIONARY_RESULTS.md)** · [FP64 verification](results/kv_stationary/verification.csv) · [Pass-boundary trace](results/kv_stationary/boundaries.csv)
+**[Start with the original array results](KV_STATIONARY_RESULTS.md)** · [Routed power comparison](results/kv_stationary/physical.md) · [FP64 verification](results/kv_stationary/verification.csv) · [Pass-boundary trace](results/kv_stationary/boundaries.csv)
 
 The [design report](report/report.tex) and [drawings](documentation/resources/mqa-designs/) define a multi-head array. All head rows share one KV load per pass. Each column holds one key and its paired value throughout that pass. Unfinished queries return to column zero with their saved state after the columns reload.
 

@@ -11,7 +11,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'experimental/asic'))
-from kv_map import BASE,LIB,TOPS,build,mapped_area
+from kv_map import BASE,LIB,TOPS,build,mapped_area,verify_outputs
 
 
 def measure(top,args):
@@ -34,9 +34,13 @@ def measure(top,args):
     subprocess.run([sys.executable,'-B','experimental/asic/replay_scaled.py',top,'--graph',str(graph)],check=True)
     stats=json.loads((folder/'settled.json').read_text())
     w,h=re.search(r'SIZE\s+([\d.]+)\s+BY\s+([\d.]+)',(BASE/'platform/lef/fakeram45_32x64.lef').read_text()).groups()
-    logic=mapped_area(physical.read_text())
+    netlist=physical.read_text()
+    verify_outputs(netlist)
+    logic=mapped_area(netlist)
     macro=stats['banks']*float(w)*float(h)
     return dict(**stats,logic_um2=logic,sram_um2=round(macro,6),sum_um2=round(logic+macro,6),
+                output_bits=sum(int(w)+1 if w else 1 for w in re.findall(
+                    r'(?m)^  output (?:\[(\d+):0\] )?\w+;',netlist)),
                 netlist_sha256=hashlib.sha256(physical.read_bytes()).hexdigest())
 
 

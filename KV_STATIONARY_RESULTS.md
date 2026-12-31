@@ -2,7 +2,7 @@
 
 The original multi-head design can save columns with a small **single-token decode** penalty at long context. **Causal prefill** behaves differently. Its unfinished queries must cross the reused columns again. The test also reveals a storage problem in long rows and a way to remove the score queues without changing outputs or completion time.
 
-The reduced-precision 2×2 implementation loses to a fused tiled engine at the same clock. A comparison with a modern GPU would require its own matched workload and measurement protocol.
+**The scaled 2×2 implementation loses to fused tiled attention.** At the same clock it delivers 0.5325× the throughput. The [post-route study](results/kv_stationary/physical.md) puts it at 0.6197× under a 15 mW engine cap, including 71.4% leakage for the array and 68.3% for tiled. Energy at the 83.33 MHz design clock is 316.55 nJ versus 197.48 nJ per four-token causal prefill. A comparison with a modern GPU would require its own matched workload and measurement protocol.
 
 ## 1. What ran
 
@@ -108,10 +108,33 @@ The [independent local gate replay](results/kv_stationary/gates.csv) used portab
 
 | Engine | Logic (µm²) | SRAM (µm²) | Total (µm²) | Bank reads | Bank writes |
 |---|---:|---:|---:|---:|---:|
-| KV array | 218,526 | 54,848 | 273,374 | 2,432 | 768 |
-| Fused tiled | 220,193 | 45,706 | 265,899 | 1,856 | 1,280 |
+| KV array | 219,332 | 54,848 | 274,180 | 2,432 | 768 |
+| Fused tiled | 220,954 | 45,706 | 266,661 | 1,856 | 1,280 |
 
-The array saves 512 writes and adds 576 reads. With only SRAM energy counted, the crossover requires one write to cost more than 1.125 reads. That excludes the logic, clock and leakage cost of the additional 403 clocks. Total mapped area increases by 2.81%.
+The array saves 512 writes and adds 576 reads. With only SRAM energy counted, the crossover requires one write to cost more than 1.125 reads. That excludes the logic, clock and leakage cost of the additional 403 clocks. Total mapped area increases by 2.82%.
+
+The original routing jobs at commit `20936a2` had positive slack and zero routing violations, yet replay detected buffer loops on live address paths. Those results are excluded. Both new netlists give every output bit a separate physical driver (433 array, 409 tiled). This mapping change leaves the logical RTL untouched.
+
+### Routed measurements and power estimates
+
+The [array](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/52083979801) and [tiled control](https://github.com/Hstrauss1/MQA_Systolic/actions/runs/52083979892) were both routed from `8a38384` in Nangate45 with a 1,440 µm square core, placement density target 0.43, metal 2–10 routing and a 12 ns clock. Both met setup and hold with zero reported routing violations. Their distinct routed netlists each reproduced all 1,040 output state words of the corresponding RTL. OpenSTA accepted all 649,427 array pin annotations and 635,241 control annotations.
+
+| Same four-token causal job | KV array | Fused tiled |
+|---|---:|---:|
+| Routed design area | 0.37944 mm² | 0.36443 mm² |
+| Setup / hold slack | 5.5574 / 0.0634 ns | 7.2394 / 0.0739 ns |
+| Estimated power at 83.33 MHz | 30.60 mW | 35.85 mW |
+| Energy at 83.33 MHz | 316.55 nJ | 197.48 nJ |
+| Leakage at 15 mW | 10.70 mW (71.4%) | 10.25 mW (68.3%) |
+| Projected frequency at 15 mW | 17.99 MHz | 15.46 MHz |
+| Projected latency at 15 mW | 47.90 µs | 29.69 µs |
+| Projected energy at 15 mW | 718.56 nJ | 445.32 nJ |
+
+The genuine advantage is **14.6% lower estimated power at the same frequency**. The array needs 87.8% more clocks, so it spends 60.3% more energy at that frequency. At equal core allocation and 15 mW, tiled finishes 1.61× as many jobs per second. Occupied area is 4.12% larger for the array. Dividing by occupied area puts array throughput per area at 0.5952×. The same core outline controls the floorplan budget, while the actual occupied areas differ.
+
+At 15 mW the break-even time is **534.22 array clocks** if energy per clock and leakage hold fixed. The upper stage alone takes 534. The SRAM sensitivity makes the threshold 532.46. Hiding every startup clock would barely tie the primary estimate and still lose the sensitivity check. A credible improvement must address the upper-stage service time too. Setting a different common cap cannot reverse the ranking within this fixed-voltage model.
+
+These are OpenROAD/OpenSTA estimates on extracted parasitics. Power uses transitions between settled samples and clock activity. It omits unmodeled glitches, and the SRAMs use surrogate cells. The budget projection fixes leakage, voltage and switching energy per cycle, then scales frequency. Only the design clock was directly timed. The [full sensitivity report](results/kv_stationary/physical.md) preserves the primary-input and vectorless estimates as diagnostics. Their large disagreement with the replay underscores the value of validating switching inside the chip. [Raw records](results/kv_stationary/physical.json) · [Full precision](results/kv_stationary/physical.csv)
 
 ### Input contention
 
@@ -123,7 +146,7 @@ The array requests 5,120 input bytes versus 4,096 for the control. At 16 B/clock
 
 For four heads, assume FP16 Q, K, V and final output, with FP32 carry. Consider causal prefill with T = PC and A = CP(P+1)/2 active query positions summed over passes. The target reads each KV exactly once. Its excess above compulsory traffic, with all carry free, is **(A − T) × H × 256 bytes** of repeated Q. A simple tiled control holds C query positions across heads and streams the applicable KV prefixes. Its excess is **(A − T) × 512 bytes** of repeated KV. It needs C × (H × 776 + 512) bytes of local data storage. This fits all tested budgets. When H = 4 and P > 1, that construction already halves the extra bytes. The target can improve only if some assumption changes, such as the cost of obtaining Q again on chip.
 
-The [trace study](analysis/kv64_traffic.py) uses the [28,185 prompt lengths](results/real/lengths.csv) from the [Azure trace](https://github.com/Azure/AzurePublicDataset/tree/77ed9f007086c68a9780a2091a1259523fef508d/data). It pads both engines to the same full column blocks. The tiled control can improve on the construction by choosing the number of simultaneous heads, query tile size and retained KV prefix separately for each length. This oracle minimizes bytes in the enumerated schedules. The target reserves replicated KV and minimum score payload, then uses remaining storage for carry. Neither model includes tag or control cost. The numbers below are aggregate external bytes for one layer. They are traffic estimates, not execution measurements.
+The [trace study](analysis/kv64_traffic.py) uses the [28,185 prompt lengths](results/real/lengths.csv) from the [Azure trace](https://github.com/Azure/AzurePublicDataset/tree/77ed9f007086c68a9780a2091a1259523fef508d/data). It pads both engines to the same full column blocks. The tiled control can improve on the construction by choosing the number of simultaneous heads, query tile size and retained KV prefix separately for each length. This oracle minimizes bytes in the enumerated schedules. The target reserves replicated KV and minimum score payload, then uses remaining storage for carry. Neither model includes tag or control cost. The numbers below estimate aggregate external bytes for one layer.
 
 | H = 4, C = 16 | Tiled KV bytes ÷ array KV bytes | Array total bytes ÷ tiled total bytes |
 |---|---:|---:|
@@ -157,6 +180,9 @@ python analysis/kv64_link.py
 python analysis/kv64_traffic.py
 python experimental/asic/platform_files.py
 python analysis/kv64_gates.py
+python analysis/kv64_physical.py
 ```
+
+The last command regenerates the power report from checked-in job annotations. To fetch them again, use `python analysis/kv64_physical.py --fetch 52083979801 52083979892`. The two [physical workflow](.github/workflows/kv-route.yml) jobs retain the full layouts, extracted parasitics and switching evidence as temporary run artifacts. The repository keeps the compact records and reproduction scripts.
 
 The local mapping used the optional `--portable PATH` with a YoWASP Yosys 0.71 distribution under `PATH/synth/yowasp_yosys` and the same Windows simulator argument. A native Yosys installation works without that option. Minor tool-version differences can change the cell counts. Compare netlist digests before treating two builds as identical.
